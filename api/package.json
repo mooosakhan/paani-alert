@@ -1,0 +1,36 @@
+{
+  "name": "api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=.env.local src/server.ts",
+    "start": "tsx src/server.ts",
+    "seed": "tsx --env-file-if-exists=.env.local scripts/seed.ts",
+    "seed:live": "tsx --env-file=.env.live scripts/seed.ts",
+    "create-owner": "tsx --env-file-if-exists=.env.local scripts/create-owner.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/multer": "^2.3.0",
+    "@types/node": "^22.20.8",
+    "@types/supertest": "^7.2.1",
+    "supertest": "^7.3.2",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "@paani/shared": "*",
+    "cookie": "^2.0.2",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "jose": "^6.3.1",
+    "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
+    "tsx": "^4.23.16",
+    "zod": "^4.6.7"
+  }
+}

@@ -1,199 +1,380 @@
 # Paani Alert: Architecture
 
-**Ek line mein:** har water point par ek QR sticker. Scan karo, photo bhejo, aur 3 din ka repair countdown shuru.
+Manzoor shuda plan, 25 December 2026. Pehla (Supabase wala) plan git ke pehle commit mein hai.
+Har marhale ki haalat section 10 mein.
 
-**Track:** Paani Alert (Task 1) · **Pehla user:** Saylani water points · **Team:** 1 banda
+Web, mobile app, backend, tamam portals aur white label.
 
-## 1. System
+## Context
+
+- Pehla plan (`ARCHITECTURE.md`) sirf Saylani aur Supabase ke liye tha. Ab product **kai organizations** chalayega, aur stack aap ne tay kiya hai: **Next.js, Node.js, MongoDB, Expo**.
+- **Badalna sasta hai:** `web/.env.local` abhi khali namoona hai, yani Supabase kabhi juda hi nahi. Report aur tracking ka UI bacha rahega, sirf data ka hissa badlega.
+- **Nateeja:** aik code, aik database, aik mobile app. Nayi organization banane ke liye code nahi likhna, sirf form bharna hai.
+- **Address:** platform `*.vercel.app` par, Saylani `saylani.musakhan.tech` par.
+
+---
+
+## 1. Bari tasveer
 
 ```mermaid
 flowchart TD
-  P[Aam banda: phone browser] -->|QR se khula page| N[Next.js on Vercel]
-  M[Manager: laptop] --> N
-  N -->|photo, server se| G[Gemini API]
-  N -->|service role| S[(Supabase: DB, Photos, Auth, Realtime)]
-  T[Technician: Expo app] <-->|login + RLS| S
-  S -->|live updates| M
+  R[Aam banda: phone browser] --> W[Next.js on Vercel]
+  M[Manager / Org owner: laptop] --> W
+  S[Super admin: aap] --> W
+  T[Technician: Expo app ya web /tech] --> A
+  W -->|/api/* rewrite| A[Node.js API: Express on AWS]
+  A --> D[(MongoDB Atlas)]
+  A --> C[Cloudinary: private photos]
+  A --> G[Gemini: photo se masla]
+  A --> P[Expo Push + Email API]
 ```
 
-| Hissa | Tool | Kaam |
+**Portals aapas mein seedha baat nahi karte.** Sab aik hi API aur database istemal karte hain. Manager ne kaam diya to database badla, aur technician ko wahi record dikhta hai.
+
+| Hissa | Chuna gaya | Wajah |
 |---|---|---|
-| Web | Next.js (App Router), TypeScript, Tailwind | Report page, tracking, dashboard, API |
-| Backend | Supabase | Postgres, photo storage, login, live updates |
-| AI | Gemini API | Photo se kharabi, shiddat, Urdu khulasa |
-| Map | Leaflet + OpenStreetMap | Rangeen pins |
-| Charts | Recharts | Do chart |
-| QR | `qrcode` npm package | Print hone wale stickers |
-| Mobile | Expo (web ke baad) | Technician ka kaam |
-| Hosting | Vercel | Public link |
+| Web | Next.js 16 + Tailwind (jo `web/` mein hai) | Pehle se bana hua |
+| API | Node.js 22, Express 5, TypeScript, Zod, Mongoose | Web aur app dono aik hi API chalayen |
+| Database | MongoDB Atlas | Aap ka faisla |
+| Photos | Cloudinary, private + signed URL | MongoDB ki 0.5 GB jagah photos se bhar jayegi |
+| Mobile | Expo (stable SDK), Expo Router | Aap ka faisla |
+| AI | Gemini, sirf API server se | Key kabhi browser ya app mein nahi |
+| Taza data | Har 5 se 10 second polling + push notification | WebSocket ke baghair kam cheezein tooti hain |
+| Shared code | `packages/shared` | Types, Zod schemas, waqt ka hisab aik jagah |
 
-**Do raste, do usool**
-- **Aam log** ka koi login nahi, aur woh database ko kabhi seedha nahi chhoote. Sirf Next.js API ke zariye.
-- **Staff** login karta hai, aur database khud (RLS) tay karta hai ke kaun kya dekhe.
+### Folders (npm workspaces)
+```
+web/              Next.js: public pages + tamam web portals
+api/              Express
+  src/modules/    auth, orgs, assets, reports, requests, team, insights, photos, platform
+  src/lib/        db, tenant, storage, gemini, push, email, jobs
+mobile/           Expo
+packages/shared/  Zod schemas, types, feature list, time.ts
+```
 
-## 2. Pages
+---
 
-| Route | Kis ke liye | Kya hai |
+## 2. Log aur un ke portals
+
+| Role | Kahan | Kya kar sakta hai | Kya nahi |
+|---|---|---|---|
+| **Super admin** (`platform_owner`) | `<platform>.vercel.app/platform` | Organization banana/rokna, features ki ijazat, owner ko invite, ginti dekhna | Photo, note, phone number nahi dekh sakta |
+| **Org owner** | `/dashboard` + `/dashboard/settings` | Manager ka sab kaam + naam, rang, masle, target, features, managers | Jo feature platform ne nahi diya, on nahi kar sakta |
+| **Manager** | `/dashboard` | Reports, assign, plates, requests, team, insights | Organization ki settings |
+| **Technician** (truck company mein dispatcher/workshop) | Expo app ya `/tech` | Sirf apne kaam: directions, madad mangna, mukammal karna | Doosron ke kaam |
+| **Aam banda** | `/p/[code]`, `/t/[token]` | Report, tracking, "mera bhi", dobara kholna, plant mangna | Login ki zaroorat hi nahi |
+
+Aik banda do organizations mein ho sakta hai, is liye **role user par nahi, `membership` par hai**.
+
+### Web routes
+| Route | Screen (canvas) |
+|---|---|
+| `/` | Landing |
+| `/p/[code]` | Point → Camera → Review; OpenReport; DirtyWater; TruckReport |
+| `/t/[token]` | Tracking, Fixed, StillBroken, TruckTrack |
+| `/my-reports` | MyReports (tokens `localStorage` mein) |
+| `/ask`, `/r/[token]` | PlantAsk, PlantStatus |
+| `/map`, `/ride` | Public map, 3D ride |
+| `/login`, `/invite/[token]` | StaffLogin; invite qabool karna |
+| `/dashboard` | Dashboard ya TruckBoard |
+| `/dashboard/reports/[id]` | Report, ReportHelp |
+| `/dashboard/{insights,plates,requests,team,settings}` | Insights, Plates, Requests, Team, OrgSetup (owner wala) |
+| `/tech`, `/tech/jobs/[id]` | Jobs, Job, CantFix |
+| `/platform`, `/platform/orgs/[id]` | Orgs, OrgSetup |
+
+**Design mein nahi, usi style mein banani hain:** invite qabool karna, owner ki settings (OrgSetup ka chhota roop), assets ki list, organization rokne ki tasdeeq, laptop par report.
+
+---
+
+## 3. White label
+
+### Address se organization kaise pehchani jati hai
+1. Request `saylani.musakhan.tech/p/PA-001` par aati hai.
+2. `web/proxy.ts` andar `/o/saylani.musakhan.tech/p/PA-001` dikhata hai, aur page usi domain se organization dhoondta hai. Address bar mein kuch nahi badalta. Proxy API se kuch nahi poochta, is liye "Loading..." foran dikhta hai.
+3. Jis organization ka domain nahi, us ka link: `<platform>.vercel.app/o/tankers/p/KHI-014`.
+
+- `vercel.app` ke neeche apne subdomain nahi ban sakte, is liye wahan `/o/<slug>` hai.
+- Har organization ke liye Vercel mein domain jorna aur DNS mein aik CNAME. `musakhan.tech` ki baqi website par asar nahi.
+- **Organization ka host sirf public page chunta hai, ijazat nahi deta.** Staff ki organization hamesha login token se aati hai.
+- **QR plate chhapne se pehle address pakka karein.** Domain badla to lagi hui plates band ho jayengi. Purane address ka redirect hamesha rakhein.
+
+### Organization ki settings
+- **Cheez (kind):** `water_point`, `truck`, ya dono.
+- **Brand:** naam, logo, rang. Laal, peela, teal sirf status ke liye. Rang CSS variable `--brand` se; app mein theme object se.
+- **Masle:** har aik ka naam, target ghante, on/off, `isUnsafe`, `routing`, `closeWith`.
+
+| Masla ki setting | Matlab | Misal |
 |---|---|---|
-| `/` | Sab | Taaruf aur points ka map; QR na ho to yahan se point chuno |
-| `/p/[code]` | Aam banda | Report page. QR yahi kholta hai |
-| `/t/[token]` | Aam banda | Tracking: Report mili → Technician ko di → Theek ho gaya |
-| `/login` | Staff | Email + password |
-| `/dashboard` | Manager | Map, board, countdown, charts |
-| `/dashboard/qr` | Manager | Tamam QR stickers, print ke liye |
-| `/tech` | Technician | Web version, agar Expo app na ban paye |
+| `targetHours` | Kitne waqt mein | Leak 72, Did not arrive 4 |
+| `isUnsafe` | Har scan par "Do not drink" | Dirty water |
+| `routing` | `auto` ya `manager_only` | "Asked for extra money" driver tak na jaye |
+| `closeWith` | `photo` ya `answer` | Nal par photo, truck par jawab |
 
-### Report page ka flow
-1. QR scan → point ka naam aur ilaqa pehle se bhara hua.
-2. Us point par khuli report ho to upar dikhao, button **"Mera bhi yahi masla hai"**.
-3. Warna photo lo → browser photo ko chhota kare (lambi side 1280px, JPEG).
-4. Gemini kharabi suggest kare → banda tasdeeq kare ya badle → bhejo.
-5. Tracking link mile.
+### Features
+Teen shartein, teeno sahi hon to feature chalta hai:
+**platform ne ijazat di** AND **owner ne on kiya** AND **us kism ki cheez par lagta hai**.
 
-## 3. API
+| Key | Water | Truck | Off ho to |
+|---|---|---|---|
+| `core` | Hamesha | Hamesha | Band nahi hota |
+| `qr` | Haan | Haan | List se chuno |
+| `photoAi` | Haan | Haan | Banda khud masla chune |
+| `unsafeWarning` | Haan | Haan | Warning nahi |
+| `requests` | Naya plant | Tanker | Button aur menu ghaib |
+| `techSignup` | Haan | Haan | Sirf invite se |
+| `publicMap`, `ride` | Haan | Nahi | Link ghaib |
 
-| Endpoint | Input | Kaam |
-|---|---|---|
-| `POST /api/analyze` | photo | Gemini se JSON lao. Kuch save nahi hota |
-| `POST /api/reports` | code, fault, severity, note, summary, photo | Photo `reports/<uuid>.jpg` mein, phir `submit_report()` |
-| `POST /api/reports/[id]/me-too` | - | `add_me_too()` |
-| `GET /api/track/[token]` | - | Sirf status, waqt aur dono photos ke signed URL |
+API par `requireFeature('requests')`, UI mein `<Feature name="requests">`. Off karne se purana data nahi mit-ta.
 
-Staff ke kaam seedha Supabase se: `rpc('assign_report')`, `rpc('fix_report')`.
+### Nayi organization banane ka rasta
+1. Super admin `/platform` par **Add an organization** dabata hai: naam, kism, rang, address, features.
+2. System us kism ke tayyar masle dal deta hai. Status `setup`.
+3. Owner ko invite: email, aur copy hone wala link (7 din, aik dafa).
+4. Owner password banata hai, masle aur areas theek karta hai, manager aur technician bulata hai.
+5. Assets jorta hai (aik aik ya CSV), plates chhapta hai. Status `active`.
 
-**Server par lazmi check:** photo ka type image ho, size 4 MB se kam, fault list mein se ho, note 500 huroof tak.
+`suspended`: staff login band, naye report band, magar purane tracking links chalte rahein.
 
-## 4. Gemini
+---
 
-Model ka naam `GEMINI_MODEL` env mein rakho. AI Studio mein jo Flash model free tier par dikhe, woh lo.
+## 4. Database (MongoDB)
 
-Prompt:
+Har collection mein `orgId`, siwaye `users`, `sessions`, `jobs` ke. Waqt hamesha UTC, dikhana `Asia/Karachi` mein.
 
+**`organizations`** (aik document mein poori config, taake aik hi query lage)
 ```
-You inspect photos of public drinking water points in Karachi (taps, RO plants, tanks).
-Pick the single most likely visible fault.
-Do not guess about water safety or anything not visible in the photo.
-If the photo does not show a water point, set is_water_point to false.
-summary_ur: one short, simple Urdu sentence in Urdu script.
-```
-
-Structured output schema:
-
-```json
-{
-  "is_water_point": "boolean",
-  "fault": "no_water | leak | dirty_water | broken_tap | filter | power | other",
-  "severity": "low | medium | high",
-  "confidence": "number 0-1",
-  "summary_ur": "string"
-}
+name, slug, domains[], status: setup|active|suspended
+kinds[], brand{color, logoPhotoId}
+allowedFeatures[], features[]
+areas[{key, name}]
+problems[{key, kind, label, title, labelUr, targetHours, isUnsafe, routing, closeWith, isOn}]
 ```
 
-**AI fail ho to bhi app chale:**
-- 8 second mein jawab na aaye, ya error ho: form khali khule, banda khud kharabi chune.
-- `confidence` 0.6 se kam: suggestion dikhao, magar pehle se select na karo.
-- `is_water_point` false: "Dobara photo lein" kaho, magar bhejne se mat roko.
+**`users`**: email, passwordHash, fullName, emailVerifiedAt, isPlatformOwner
+**`memberships`**: orgId, userId, role, areaKeys[], status `pending|active|declined|disabled`, isAvailable
+**`sessions`**: userId, membershipId, refreshHash, expiresAt, deviceName
+**`invites`**: orgId, email, role, areaKeys[], tokenHash, expiresAt, usedAt
+**`emailCodes`**: email, purpose, codeHash, attempts, expiresAt
 
-## 5. Database
+**`assets`** (nal, plant ya truck)
+```
+orgId, kind, code, name, areaKey, location{Point} | null
+routeLabel, driverLabel        // sirf truck
+isSample, isActive
+```
 
-Poora SQL `schema.sql` mein hai.
+**`reports`**
+```
+orgId, assetId, kind, areaKey
+problemKey, problemTitle, targetHours     // us waqt ki copy; settings badalne se purani report na badle
+note, whereWaiting, aiSummaryUr, severity
+photoId, resolvePhotoId, answerText
+status: new|assigned|resolved,  isOpen
+assigneeId, assignedAt, resolvedAt, dueAt
+help{reason, note, at, partSentAt} | null
+affectedCount, worksCount, reopenCount
+trackingToken, isSample, createdAt
+```
+
+**`reportFollowers`**: reportId, deviceId (aik phone aik dafa ginti)
+**`reportEvents`**: reportId, type, actorId, data, at (timeline aur hisab)
+**`photos`**: orgId, storageKey, purpose, state `temp|attached`, createdAt
+**`requestGroups`**: orgId, kind, areaKey, status `received|visit|approved|running|declined`, count, declineReason, assetId
+**`requests`**: groupId, trackingToken, landmark, location, people, currentSource, phone
+**`pushDevices`**: userId, expoToken, platform
+**`jobs`**: type, payload, runAt, lockedUntil, attempts
+**`auditLogs`**: orgId, actorId, action, before, after (settings, role, features)
+
+### Zaroori indexes
+| Index | Kaam |
+|---|---|
+| `reports {orgId, assetId, problemKey}` unique, sirf `isOpen: true` | Aik cheez par aik masle ki aik hi khuli report |
+| `assets {orgId, code}` unique | Do organizations dono `PA-001` rakh sakti hain |
+| `reports {trackingToken}`, `requests {trackingToken}` unique | Tracking |
+| `reports {orgId, isOpen, dueAt}` | Dashboard, sab se zaroori pehle |
+| `reports {assigneeId, isOpen, dueAt}` | Technician ka kaam |
+| `memberships {orgId, userId}`, `reportFollowers {reportId, deviceId}` unique | Double entry ki rok |
+| `organizations {slug}`, `{domains}` unique | Address |
+| `sessions`, `invites`, `emailCodes` par TTL | Khud safai |
+| `assets {location: 2dsphere}` | Qareeb ke points |
+
+### Organizations ka data alag rakhna
+MongoDB mein Supabase wali RLS nahi. Is liye teen tehain:
+1. **Mongoose plugin:** jis query mein `orgId` na ho woh error de. Sirf `platform` module khaas ijazat se nikal sakta hai.
+2. `orgId` **hamesha token se**, body ya header se kabhi nahi.
+3. **Test:** organization A ke login se B ke har staff endpoint par `404` aaye. Yeh test fail ho to deploy nahi.
+
+---
+
+## 5. Report ki zindagi
 
 ```mermaid
-erDiagram
-  WATER_POINTS ||--o{ REPORTS : has
-  STAFF ||--o{ REPORTS : repairs
-  WATER_POINTS { text code  text name  text area  float lat  float lng }
-  STAFF { uuid id  text full_name  text role  text area }
-  REPORTS { uuid tracking_token  text fault  text severity  text status  int affected_count  timestamptz due_at }
+stateDiagram-v2
+  [*] --> new
+  [*] --> assigned: technician khud mil gaya
+  new --> assigned: manager ne diya
+  assigned --> assigned: kisi aur ko diya
+  assigned --> new: technician available nahi
+  assigned --> resolved: photo ya jawab ke sath
+  new --> resolved: manager ne jawab diya
+  resolved --> new: abhi bhi kharab hai
 ```
 
-**Status:** `new` → `assigned` → `fixed`
+"Late" status nahi, hisab hai: `isOpen && dueAt < now`. Pin: **teal/hara** koi khuli report nahi, **peela** kaam jari, **laal** kisi ke paas nahi ya late.
 
-**Qaide jo database khud lagata hai**
-- Ek point par ek kharabi ki ek hi khuli report. Dobara aaye to `affected_count` barhta hai.
-- Report usi ilaqe ke sab se kam masroof technician ko khud chali jati hai. Koi na ho to `new` rehti hai aur manager chunta hai.
-- `due_at` = report ke waqt se 3 din.
-- Photo ke baghair "Fixed" nahi ho sakta.
-- Technician sirf apna kaam dekh aur band kar sakta hai.
+**Report aana**
+1. Browser photo chhoti karta hai (`web/lib/compress.ts`) aur `POST /photos` karta hai. Photo sirf aik dafa jati hai.
+2. `POST /photos/:id/analyze`: Gemini, 8 second had. Masle ki list usi organization ki. Fail ho to banda khud chunta hai.
+3. `POST /reports`. Usi masle ki khuli report ho to ginti barhti hai, warna nayi banti hai. Do log aik sath bhejein to unique index rokta hai aur API dobara koshish kar ke ginti barhati hai.
+4. **Auto assign:** `routing: auto` ho to us area ka, available, sab se kam khule kaam wala technician. Koi na mile to `new`, aur manager ko khabar.
+5. `/t/[token]`, `localStorage` mein save, aur "Save link on WhatsApp".
 
-**Pin ka rang (`point_status` view)**
-- Hara: koi khuli report nahi
-- Peela: technician laga hua hai, waqt baqi hai
-- Laal: kisi ko assign nahi, ya 3 din guzar gaye
+**Technician**
+1. Push: "Leaking tap, Korangi Point 1. 72 hours left."
+2. Job: pehle wali photo, directions, waqt.
+3. **Can't fix now**, teen wajah:
 
-## 6. Live updates
-
-- **Dashboard aur technician app:** Supabase Realtime, `reports` table par.
-- **Tracking page:** har 5 second baad `/api/track/[token]`. Is se aam logon ko database ka rasta nahi dena parta.
-
-## 7. Folders
-
-```
-paani-alert/
-  web/
-    app/
-      page.tsx
-      p/[code]/page.tsx
-      t/[token]/page.tsx
-      login/page.tsx
-      dashboard/page.tsx
-      dashboard/qr/page.tsx
-      tech/page.tsx
-      api/analyze/route.ts
-      api/reports/route.ts
-      api/reports/[id]/me-too/route.ts
-      api/track/[token]/route.ts
-    components/   ReportForm, FaultPicker, PointMap, Board, Countdown, Charts, Timeline
-    lib/          supabase-server.ts, supabase-browser.ts, gemini.ts, faults.ts, compress.ts
-  mobile/         Expo: login, jobs list, job detail
-  supabase/       schema.sql, seed.sql
-  README.md
-```
-
-`lib/faults.ts` mein har kharabi ka Urdu naam aur icon ek hi jagah rakho.
-
-## 8. Environment variables
-
-| Naam | Kahan |
+| Wajah | Kya hota hai |
 |---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | Browser + server |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Browser + server |
-| `SUPABASE_SERVICE_ROLE_KEY` | **Sirf server** |
-| `GEMINI_API_KEY` | **Sirf server** |
-| `GEMINI_MODEL` | Sirf server |
-| `NEXT_PUBLIC_APP_URL` | QR ke link ke liye |
+| I need a part | Kaam usi ke paas, manager ko khabar, "The part is on its way" |
+| I am not available | Status `new`, manager doosre ko deta hai |
+| It needs a bigger repair | Kaam usi ke paas, manager ke paas sab se upar |
 
-`.env.local` ko GitHub par kabhi mat dalna. Repo public hai.
+   Teeno mein **waqt chalta rehta hai**.
+4. **Mark as fixed**: photo lazmi. Truck mein likha hua jawab.
 
-## 9. Banane ki tarteeb
+**Baad mein:** "Yes, it works" ginti barhata hai. "Still broken" usi report ko **pehli deadline** ke sath dobara kholta hai. Us dauran usi masle ki nayi report khul chuki ho to us mein jor deta hai.
 
-Har marhale ke baad deploy karo aur asli phone par chalao.
+**Requests:** Received → Site visit → Approved → Running, ya wajah ke sath Declined. Aik area ki requests aik group mein. Running par "Add the point and make its plate" asset bana deta hai.
 
-| # | Kaam | Kab mukammal samjho |
+---
+
+## 6. API
+
+Base `/api/v1`. Error hamesha `{ error: { code, message } }`. Har input Zod se. Report aur resolve par `Idempotency-Key`, taake kamzor internet par do dafa na bane.
+
+| Group | Endpoints |
+|---|---|
+| **Public** | `GET /public/orgs/:slug` · `GET /public/orgs/:slug/assets` · `GET /public/orgs/:slug/assets/:code` |
+| | `POST /public/orgs/:slug/photos` · `POST /public/photos/:id/analyze` · `POST /public/orgs/:slug/reports` · `POST /public/orgs/:slug/reports/:id/me-too` |
+| | `GET /public/track/:token` · `POST /public/track/:token/{works,still-broken}` · `POST /public/orgs/:slug/requests` · `GET /public/requests/:token` |
+| **Auth** | `POST /auth/{login,refresh,logout,signup,verify-email,forgot,reset}` · `POST /auth/invites/:token/accept` · `GET /auth/me` |
+| **Technician** | `GET /tech/jobs` · `GET /tech/jobs/:id` · `POST /tech/jobs/:id/{help,resolve}` · `PATCH /tech/availability` · `POST /tech/push-devices` |
+| **Manager** | `GET /manage/reports` · `GET /manage/reports/:id` · `POST /manage/reports/:id/{assign,part-sent,resolve}` · CRUD `/manage/assets` + `/import` · `/manage/team`, `/:id/{approve,decline,disable}` · `/manage/invites` · `/manage/requests/:id/status` · `GET /manage/insights` |
+| **Org owner** | `GET/PATCH /org/settings` · `PATCH /org/features` · `PUT /org/problems` · `PUT /org/areas` |
+| **Super admin** | `GET/POST /platform/orgs` · `GET/PATCH /platform/orgs/:id` · `POST /platform/orgs/:id/{owner-invite,suspend,activate}` · `GET /platform/stats` |
+
+Public tracking ka jawab kabhi technician ka naam, phone ya note nahi deta. "The driver does not see who reported" is liye sach hai ke hum reporter ki pehchan jama hi nahi karte.
+
+---
+
+## 7. Login aur security
+
+- **Token:** access JWT 15 min, refresh 30 din, har istemal par badalta hai aur database mein sirf hash.
+- **Web:** `httpOnly`, `Secure`, `SameSite=Lax` cookie. `/api/*` Vercel se API tak rewrite hota hai, is liye cookie usi domain ki rehti hai. Badalne wali har request par `Origin` check.
+- **App:** token `expo-secure-store` mein, `Authorization` header.
+- **Har staff request par** membership check: disable kiya hua technician foran bahar.
+- Password `argon2id`. Super admin ka account sirf `npm run create-owner` se, signup se kabhi nahi.
+- **Technician signup:** email code (10 min, 5 koshish) → `pending` → manager approve → kaam milna shuru.
+- **Spam:** phone (`deviceId`) aur point par sakht had, IP par narm. Pakistan mein aik IP hazaron mobile users ka hota hai.
+- `proxy.ts` aik secret header lagata hai, taake API asli IP par tabhi bharosa kare jab request hamare web se aaye.
+- Photo: JPEG ke asli bytes check, 4 MB had, EXIF location hat chuki. Signed URL 1 ghanta.
+- Request wala phone number sirf manager dekhe, aur band hone ke 90 din baad mit jaye.
+
+---
+
+## 8. Mobile app (Expo)
+
+**Aik hi app, sab organizations ke liye.** Login ke baad naam aur rang membership se. Report ke liye app kabhi lazmi nahi: QR hamesha browser kholta hai.
+
+| Marhala | Screens |
+|---|---|
+| **M1: technician** | Splash, SignIn, Forgot, SignUp, Code, Pending, Jobs, Job, CantFix |
+| **M2: baar baar report karne wala** | Language, Welcome 1-3, Allow, Main, Scan, Point, Camera, Review, Tracking, Fixed, MyReports, PlantAsk |
+
+- `expo-router`, TanStack Query, `expo-camera`, `expo-location`, `expo-secure-store`, `expo-notifications`.
+- **Internet na ho to:** repair ki photo phone mein save, "Waiting to send", internet aate hi khud jaye. `Idempotency-Key` double se bachata hai.
+- **Push:** Android par Expo Go mein push nahi chalta, development build chahiye. Firebase (FCM) key bhi.
+- **Dena:** Android ke liye EAS se APK link. iPhone ke liye paid Apple Developer account; tab tak iPhone wale `/tech` chalayen.
+
+| Kab | Kise | Kaise |
 |---|---|---|
-| 1 | Supabase setup, `schema.sql`, users, `seed.sql`; khali Next.js app Vercel par | Live link khulta hai |
-| 2 | Report page + `/api/reports`, abhi Gemini ke baghair | Phone se QR scan kar ke report database mein aaye |
-| 3 | Tracking page aur "Mera bhi yahi masla hai" | Dosri report nayi row na banaye |
-| 4 | Login, dashboard: board, countdown, assign | Report bina refresh ke board par aaye |
-| 5 | Map aur do charts | Pins ka rang sahi badle |
-| 6 | Gemini | Internet band karo, phir bhi haath se report jaye |
-| 7 | `/tech` web page | Photo ke sath "Fixed" ho |
-| 8 | Expo app, **sirf agar 1 baje tak 1 se 7 tayyar hon** | Phone par kaam live aaye |
-| 9 | QR print, demo ki mashq, README, video, screenshots | Submit |
+| Kaam mila / part raste mein | Technician | Push |
+| 24 ghante baqi, ya late | Technician + manager | Push, dashboard |
+| Kisi ko nahi mila, madad chahiye, dobara khula | Manager | Dashboard, email |
+| Signup manzoor | Technician | Push, email |
+| Theek ho gaya | Aam banda | Tracking link. Khud message nahi jata |
 
-**Waqt:** 4:45 tak jo bana ho submit kar do. 6 baje naye features band. 8 baje tak testing aur behtari.
+**Background kaam:** `jobs` collection, API har 30 second dekhti hai: push, email, deadline ki yaad, 24 ghante purani lawaris photos ki safai. Redis ki zaroorat nahi.
 
-## 10. Demo se pehle check
+---
 
-- [ ] QR mein live Vercel link hai, `localhost` nahi
-- [ ] iPhone aur Android dono par scan kiya
-- [ ] Venue ka WiFi aur mobile data dono par chala
-- [ ] Demo points par "Sample data" likha hai
-- [ ] Backup video phone mein hai
+## 9. Kahan chalega
 
-## 11. Jo abhi nahi hai (judge pooche to saaf batao)
+| Cheez | Jagah | Dhyan |
+|---|---|---|
+| Web | Vercel | Muft plan ghair-tijarati kaam ke liye hai; bechna shuru ho to paid |
+| API | AWS (aap ka faisla, 25 December) | `Dockerfile` repo ke root mein. HTTPS lazmi, Lambda nahi. Tareeqa `DEPLOY.md` mein |
+| Database | Atlas Free | 0.5 GB, 100 operations/second, 500 connections, backup nahi. Asli data se pehle paid |
+| Photos | Cloudinary | Private delivery muft plan par **pehle test karein**. Na chale to `storage.ts` ke peeche MongoDB GridFS |
+| Email | Resend ya Brevo ki HTTP API, `musakhan.tech` verify kar ke | Server par SMTP aksar band hota hai |
+| AI | Gemini Flash | Had AI Studio mein dekhein. Muft tier ka data Google istemal kar sakta hai: asli logon ke liye paid key |
 
-- Jhooti ya spam reports ki rok nahi. Agla qadam: rate limit.
-- App band ho to technician ko notification nahi jati. Agla qadam: push notification.
-- Kis ke paas smartphone nahi, us ke liye raasta nahi. Agla qadam: sticker par phone number.
-- 3 din ek target hai. Asli waada Saylani ki repair team ke sath tay hoga.
+**Secrets, sirf API par:** `MONGODB_URI`, `JWT_SECRET`, `PROXY_SECRET`, `CLOUDINARY_*`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `EMAIL_API_KEY`, `EXPO_ACCESS_TOKEN`.
+**Web par:** `API_URL`, `PROXY_SECRET`, `PLATFORM_HOST`. Kisi par `NEXT_PUBLIC_` nahi.
+
+Har account (Atlas, AWS, Cloudinary, Vercel, Firebase, DNS) banane ya badalne se **pehle aap se poocha jayega**.
+
+---
+
+## 10. Banane ki tarteeb
+
+Har marhale ke baad ruk kar: kya bana, kaise check kiya, kya baqi hai.
+
+**Haalat (25 December 2026):** marhala 0, 1 aur 2 mukammal. Marhala 3 ka code mukammal, **deploy baqi**: API AWS par aap lagayenge, phir Vercel aur domain (`DEPLOY.md`).
+- Email wale raaste (`signup`, `verify-email`, `forgot`, `reset`) aur invites marhala 4 mein banenge, kyunke email account chahiye.
+- `GET /public/resolve` ki zaroorat nahi rahi: `/public/orgs/:key` slug aur domain dono leta hai. `GET /public/orgs/:slug/assets` map ke sath marhala 8 mein.
+- Computer par: `saylani.localhost:3000/p/PA-001` (apna domain jaisa) aur `localhost:3000/o/tankers/p/KHI-014`.
+- Photos abhi GridFS mein hain (`api/src/lib/storage.ts`).
+
+| # | Kaam | Mukammal kab |
+|---|---|---|
+| **0** | Git, workspaces, `packages/shared`, docs naye faislon par | `web` pehle ki tarah chalti hai |
+| **1** | API ki bunyaad: MongoDB, models, tenant plugin, auth, seed (Saylani, Sample Tankers) | Cross-organization test pass |
+| **2** | **Report flow** naye API par: photo, report, me-too, tracking, still broken, my reports | Phone se scan se tracking tak, dono organizations par |
+| **3** | `proxy.ts`, brand rang, deploy, `saylani.musakhan.tech` | Aik code, do address, do rang |
+| **4** | Login, manager dashboard, assign, team, invite | Naya technician approve hote hi kaam paye |
+| **5** | `/tech`: Jobs, Job, CantFix | Photo ke baghair band na ho |
+| **6** | Super admin + owner settings, features, masle | **Form se nayi organization, baghair code ke, report le sake** |
+| **7** | Gemini | Key hata do, report phir bhi jaye |
+| **8** | Map, insights, plates, requests, TruckBoard | Canvas se milta ho |
+| **9** | Expo M1, push, offline | Airplane mode mein fix, phir khud chala jaye |
+| **10** | Landing, Expo M2, 3D ride | Ride sab se aakhir |
+
+**Agar submit ka waqt aa jaye:** marhala 5 tak poora demo hai, 6 white label ka saboot. Is se pehle 9 aur 10 shuru na karein. Jo na bana ho use "design" kahein, "ban gaya" nahi.
+
+### Mojooda files ka kya hoga
+| File | Kya |
+|---|---|
+| `web/components/{ReportFlow,Tracker,ShareButton,ui}.tsx` | Rahenge; data naye API se, rang `--brand` se |
+| `web/lib/compress.ts` | Waisa hi |
+| `web/lib/{time,faults,limits}.ts` | `packages/shared` mein. `faults.ts` water ke default masle ban jata hai |
+| `web/lib/{supabase-server,points,track}.ts`, `web/app/api/**` | Logic `api/src/modules` mein, phir yahan se hatein |
+| `supabase/schema.sql` | Qaide API mein, phir folder hat jaye |
+| `data/saylani-ro-plants.csv` | 30 plants. Kuch rows adhoori hain, import se pehle safai |
+| `ARCHITECTURE.md`, `CLAUDE.md`, `WHITE-LABEL.md` | Is plan ke mutabiq update |
+
+Nakli reports **sirf "Sample Point"** par. Saylani ke asli plant par nakli kharabi nahi dikhani.
+
+---
+
+## 11. Check kaise hoga
+
+- **API tests** (Vitest + Supertest, local `mongod`): do log aik sath report karein to aik hi report; har status ka qaida; feature off ho to `403`; organization A se B ka data `404`.
+- **Poora chakkar:** 390px par scan → photo → report → assign → fix → before/after → still broken. Yeh dono organizations par.
+- **Canvas se muqabla:** har screen ka screenshot, mobile 390px, dashboard 1440px.
+- **Kharabi ke test:** Gemini band, photo upload fail, internet beech mein gaya, aik button do dafa dabaya.
+- **Asli phone:** iPhone aur Android camera se QR, WiFi aur mobile data dono par.
+
+## 12. Jo abhi shamil nahi
+Tanker booking aur payment, billing, har organization ki alag app, form builder, SMS/WhatsApp khud bhejna, WebSocket, super admin ka kisi organization ke andar jana.

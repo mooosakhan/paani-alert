@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Icon } from "./ui";
 
-export function ShareButton({ title, className, label }: { title: string; className: string; label?: string }) {
+export function ShareButton({ title, className }: { title: string; className: string }) {
   const [copied, setCopied] = useState(false);
 
   async function share() {
@@ -23,9 +23,8 @@ export function ShareButton({ title, className, label }: { title: string; classN
   }
 
   return (
-    <button type="button" onClick={share} aria-label={label ? undefined : "Share"} className={className}>
+    <button type="button" onClick={share} aria-label="Share" className={className}>
       <Icon name={copied ? "check" : "share"} />
-      {label && (copied ? "Link copied" : label)}
       <span role="status" className="sr-only">
         {copied ? "Link copied" : ""}
       </span>

@@ -42,24 +42,8 @@ Truck chalta hai, is liye us ka map pin nahi hota, aur report "kahan intezar tha
 
 Rang chune ja sakte hain, magar laal, peela aur teal sirf status ke liye hain.
 
-## Database (khaka, test nahi hua)
-
-- `organizations`: id, name, slug, domain, color, kinds, allowed_features, features
-- `org_id` in sab par: `water_points` (jo aage `assets` banega), `staff`, `reports`, requests
-- `staff` ka role apni organization tak
-- `problem_types`: org_id, kind, label, target_hours, is_unsafe, is_on. Yeh `fault_type` enum ki jagah lega, kyunke enum sab organizations ka aik hi hota hai
-- `due_at` = report ka waqt + us masle ka `target_hours`
-- `code` poore database ke bajaye organization ke andar unique
-
-**Data alag rakhna:** RLS mein har policy `org_id` check kare. Service role RLS ko nahi manta, is liye har API route khud bhi `org_id` lagaye.
-**Address:** website ka address batata hai kaunsi organization hai. Pehle subdomain, custom domain baad mein.
-
-## Tarteeb
-1. **Hackathon tak:** sirf Saylani asli chale. White label design mein dikhao, "ban gaya" mat kaho.
-2. **Phir:** `organizations`, `org_id`, masle table se. Yeh asli data aane se pehle karna sasta hai.
-3. **Phir:** feature switches aur organization settings.
-4. **Phir:** truck wali kism, magar sirf jab koi asli truck company tayyar ho.
-5. **Baad mein:** custom domain, billing.
+## Database, address aur tarteeb
+`ARCHITECTURE.md` section 3, 4 aur 10 mein. Yeh file sirf faislon ki wajah likhti hai.
 
 ## Jo abhi nahi banana
 - Tanker booking aur payment. Karachi mein KWSC ki app yeh pehle se deti hai.

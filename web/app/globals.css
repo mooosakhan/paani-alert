@@ -2,9 +2,6 @@
 
 /* Rang DESIGN.md se. Laal (broken) sirf kharab ya late cheez ke liye. */
 @theme {
-  --color-primary: #2459f2;
-  --color-primary-mid: #1642d8;
-  --color-deep: #0a2590;
   --color-ink: #0d1430;
   --color-muted: #525c7b;
   --color-mist: #f2f5fc;
@@ -21,7 +18,17 @@
   --radius-sheet: 28px;
 }
 
+/* Organization ka rang. <Brand> isay badalta hai, is liye primary yahan inline hai. */
+:root {
+  --brand: #2459f2;
+  --on-brand: #ffffff;
+}
+
 @theme inline {
+  --color-primary: var(--brand);
+  --color-on-primary: var(--on-brand);
+  /* Brand ka gehra roop: photo ke upar parda aur gol buttons */
+  --color-deep: color-mix(in oklch, var(--brand), black 40%);
   --font-sans: var(--font-instrument), "Helvetica Neue", sans-serif;
   --font-urdu: var(--font-nastaliq), serif;
 }

@@ -1,0 +1,19 @@
+{
+  "name": "paani-alert",
+  "private": true,
+  "workspaces": [
+    "web",
+    "api",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w web",
+    "dev:api": "npm run dev -w api",
+    "seed": "npm run seed -w api --",
+    "seed:live": "npm run seed:live -w api --",
+    "build": "npm run build -w web",
+    "lint": "npm run lint -w web",
+    "typecheck": "npm run typecheck -w api",
+    "test": "npm run test -w api"
+  }
+}

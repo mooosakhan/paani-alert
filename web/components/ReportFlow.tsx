@@ -8,13 +8,14 @@ import { formatTarget, MAX_NOTE, type AssetPage, type PublicOrg, type SentReport
 import { post, saveReport, SendError } from "@/lib/client";
 import { DirtyWater } from "./DirtyWater";
 import { trackPath } from "./links";
+import { Spinner } from "./Loader";
 import { MoreLinks } from "./MyReportsLink";
 import { OpenReport } from "./OpenReport";
 import { PhotoInput } from "./PhotoInput";
 import { ShareButton } from "./ShareButton";
 import { TruckReport } from "./TruckReport";
 import { textArea } from "./staff/kit";
-import { Actions, Body, ErrorText, Facts, Icon, PhotoBox, PhotoButtons, SampleTag, Screen, Sheet, chip, outlineButton, primaryButton, roundLight } from "./ui";
+import { Actions, Body, ErrorText, Facts, Icon, PhotoBox, PhotoButtons, Screen, Sheet, chip, outlineButton, primaryButton, roundLight } from "./ui";
 import { usePhoto } from "./usePhoto";
 
 type Step = "notice" | "point" | "review";
@@ -164,7 +165,7 @@ export function ReportFlow({ org, base, page }: { org: PublicOrg; base: string; 
           <PhotoBox className="h-[330px]">
             <Image src="/images/station.jpg" alt="Row of steel taps on a blue tiled wall" fill priority sizes="(min-width: 1024px) 560px, 480px" className="object-cover object-[74%_50%]" />
             <PhotoButtons>
-              <Link href={base || "/"} aria-label="Back" className={roundLight}><Icon name="back" /></Link>
+              <Link href={base} aria-label="Back" className={roundLight}><Icon name="back" /></Link>
               <ShareButton title={asset.name} />
             </PhotoButtons>
           </PhotoBox>
@@ -172,7 +173,6 @@ export function ReportFlow({ org, base, page }: { org: PublicOrg; base: string; 
             <div className="px-1.5">
               <h1 className="display text-[34px]">{asset.name}</h1>
               <p className="mt-1.5 text-base leading-[1.45] text-muted">{asset.areaName}. Point {asset.code}</p>
-              {asset.isSample && <div className="mt-3 flex"><SampleTag /></div>}
             </div>
             <div className="mt-[18px] mb-4">
               <Facts
@@ -185,7 +185,7 @@ export function ReportFlow({ org, base, page }: { org: PublicOrg; base: string; 
             <p className="px-1.5 text-base leading-[1.45]">See a leak, a dry tap or dirty water? Take one photo and we will find the right technician.</p>
             <Actions>
               <ErrorText>{error}</ErrorText>
-              <button type="button" onClick={takePhoto} disabled={busy} className={primaryButton}>
+              <button type="button" onClick={takePhoto} disabled={busy} aria-busy={photo.preparing} className={primaryButton}>
                 <Icon name="camera" size={21} />
                 {photo.preparing ? "Getting your photo ready..." : "Take a photo"}
               </button>
@@ -196,13 +196,13 @@ export function ReportFlow({ org, base, page }: { org: PublicOrg; base: string; 
         </>
       ) : (
         <>
-          <PhotoBox className="h-[246px]">
+          <PhotoBox className={`h-[246px] ${photo.photo ? "" : "bg-none!"}`}>
             {photo.photo ? (
               <Image src={photo.photo.url} alt="Your photo" fill unoptimized className="object-cover object-[50%_34%]" />
             ) : (
               <div className="flex h-full flex-col items-center justify-center gap-3.5 px-6 pt-10">
                 <p className="text-center text-base">A photo helps us bring the right parts.</p>
-                <button type="button" onClick={takePhoto} disabled={busy} className="flex h-12 cursor-pointer items-center gap-2.5 rounded-full bg-white px-5 text-[15px] font-medium">
+                <button type="button" onClick={takePhoto} disabled={busy} aria-busy={photo.preparing} className="flex h-12 cursor-pointer items-center gap-2.5 rounded-full bg-white px-5 text-[15px] font-medium">
                   <Icon name="camera" size={20} />
                   {photo.preparing ? "Getting it ready..." : "Add a photo"}
                 </button>
@@ -211,7 +211,7 @@ export function ReportFlow({ org, base, page }: { org: PublicOrg; base: string; 
             <PhotoButtons>
               <button type="button" onClick={() => window.history.back()} disabled={busy} aria-label="Back" className={roundLight}><Icon name="back" /></button>
               {photo.photo && (
-                <button type="button" onClick={takePhoto} disabled={busy} aria-label="Retake photo" className={roundLight}><Icon name="camera" /></button>
+                <button type="button" onClick={takePhoto} disabled={busy} aria-busy={photo.preparing} aria-label="Retake photo" className={roundLight}><Icon name="camera" /></button>
               )}
             </PhotoButtons>
           </PhotoBox>
@@ -219,7 +219,7 @@ export function ReportFlow({ org, base, page }: { org: PublicOrg; base: string; 
             <div className="px-1.5 pb-[18px]">
               <h1 className="display text-[30px]">{pickedTitle ? `Looks like: ${pickedTitle}` : "What is wrong?"}</h1>
               <p role="status" className="mt-2 text-base leading-[1.45] text-muted">
-                {pickedTitle ? "We chose this from your photo. Change it below if we got it wrong." : `Choose the closest one for ${asset.name}.`}
+                {pickedTitle ? "We chose this from your photo. Change it below if we got it wrong." : photo.reading ? <span className="flex items-center gap-2.5"><Spinner className="text-primary" />Looking at your photo. You can also choose it yourself.</span> : `Choose the closest one for ${asset.name}.`}
               </p>
             </div>
             <div role="group" aria-label="What is wrong?" className="flex flex-wrap gap-2">
@@ -233,7 +233,7 @@ export function ReportFlow({ org, base, page }: { org: PublicOrg; base: string; 
             </label>
             <Actions>
               <ErrorText>{error}</ErrorText>
-              <button type="button" onClick={() => send()} disabled={busy} className={primaryButton}>{sending ? "Sending..." : "Send report"}</button>
+              <button type="button" onClick={() => send()} disabled={busy} aria-busy={sending} className={primaryButton}>{sending ? "Sending..." : "Send report"}</button>
             </Actions>
           </Sheet>
         </>

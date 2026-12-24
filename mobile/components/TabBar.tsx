@@ -1,11 +1,11 @@
-import { textOn, type FILLED_ICONS } from "@paani/shared";
+import type { FILLED_ICONS } from "@paani/shared";
 import { router, type Href } from "expo-router";
 import { Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useT } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { hasMap, staffHome } from "@/lib/staff-home";
-import { C, FilledIcon, Icon, Txt, useBrand } from "./ui";
+import { BLUE, C, FilledIcon, Icon, Txt } from "./ui";
 
 const shadow = "0 10px 30px rgba(16,20,24,.13)";
 // Home button wali lakeer ke upar, magar itna upar nahi ke khali jagah bane. Map ka safha bhi isi se apni jagah rakhta hai.
@@ -17,7 +17,6 @@ type Tab = "map" | "ask" | "reports" | "jobs" | "profile";
 type Item = [Tab, string, Href, keyof typeof FILLED_ICONS];
 export function TabBar({ on }: { on: Tab }) {
   const foot = useFoot();
-  const brand = useBrand();
   const t = useT();
   const { me } = useSession();
   const map: Item = ["map", "Map", "/home", "mapFill"];
@@ -40,8 +39,8 @@ export function TabBar({ on }: { on: Tab }) {
       </View>
       {!me && (
         <Pressable accessibilityRole="button" accessibilityLabel={t("Scan a code")} onPress={() => router.push("/scan")}
-          style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: brand, alignItems: "center", justifyContent: "center", boxShadow: shadow }}>
-          <Icon name="scan" color={textOn(brand)} size={22} stroke={1.6} />
+          style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: BLUE, alignItems: "center", justifyContent: "center", boxShadow: shadow }}>
+          <Icon name="scan" color={C.white} size={22} stroke={1.6} />
         </Pressable>
       )}
     </View>

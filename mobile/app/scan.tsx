@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { AppState, Linking, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Path } from "react-native-svg";
-import { Button, C, Dot, Round, Sheet, Title, Txt } from "@/components/ui";
+import { Rise, Spinner } from "@/components/motion";
+import { BLUE, Button, C, Dot, Round, Sheet, Title, Txt } from "@/components/ui";
 import { api, ApiError, canRetry } from "@/lib/api";
 import { goBack } from "@/lib/go-back";
 import { useT } from "@/lib/i18n";
@@ -22,20 +23,24 @@ export default function Scan() {
   const [message, setMessage] = useState("");
   const [plate, setPlate] = useState<{ path: string; name: string } | null>(null);
   const busy = useRef(false);
+  const [looking, setLooking] = useState(false); // plate mil gayi, naam aa raha hai
 
   const open = (path: string) => router.replace({ pathname: "/page", params: { path } });
   const found = async ({ data }: { data: string }) => {
     if (busy.current) return; // camera aik hi code ko bar bar bhejta hai
     busy.current = true;
     try {
-      const path = await readPlate(data);
+      const path = readPlate(data);
       const at = path && readPath(WEB_URL + path);
       if (!path || !at) return setMessage(t("This is not a Paani Alert plate."));
       if (at.page !== "p") return open(path);
+      setLooking(true);
       const { asset } = await api<AssetPage>("GET", `/public/orgs/${at.slug}/assets/${encodeURIComponent(at.id)}`);
       setPlate({ path, name: asset.name });
     } catch (e) {
       setMessage(e instanceof ApiError && canRetry(e) ? e.message : t("This is not a Paani Alert plate."));
+    } finally {
+      setLooking(false);
     }
   };
   const again = () => {
@@ -76,8 +81,13 @@ export default function Scan() {
         )}
       </View>
       <Sheet style={{ paddingTop: 24, gap: 20 }}>
-        {plate ? (
-          <>
+        {looking ? (
+          <View accessible accessibilityRole="progressbar" accessibilityLabel={t("Loading...")} style={{ flexDirection: "row", alignItems: "center", gap: 14, minHeight: 58, paddingHorizontal: 6, paddingBottom: 8 }}>
+            <Spinner size={28} color={BLUE} />
+            <Title size={24}>{t("Loading...")}</Title>
+          </View>
+        ) : plate ? (
+          <Rise style={{ gap: 20 }}>
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <View style={{ flex: 1, paddingLeft: 6 }}>
                 <Title size={28}>{plate.name}</Title>
@@ -86,7 +96,7 @@ export default function Scan() {
               <Dot icon="check" icon2={24} stroke={2} />
             </View>
             <Button onPress={() => open(plate.path)}>{t("Continue")}</Button>
-          </>
+          </Rise>
         ) : (
           <>
             <Title size={24} accessibilityLiveRegion="polite" style={{ paddingHorizontal: 6, paddingBottom: message || denied ? 0 : 8 }}>

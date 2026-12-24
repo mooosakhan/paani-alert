@@ -12,7 +12,7 @@ async function get<T>(path: string): Promise<T | null> {
 }
 
 const e = encodeURIComponent;
-// org: slug, ya organization ka apna domain. cache: title aur page dono ke liye ek hi request.
+// org: slug. cache: title aur page dono ke liye ek hi request.
 export const getOrg = cache((org: string) => get<PublicOrg>(`/orgs/${e(org)}`));
 export const getAssetPage = (org: string, code: string) => get<AssetPage>(`/orgs/${e(org)}/assets/${e(code)}`);
 export const getOrgs = () => get<{ orgs: PublicOrg[] }>("/orgs");

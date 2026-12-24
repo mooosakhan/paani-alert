@@ -50,7 +50,7 @@ async function findInvite(token: string) {
 accountRouter.get("/invites/:token", limit(15, 60), async (req, res) => {
   const { invite, org } = await findInvite(String(req.params.token));
   res.set("Cache-Control", "no-store").json({
-    email: invite.email, role: invite.role, orgName: org.name, brandColor: org.brandColor, hasAccount: !!(await User.exists({ email: invite.email })),
+    email: invite.email, role: invite.role, orgName: org.name, hasAccount: !!(await User.exists({ email: invite.email })),
   });
 });
 

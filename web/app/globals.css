@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Rang aur shakal canvas se. Canvas ke halke neele ki jagah --brand (#2459F2). Laal (broken) sirf kharab ya late cheez ke liye. */
+/* Rang aur shakal canvas se. Canvas ke halke neele ki jagah #2459F2. Laal (broken) sirf kharab ya late cheez ke liye. */
 @theme {
   --color-ink: #101418;
   --color-muted: #66707a;
@@ -23,20 +23,14 @@
   --shadow-pop: 0 18px 44px rgb(16 20 24 / 0.16);
 }
 
-/* Organization ka rang. <Brand> isay badalta hai, is liye primary yahan inline hai. */
-:root {
-  --brand: #2459f2;
-  --on-brand: #ffffff;
-}
-
 @theme inline {
-  --color-primary: var(--brand);
-  --color-on-primary: var(--on-brand);
-  /* Brand ke halke roop */
-  --color-tint0: color-mix(in srgb, var(--brand) 8%, white);
-  --color-tint: color-mix(in srgb, var(--brand) 13%, white);
-  --color-tint2: color-mix(in srgb, var(--brand) 24%, white);
-  --color-tint3: color-mix(in srgb, var(--brand) 34%, white);
+  --color-primary: #2459f2; /* har organization ke liye yahi, packages/shared BLUE bhi yahi */
+  --color-on-primary: #ffffff;
+  /* Us ke halke roop */
+  --color-tint0: color-mix(in srgb, var(--color-primary) 8%, white);
+  --color-tint: color-mix(in srgb, var(--color-primary) 13%, white);
+  --color-tint2: color-mix(in srgb, var(--color-primary) 24%, white);
+  --color-tint3: color-mix(in srgb, var(--color-primary) 34%, white);
   --font-sans: var(--font-dm-sans), "Helvetica Neue", sans-serif;
   --font-urdu: var(--font-nastaliq), serif;
 }
@@ -106,4 +100,126 @@ select {
 :lang(ur) {
   font-family: var(--font-nastaliq), serif;
   line-height: 1.95;
+}
+
+/* ---------- Loaders ----------
+   spinner: button aur chhoti jagah. bone: aane wali cheez ki shakal. drop-fill: poori screen ka intezar (boond bharti hai).
+   Button par sirf aria-busy lagao: spinner khud aata hai aur icon ki jagah leta hai. */
+@keyframes spin-round { to { rotate: 1turn; } }
+@keyframes shimmer { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+@keyframes drop-fill { 0% { clip-path: inset(94% 0 0); } 62%, 78% { clip-path: inset(0); opacity: 1; } 100% { clip-path: inset(0); opacity: 0; } }
+@keyframes appear { from { opacity: 0; } }
+
+@utility spinner {
+  display: inline-block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2.5px solid color-mix(in srgb, currentColor 26%, transparent);
+  border-top-color: currentColor;
+  animation: spin-round 0.75s linear infinite;
+}
+:is(button, a)[aria-busy="true"] {
+  cursor: progress;
+  &::before { content: ""; @apply spinner; }
+  & > svg { display: none; }
+}
+/* Sirf likhai wale button (flex nahi) */
+button.loose[aria-busy="true"]::before { width: 15px; height: 15px; margin-right: 8px; vertical-align: -2px; }
+
+@utility bone {
+  background: #e2e6ea linear-gradient(100deg, transparent 32%, rgb(255 255 255 / 0.65) 50%, transparent 68%) 130% 0 / 240% 100% no-repeat;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: shimmer 1.5s ease-in-out infinite;
+  }
+}
+/* Photo ke peeche: photo aate hi khud chhup jata hai. Ginti rakhi hai taake hamesha na chalta rahe. */
+@utility photo-wait {
+  background-image: linear-gradient(100deg, transparent 32%, rgb(255 255 255 / 0.6) 50%, transparent 68%);
+  background-size: 240% 100%;
+  background-position: 130% 0;
+  background-repeat: no-repeat;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: shimmer 1.5s ease-in-out 8;
+  }
+}
+@utility drop-fill { animation: drop-fill 2.2s cubic-bezier(0.45, 0, 0.3, 1) infinite; }
+/* Tez jawab par loader jhapak kar na dikhe */
+@utility appear-late { animation: appear 0.25s 0.18s backwards; }
+/* 7 second baad: "der lag rahi hai" */
+@utility appear-slow { animation: appear 0.4s 7s backwards; }
+
+/* ---------- Animation ----------
+   Sirf jahan kuch batati ho: nayi cheez aana, waqt chalna, kaam jari hona. Reduced motion mein sab band.
+   transform istemal hota hai, taake Tailwind ke translate aur rotate se na takraye. */
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes fan { from { opacity: 0; transform: translateX(var(--from, 0)) scale(0.94); } }
+@keyframes bob { 50% { transform: translateY(-12px); } }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes grow-up { from { clip-path: inset(100% 0 0 round 22px); } to { clip-path: inset(0 round 22px); } }
+@keyframes ring { from { transform: scale(0.7); opacity: 0.7; } 80%, 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.3); } }
+
+@utility rise {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 70ms) backwards;
+  }
+}
+@utility stagger {
+  & > * {
+    @media (prefers-reduced-motion: no-preference) {
+      animation: rise 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) 0.24s backwards;
+    }
+  }
+  & > :nth-child(1) { animation-delay: 0s; }
+  & > :nth-child(2) { animation-delay: 0.05s; }
+  & > :nth-child(3) { animation-delay: 0.1s; }
+  & > :nth-child(4) { animation-delay: 0.15s; }
+  & > :nth-child(5) { animation-delay: 0.2s; }
+}
+@utility fan {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: fan 0.8s cubic-bezier(0.2, 0.9, 0.2, 1) 0.25s backwards;
+  }
+}
+@utility bob {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: bob 7s ease-in-out infinite;
+  }
+}
+@utility wipe {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: wipe 0.9s cubic-bezier(0.3, 0.7, 0.2, 1) var(--wait, 0s) backwards;
+  }
+}
+@utility grow-up {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: grow-up 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 45ms) backwards;
+  }
+}
+@utility ring-out {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ring 2.4s ease-out infinite;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+
+/* Landing: scroll par aane wali cheezein (landing/Reveal.tsx yeh nishan lagata hai). JS na chale to sab pehle se dikhta hai. */
+@media screen {
+  [data-reveal="wait"] { opacity: 0; }
+}
+[data-reveal="in"] {
+  animation: rise 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i, 0) * 90ms) backwards;
+  & .dot { animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) calc(0.25s + var(--i, 0) * 45ms) backwards; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.landing) { scroll-behavior: smooth; }
+  .faq {
+    interpolate-size: allow-keywords;
+    & details::details-content { height: 0; opacity: 0; overflow: clip; transition: height 0.3s ease, opacity 0.3s ease, content-visibility 0.3s allow-discrete; }
+    & details[open]::details-content { height: auto; opacity: 1; }
+  }
 }

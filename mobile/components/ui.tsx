@@ -1,27 +1,24 @@
-import { FILLED_ICONS, ICONS, textOn } from "@paani/shared";
+import { BLUE, FILLED_ICONS, ICONS } from "@paani/shared";
 import { Image } from "expo-image";
 import { StatusBar } from "expo-status-bar";
-import { createContext, use, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Circle, Mask, Path, Rect } from "react-native-svg";
 import { useLang, useT } from "@/lib/i18n";
+import { Late, Rise, Spinner, StepDots } from "./motion";
 
 // Rang wahi jo website ke globals.css mein hain. Laal sirf kharab ya late cheez ke liye.
 export const C = {
   ink: "#101418", muted: "#66707A", page: "#EEF0F2", night: "#14181C", field: "#F3F4F6", soft: "#F9F9F9", edge: "#EBEDEF", off: "#DFE3E6", dot: "#D3D9DE", dash: "#93A3AE", white: "#FFFFFF",
   broken: "#D91C33", brokenBg: "#FEF1F2", repair: "#7D5200", repairBg: "#FFF2D3", fixed: "#0B7468", fixedBg: "#DDF3EF",
 };
-export const BLUE = "#2459F2";
-// Organization ke rang ka halka roop
+export { BLUE };
+// Rang ka halka roop
 export function tint(hex: string, share = 0.13) {
   const n = parseInt(hex.slice(1), 16);
   return `#${[16, 8, 0].map((s) => Math.round(255 - (255 - ((n >> s) & 255)) * share).toString(16).padStart(2, "0")).join("")}`;
 }
-
-const Brand = createContext(BLUE);
-export const BrandProvider = ({ color, children }: { color: string; children: ReactNode }) => <Brand value={color}>{children}</Brand>;
-export const useBrand = () => use(Brand);
 
 export const FONT = { 400: "DMSans_400Regular", 500: "DMSans_500Medium", 600: "DMSans_600SemiBold" } as const;
 type TProps = TextProps & { size?: number; weight?: keyof typeof FONT; color?: string; center?: boolean; tight?: boolean };
@@ -82,6 +79,7 @@ export function Splash() {
       <Cloud small width={236} left={214} top={176} />
       <Cloud width={540} left={-70} bottom={-86} />
       <Logo size={40} />
+      <Late after={900} style={{ position: "absolute", bottom: 120 }}><Spinner size={28} color={C.white} /></Late>
     </Sky>
   );
 }
@@ -91,18 +89,19 @@ export function Sheet({ children, style }: { children: ReactNode; style?: StyleP
   return <View style={[{ backgroundColor: C.white, borderRadius: 36, marginHorizontal: 12, marginBottom: Math.max(12, bottom), padding: 16 }, style]}>{children}</View>;
 }
 
-export function Button({ children, onPress, kind = "primary", disabled, icon, style }: {
-  children: string; onPress: () => void; kind?: "primary" | "soft"; disabled?: boolean; icon?: IconName; style?: StyleProp<ViewStyle>;
+// busy: kaam chal raha hai. Rang wahi rehta hai, icon ki jagah spinner, aur dobara nahi dabta.
+export function Button({ children, onPress, kind = "primary", disabled: off, busy, icon, style }: {
+  children: string; onPress: () => void; kind?: "primary" | "soft"; disabled?: boolean; busy?: boolean; icon?: IconName; style?: StyleProp<ViewStyle>;
 }) {
-  const brand = useBrand();
-  const color = disabled ? C.muted : kind === "primary" ? textOn(brand) : C.ink;
+  const disabled = off && !busy;
+  const color = disabled ? C.muted : kind === "primary" ? C.white : C.ink;
   return (
-    <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
+    <Pressable accessibilityRole="button" accessibilityState={{ disabled: !!(off || busy), busy: !!busy }} disabled={off || busy} onPress={onPress}
       style={({ pressed }) => [
-        s.button, kind === "primary" ? { backgroundColor: disabled ? C.off : brand } : { backgroundColor: C.soft, borderWidth: 1, borderColor: C.edge },
-        pressed && { opacity: 0.85 }, style,
+        s.button, kind === "primary" ? { backgroundColor: disabled ? C.off : BLUE } : { backgroundColor: C.soft, borderWidth: 1, borderColor: C.edge },
+        pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] }, style,
       ]}>
-      {icon && <Icon name={icon} size={21} color={color} />}
+      {busy ? <Spinner color={color} /> : icon && <Icon name={icon} size={21} color={color} />}
       <Txt weight={500} color={color} numberOfLines={1}>{children}</Txt>
     </Pressable>
   );
@@ -123,7 +122,7 @@ export const Dot = ({ icon, size = 48, icon2 = 20, back = C.night, color = C.whi
 );
 
 export const ErrorText = ({ children }: { children?: string | null }) =>
-  children ? <View accessibilityRole="alert" style={[s.note, { backgroundColor: C.brokenBg }]}><Txt size={15} weight={500} color={C.broken}>{children}</Txt></View> : null;
+  children ? <Rise from={6}><View accessibilityRole="alert" style={[s.note, { backgroundColor: C.brokenBg }]}><Txt size={15} weight={500} color={C.broken}>{children}</Txt></View></Rise> : null;
 export const Note = ({ children, tone = "repair" }: { children: string; tone?: "repair" | "fixed" }) => (
   <View style={[s.note, { backgroundColor: tone === "fixed" ? C.fixedBg : C.repairBg }]}><Txt size={15} weight={500} color={C[tone]}>{children}</Txt></View>
 );
@@ -133,17 +132,15 @@ export const Tag = ({ children, tone = "quiet", big }: { children: string; tone?
     <Txt size={big ? 14 : 13} weight={500} color={TONES[tone][0]} numberOfLines={1}>{children}</Txt>
   </View>
 );
-export const SampleTag = () => <Tag tone="repair" big>{useT()("Sample data")}</Tag>;
 
 // Baqi waqt ki lakeerein. Late ho to sab laal.
 export function TimeTicks({ createdAt, dueAt, now, count = 48, height = 20 }: { createdAt: string; dueAt: string; now: number; count?: number; height?: number }) {
-  const brand = useBrand();
   const left = Date.parse(dueAt) - now;
   const late = left <= 0;
   const on = late ? count : Math.min(count, Math.max(1, Math.round((left / (Date.parse(dueAt) - Date.parse(createdAt))) * count)));
   return (
     <View aria-hidden importantForAccessibility="no-hide-descendants" style={{ flexDirection: "row", justifyContent: "space-between", height }}>
-      {Array.from({ length: count }, (_, i) => <View key={i} style={{ width: 3, borderRadius: 3, backgroundColor: i >= on ? "#DDE2E6" : late ? C.broken : brand }} />)}
+      {Array.from({ length: count }, (_, i) => <View key={i} style={{ width: 3, borderRadius: 3, backgroundColor: i >= on ? "#DDE2E6" : late ? C.broken : BLUE }} />)}
     </View>
   );
 }
@@ -212,12 +209,12 @@ export function PosterScreen({ image, alt, step, title, text, children }: { imag
         <Cloud {...one} />
         <Cloud {...two} />
         <Logo />
-        <Image source={image} accessibilityLabel={alt} contentFit="contain" style={{ flex: 1, width: 330, marginTop: 14, marginBottom: 34 }} />
+        <Rise key={step} from={26} style={{ flex: 1, width: 330, marginTop: 14, marginBottom: 34 }}><Image source={image} accessibilityLabel={alt} contentFit="contain" style={{ flex: 1 }} /></Rise>
       </View>
       <View style={{ flexGrow: 1, alignItems: "center", paddingHorizontal: 16, paddingTop: step ? 22 : 28, paddingBottom: bottom + 18 }}>
         {step && (
           <View accessible accessibilityLabel={`Step ${step} of 3`} style={{ flexDirection: "row", gap: 6, marginBottom: 20 }}>
-            {[1, 2, 3].map((i) => <View key={i} style={{ width: i === step ? 26 : 8, height: 8, borderRadius: 4, backgroundColor: i === step ? C.night : C.dot }} />)}
+            <StepDots step={step} count={3} on={C.night} off={C.dot} />
           </View>
         )}
         <Title size={step ? 34 : 32} center>{title}</Title>

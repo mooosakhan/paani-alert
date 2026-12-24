@@ -36,11 +36,11 @@ Truck chalta hai, is liye us ka map pin nahi hota, aur report "kahan intezar tha
 | Role | Kya kar sakta hai |
 |---|---|
 | Platform owner | Organization banana, kaunse features mil sakte hain. Sirf ginti dekhta hai, photo ya phone nahi |
-| Organization owner | Mile hue features on/off, naam, rang, masle, target |
+| Organization owner | Mile hue features on/off, naam, masle, target |
 | Manager | Reports, team, requests |
 | Technician / driver | Sirf apna kaam |
 
-Rang chune ja sakte hain, magar laal, peela aur teal sirf status ke liye hain.
+Rang har organization ka aik hi hai (`#2459F2`), chuna nahi ja sakta. Laal, peela aur teal sirf status ke liye hain.
 
 ## Database, address aur tarteeb
 `ARCHITECTURE.md` section 3, 4 aur 10 mein. Yeh file sirf faislon ki wajah likhti hai.

@@ -2,13 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { formatHours, targetAdjective, type HelpReason, type StaffReport, type TechHome } from "@paani/shared";
 import { SendError } from "@/lib/client";
 import { staffApi, useAction, useApi } from "@/lib/staff";
 import { PhotoInput } from "../PhotoInput";
-import { Actions, Cloud, ErrorText, Icon, Logo, SampleTag, TimeTicks, TopBar, outlineButton, primaryButton, roundLight, roundNight } from "../ui";
+import { Spinner } from "../Loader";
+import { Actions, Cloud, ErrorText, Icon, Logo, TimeTicks, TopBar, outlineButton, primaryButton, roundLight, roundNight } from "../ui";
+import { JobBones, JobsBones } from "./bones";
 import { AreaField, Loading, StaleNote, timeLeft } from "./kit";
 import { useSignOut, useStaff } from "./Shell";
 import { useStaffPhoto } from "./useStaffPhoto";
@@ -22,7 +23,7 @@ function hello() {
 
 export function TechJobs() {
   const { me } = useStaff();
-  const signOut = useSignOut();
+  const { signOut, leaving } = useSignOut();
   if (me.status === "pending") {
     return (
       <Frame>
@@ -35,7 +36,7 @@ export function TechJobs() {
         <div className="flex flex-1 flex-col px-4 pt-7 pb-[18px]">
           <h1 className="display text-center text-[32px]">Your manager is checking your details</h1>
           <p className="mx-auto mt-3 max-w-[310px] text-center text-base leading-[1.45] text-muted">{me.org!.name} has your request. Your jobs appear here by themselves once you are approved.</p>
-          <Actions><button type="button" onClick={signOut} className={outlineButton}>Sign out</button></Actions>
+          <Actions><button type="button" disabled={leaving} aria-busy={leaving} onClick={signOut} className={outlineButton}>Sign out</button></Actions>
         </div>
       </Frame>
     );
@@ -44,10 +45,10 @@ export function TechJobs() {
 }
 
 function Jobs() {
-  const signOut = useSignOut();
-  const { data, error, reload } = useApi<TechHome>("/tech/jobs", 15_000);
+  const { signOut, leaving } = useSignOut();
+  const { data, error, reload, waited } = useApi<TechHome>("/tech/jobs", 15_000);
   const { busy, error: failed, run } = useAction();
-  if (!data) return <Frame><Loading error={error} /></Frame>;
+  if (!data) return <Frame><Loading error={error} retry={reload}><JobsBones /></Loading></Frame>;
   const { jobs, done, now, isAvailable } = data;
   const [first, ...rest] = jobs;
   const n = jobs.length;
@@ -64,12 +65,12 @@ function Jobs() {
             {n === 0 ? <>Nothing to fix<br />right now</> : <>{word(today || n)}<br />to {truck ? "answer" : "fix"}{today ? " today" : ""}</>}
           </h1>
         </div>
-        <button type="button" aria-pressed={isAvailable} disabled={busy} onClick={() => run(async () => (await staffApi("/tech/availability", "PATCH", { isAvailable: !isAvailable }), await reload()))}
-          className={`h-[46px] flex-none cursor-pointer rounded-full px-[18px] text-[15px] font-medium ${isAvailable ? "bg-night text-white" : "bg-white"}`}>
+        <button type="button" aria-pressed={isAvailable} disabled={busy} aria-busy={busy} onClick={() => run(async () => (await staffApi("/tech/availability", "PATCH", { isAvailable: !isAvailable }), await reload()))}
+          className={`loose h-[46px] flex-none cursor-pointer rounded-full transition-colors px-[18px] text-[15px] font-medium ${isAvailable ? "bg-night text-white" : "bg-white"}`}>
           {isAvailable ? "Available" : "Off today"}
         </button>
       </header>
-      <div className="flex flex-col gap-2 px-3">
+      <div className={`flex flex-col gap-2 px-3 ${waited ? "stagger" : ""}`}>
         <StaleNote error={error} />
         <ErrorText>{failed}</ErrorText>
         {!isAvailable && <p className="px-1.5 pb-1 text-[15px] text-muted">New jobs go to someone else until you are available again.</p>}
@@ -94,7 +95,7 @@ function Jobs() {
           </ul>
         </>
       )}
-      <button type="button" onClick={signOut} className="mx-auto mt-auto h-16 cursor-pointer px-6 text-base font-medium text-muted">Sign out</button>
+      <button type="button" disabled={leaving} aria-busy={leaving} onClick={signOut} className="loose mx-auto mt-auto h-16 cursor-pointer px-6 text-base font-medium text-muted">Sign out</button>
     </Frame>
   );
 }
@@ -102,7 +103,7 @@ function Jobs() {
 function Thumb({ job, size }: { job: StaffReport; size: number }) {
   const src = job.resolvePhotoUrl ?? job.photoUrl;
   return (
-    <span style={{ width: size, height: size }} className="relative flex flex-none items-center justify-center overflow-hidden rounded-[20px] bg-tint">
+    <span style={{ width: size, height: size }} className="relative flex flex-none items-center justify-center overflow-hidden rounded-[20px] bg-tint photo-wait">
       {src ? <Image src={src} alt="" fill unoptimized className="object-cover" /> : <Icon name={job.kind === "truck" ? "truck" : "camera"} size={size * 0.44} />}
     </span>
   );
@@ -115,7 +116,6 @@ function BigJob({ job, now }: { job: StaffReport; now: string }) {
       <span className="relative flex h-[296px] items-center justify-center overflow-hidden rounded-[26px] bg-primary text-on-primary">
         {job.photoUrl ? <Image src={job.photoUrl} alt="Photo sent with the report" fill unoptimized priority className="object-cover object-[50%_40%]" /> : <Icon name={job.kind === "truck" ? "truck" : "camera"} size={84} stroke={1.1} />}
         <span className={`absolute top-3 left-3 flex h-[34px] items-center rounded-full px-3.5 text-sm font-medium ${t.late ? "bg-broken text-white" : "bg-white text-ink"}`}>{t.long}</span>
-        {job.isSample && <span className="absolute top-3 right-3"><SampleTag /></span>}
       </span>
       <span className="flex items-center gap-3 px-2 pt-[18px]">
         <span className="min-w-0 flex-1">
@@ -161,7 +161,7 @@ export function TechJob({ id }: { id: string }) {
       <Frame>
         {error?.code === "not_found" ? (
           <Note title="This job is not yours now" text="The manager gave it to someone else." />
-        ) : <Loading error={error} />}
+        ) : <Loading error={error} retry={reload}><JobBones /></Loading>}
       </Frame>
     );
   }
@@ -170,12 +170,11 @@ export function TechJob({ id }: { id: string }) {
 }
 
 function Job({ job, now, stale, onStuck }: { job: StaffReport; now: string; stale?: SendError; onStuck: () => void }) {
-  const router = useRouter();
   const answer = job.closeWith === "answer";
   const [text, setText] = useState("");
   const file = useRef<HTMLInputElement>(null);
   const photo = useStaffPhoto("/tech/photos");
-  const { busy, error, setError, run } = useAction();
+  const { busy, error, setError, run, go } = useAction();
   const t = timeLeft(job.dueAt, now);
   const { lat, lng } = job.asset;
   const tile = "relative flex h-[300px] flex-col items-center justify-center overflow-hidden rounded-[28px]";
@@ -189,7 +188,7 @@ function Job({ job, now, stale, onStuck }: { job: StaffReport; now: string; stal
         if (e instanceof SendError && e.code === "photo_gone") photo.forget();
         throw e;
       }
-      router.replace("/tech");
+      go("/tech");
     });
 
   if (!job.isOpen) return <Frame><Note title="This job is done" text={`${job.problemTitle}, ${job.asset.name}`} /></Frame>;
@@ -203,7 +202,6 @@ function Job({ job, now, stale, onStuck }: { job: StaffReport; now: string; stal
         <div className="px-2 pb-[18px]">
           <h1 className="display text-[38px]">{job.problemTitle}</h1>
           <p className="mt-1 text-[17px] leading-[1.45] text-muted">{job.asset.name}{job.asset.routeLabel && `, ${job.asset.routeLabel}`}</p>
-          {job.isSample && <div className="mt-2.5 flex"><SampleTag /></div>}
         </div>
         <StaleNote error={stale} />
         {job.help && (
@@ -225,7 +223,7 @@ function Job({ job, now, stale, onStuck }: { job: StaffReport; now: string; stal
               <span className={label}>Before</span>
             </div>
             <PhotoInput ref={file} onFile={(f) => photo.choose(f).then(() => setError(""), (e: Error) => setError(e.message))} />
-            <button type="button" onClick={() => file.current?.click()} className={`${tile} cursor-pointer ${photo.photo ? "" : "gap-3.5 border-[1.5px] border-dashed border-dash bg-white px-[18px] text-base leading-[1.3] font-medium"}`}>
+            <button type="button" onClick={() => file.current?.click()} disabled={photo.preparing} className={`${tile} cursor-pointer ${photo.photo ? "" : "gap-3.5 border-[1.5px] border-dashed border-dash bg-white px-[18px] text-base leading-[1.3] font-medium"}`}>
               {photo.photo ? (
                 <>
                   <Image src={photo.photo.url} alt="After the repair. Press to change it." fill unoptimized className="object-cover object-[44%_40%]" />
@@ -233,8 +231,8 @@ function Job({ job, now, stale, onStuck }: { job: StaffReport; now: string; stal
                 </>
               ) : (
                 <>
-                  <span className="flex size-[60px] items-center justify-center rounded-full bg-primary text-on-primary"><Icon name="camera" size={26} /></span>
-                  Add a photo of the repair
+                  <span className="flex size-[60px] items-center justify-center rounded-full bg-primary text-on-primary">{photo.preparing ? <Spinner /> : <Icon name="camera" size={26} />}</span>
+                  {photo.preparing ? "Getting it ready..." : "Add a photo of the repair"}
                 </>
               )}
             </button>
@@ -249,8 +247,8 @@ function Job({ job, now, stale, onStuck }: { job: StaffReport; now: string; stal
         <Actions>
           <ErrorText>{error}</ErrorText>
           <button type="button" onClick={onStuck} className={outlineButton}>I can&apos;t {answer ? "answer" : "fix"} this now</button>
-          <button type="button" disabled={busy || (answer ? !text.trim() : !photo.photo)} onClick={finish} className={primaryButton}>
-            {!busy && !answer && photo.photo && <Icon name="check" size={21} />}
+          <button type="button" disabled={busy || (answer ? !text.trim() : !photo.photo)} aria-busy={busy} onClick={finish} className={primaryButton}>
+            {!answer && photo.photo && <Icon name="check" size={21} />}
             {busy ? "Sending..." : answer ? "Send the answer" : "Mark as fixed"}
           </button>
         </Actions>
@@ -266,14 +264,13 @@ const WHY: [HelpReason, string, string][] = [
 ];
 
 function CantFix({ job, now, onBack, onDone }: { job: StaffReport; now: string; onBack: () => void; onDone: () => Promise<void> }) {
-  const router = useRouter();
   const [reason, setReason] = useState<HelpReason>("part");
   const [note, setNote] = useState("");
-  const { busy, error, run } = useAction();
+  const { busy, error, run, go } = useAction();
   const send = () =>
     run(async () => {
       await staffApi(`/tech/jobs/${job.id}/help`, "POST", { reason, note });
-      if (reason === "unavailable") return router.replace("/tech");
+      if (reason === "unavailable") return go("/tech");
       await onDone();
       onBack();
     });
@@ -299,7 +296,7 @@ function CantFix({ job, now, onBack, onDone }: { job: StaffReport; now: string; 
         <p className="px-2 pt-3 text-sm leading-[1.45] text-muted">The {targetAdjective(job.targetHours)} clock keeps running, so tell the manager early.</p>
         <Actions>
           <ErrorText>{error}</ErrorText>
-          <button type="button" disabled={busy || (reason !== "unavailable" && !note.trim())} onClick={send} className={primaryButton}>Tell the manager</button>
+          <button type="button" disabled={busy || (reason !== "unavailable" && !note.trim())} aria-busy={busy} onClick={send} className={primaryButton}>Tell the manager</button>
         </Actions>
       </div>
     </Frame>

@@ -93,15 +93,11 @@ describe("report bhejna", () => {
 });
 
 describe("address se organization", () => {
-  it("apne domain se wahi organization, anjaan domain par 404", async () => {
-    const codes = await Promise.all(["saylani.musakhan.tech", "nahi.musakhan.tech", "saylani.", "a..b", "SAYLANI"].map((h) => request(app).get(`${api}/public/orgs/${h}`)));
-    expect(codes.map((r) => [r.status, r.body.slug])).toEqual([[200, "saylani"], [404, undefined], [404, undefined], [404, undefined], [404, undefined]]);
-    expect((await scan("saylani.musakhan.tech", "PA-001")).body.asset.code).toBe("PA-001");
-    expect((await scan("saylani.musakhan.tech", "KHI-014")).status).toBe(404);
-  });
-
-  it("ek domain do organizations ko nahi mil sakta", async () => {
-    await expect(Organization.updateOne({ slug: "tankers" }, { domains: ["Saylani.musakhan.tech"] })).rejects.toMatchObject({ code: 11000 });
+  it("sirf slug se organization, baqi sab par 404", async () => {
+    const codes = await Promise.all(["saylani", "nahi", "saylani.musakhan.tech", "saylani.", "a..b", "SAYLANI"].map((h) => request(app).get(`${api}/public/orgs/${h}`)));
+    expect(codes.map((r) => [r.status, r.body.slug])).toEqual([[200, "saylani"], ...Array(5).fill([404, undefined])]);
+    expect((await scan("saylani", "PA-001")).body.asset.code).toBe("PA-001");
+    expect((await scan("saylani", "KHI-014")).status).toBe(404);
   });
 });
 
@@ -228,7 +224,7 @@ describe("organizations ki list (app ke liye)", () => {
     await Organization.updateOne({ _id: tankers._id }, { status: "active" });
     const all = await list();
     expect(all.map((o: { slug: string }) => o.slug).sort()).toEqual(["saylani", "tankers", "tayaba"]);
-    expect(Object.keys(all[0]).sort()).toEqual(["acceptsReports", "areas", "brandColor", "features", "kinds", "name", "offer", "slug"]);
+    expect(Object.keys(all[0]).sort()).toEqual(["acceptsReports", "areas", "features", "kinds", "name", "offer", "slug"]);
     await Organization.updateOne({ _id: tankers._id }, { status: "suspended" });
     expect((await list()).map((o: { slug: string }) => o.slug)).toEqual(["saylani", "tayaba"]);
     await Organization.updateOne({ _id: tankers._id }, { status: "active" });

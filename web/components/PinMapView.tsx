@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Supercluster from "supercluster";
 import type { Pin, PinStatus } from "@paani/shared";
 import { PIN_PHOTO } from "./PinMap";
+import { DropLoader } from "./Loader";
 import { Icon, roundLight } from "./ui";
 
 maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs");
@@ -108,6 +109,7 @@ export default function PinMapView({ pins, selected, onSelect, photos = false, m
   const [failed, setFailed] = useState(false);
   const [view, setView] = useState<"3d" | "top">("3d");
   const [ready, setReady] = useState(false);
+  const [drawn, setDrawn] = useState(false); // sarkein bhi aa gayin
 
   useEffect(() => void (pick.current = onSelect), [onSelect]);
 
@@ -128,10 +130,18 @@ export default function PinMapView({ pins, selected, onSelect, photos = false, m
   useEffect(() => {
     const stop = new AbortController();
     const mine = markers.current;
+    // Naqsha aaya hi nahi: hamesha loader ghoomta rehne se behtar saaf paigham
+    const late = setTimeout(() => {
+      if (map.current) return;
+      stop.abort();
+      setFailed(true);
+    }, 20_000);
     loadStyle(stop.signal)
       .then((style) => {
         if (stop.signal.aborted || !box.current) return;
         map.current = new maplibregl.Map({ container: box.current, style, center: [67.06, 24.89], zoom: 10.5, ...VIEW["3d"], attributionControl: { compact: true } });
+        map.current.once("load", () => setDrawn(true));
+        setTimeout(() => setDrawn(true), 6000); // sarkein der karein to bhi pins ka map kaam aata hai
         let level = Math.floor(map.current.getZoom());
         map.current.on("zoom", () => {
           const next = Math.floor(map.current?.getZoom() ?? level);
@@ -149,6 +159,7 @@ export default function PinMapView({ pins, selected, onSelect, photos = false, m
         setFailed(true); // internet nahi, ya phone WebGL nahi chalata
       });
     return () => {
+      clearTimeout(late);
       stop.abort();
       map.current?.remove();
       map.current = null;
@@ -269,6 +280,7 @@ export default function PinMapView({ pins, selected, onSelect, photos = false, m
   return (
     <div className="relative size-full">
       <div ref={box} style={{ "--map-foot": `${photos ? bottom + 46 : 0}px` } as CSSProperties} className="size-full max-sm:[&_.maplibregl-ctrl-bottom-right]:bottom-(--map-foot)!" />
+      {!drawn && <div style={{ "--map-foot": `${photos ? bottom : 0}px` } as CSSProperties} className="pointer-events-none absolute inset-0 flex items-center justify-center bg-tint px-8 max-md:pb-(--map-foot)"><DropLoader text="Loading the map..." /></div>}
       <div className={`absolute right-4 z-5 flex flex-col items-end gap-2 max-md:hidden ${photos ? "bottom-24" : "bottom-10"}`}>
         <button type="button" aria-label="Zoom in" className={roundLight} onClick={() => map.current?.zoomIn()}><Icon name="plus" size={20} /></button>
         <button type="button" aria-label="Zoom out" className={roundLight} onClick={() => map.current?.zoomOut()}><Icon name="minus" size={20} /></button>

@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { trackPath } from "./links";
 import { Avatar } from "./staff/kit";
-import { Actions, Body, Icon, PhotoBox, PhotoTag, SampleTag, Screen, Tag, outlineButton, primaryButton, textLink } from "./ui";
+import { Actions, Body, Icon, PhotoBox, PhotoTag, Screen, Tag, outlineButton, primaryButton, textLink } from "./ui";
 
 type Props = { base: string; map: boolean; asset: PublicAsset; unsafe: NonNullable<AssetPage["unsafe"]>; onOther: () => void };
 
@@ -21,7 +21,6 @@ export function DirtyWater({ base, map, asset, unsafe, onOther }: Props) {
           <p className="mt-3 text-base leading-[1.45] text-muted">
             {unsafe.title} was reported at {asset.name}. Please use another point until this one is fixed.
           </p>
-          {asset.isSample && <div className="mt-3 flex"><SampleTag /></div>}
         </div>
         {nearest && (
           <a href={`https://www.google.com/maps/dir/?api=1&destination=${nearest.lat},${nearest.lng}`} target="_blank" rel="noopener" className="mt-5 flex items-center gap-3.5 rounded-[28px] bg-white py-3 pr-4 pl-3">

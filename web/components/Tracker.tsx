@@ -12,7 +12,7 @@ import { ShareButton } from "./ShareButton";
 import { Avatar } from "./staff/kit";
 import { StillBroken } from "./StillBroken";
 import {
-  Actions, Body, BrandCard, Cloud, ErrorText, Icon, PhotoBox, PhotoButtons, SampleTag, Screen, Step, Ticks, TopBar, outlineButton, primaryButton, roundLight, timeShare,
+  Actions, Body, BrandCard, Cloud, ErrorText, Icon, PhotoBox, PhotoButtons, Screen, Step, Ticks, TopBar, outlineButton, primaryButton, roundLight, timeShare,
 } from "./ui";
 import { WhatsAppButton } from "./WhatsAppButton";
 
@@ -98,7 +98,7 @@ function Open({ track, base }: Props) {
             <h1 className="display text-[38px] lg:mt-[110px] lg:text-[52px]">{late ? <>This {truck ? "answer" : "repair"}<br />is late</> : <>{truck ? "Answer by" : "Fixed by"}<br />{due}</>}</h1>
           </div>
           <div className="relative">
-            <Ticks value={late ? 0 : value} height={34} tone="bg-on-primary" rest="bg-on-primary/30" label={text} />
+            <Ticks grow value={late ? 0 : value} height={34} tone="bg-on-primary" rest="bg-on-primary/30" label={text} />
             <p className="mt-3 text-[15px] leading-[1.4] font-medium">{text}</p>
           </div>
         </div>
@@ -126,7 +126,6 @@ function Open({ track, base }: Props) {
             )}
             <Step state="todo" title={truck ? "Answer" : "Tap repaired"} last>{truck ? "A new time, or the reason" : "You will see a photo here"}</Step>
           </ol>
-          {asset.isSample && <div className="flex px-1.5 pt-1"><SampleTag /></div>}
           <div className="mt-auto flex flex-col gap-1 pt-3">
             <WhatsAppButton text={truck ? "Follow this report" : "Follow this repair"} />
             <MyReportsLink org={org.slug} base={base} />
@@ -167,7 +166,7 @@ function Resolved({ token, track, base, onStillBroken }: Props & { token: string
       {isTruck ? (
         <BrandCard org={org.name} title="Here is your answer" className="min-h-[280px]">{asset.name} answered in {took}, {target}.</BrandCard>
       ) : (
-        <PhotoBox className="h-[min(520px,60dvh)] min-h-[320px]">
+        <PhotoBox className={`h-[min(520px,60dvh)] min-h-[320px] ${url ? "" : "bg-none!"}`}>
           {url ? (
             <Image src={url} alt={side === "after" ? "The tap after the repair" : "The tap before the repair"} fill unoptimized className="object-cover object-[50%_40%]" />
           ) : (
@@ -197,7 +196,6 @@ function Resolved({ token, track, base, onStillBroken }: Props & { token: string
             </>
           )}
           {track.answerText && <p className="text-[22px] leading-[1.3] font-medium tracking-[-0.025em] break-words whitespace-pre-line">{track.answerText}</p>}
-          {asset.isSample && <SampleTag />}
         </div>
         <Actions>
           <ErrorText>{error}</ErrorText>
@@ -207,7 +205,7 @@ function Resolved({ token, track, base, onStillBroken }: Props & { token: string
           {check !== "thanked" && (
             <div className="flex gap-2.5">
               <button type="button" onClick={onStillBroken} disabled={check === "sending"} className={`${outlineButton} flex-1! px-3!`}>{isTruck ? "Still a problem" : "Still broken"}</button>
-              <button type="button" onClick={works} disabled={check === "sending"} className={`${primaryButton} flex-[1.35]! px-3!`}>{isTruck ? "Yes, thank you" : "Yes, it works"}</button>
+              <button type="button" onClick={works} disabled={check === "sending"} aria-busy={check === "sending"} className={`${primaryButton} flex-[1.35]! px-3!`}>{isTruck ? "Yes, thank you" : "Yes, it works"}</button>
             </div>
           )}
         </Actions>

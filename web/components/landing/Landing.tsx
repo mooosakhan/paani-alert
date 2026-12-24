@@ -1,11 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Icon, Logo } from "../ui";
 import { CityMap } from "./CityMap";
 import { HeroFan } from "./HeroFan";
+import { Reveal } from "./Reveal";
 
 const STUDY = "https://www.smithschool.ox.ac.uk/sites/default/files/2022-03/From-Rights-to-Results.pdf";
+// Animation ki bari: globals.css mein har ginti par thori der
+const turn = (i: number) => ({ "--i": i }) as CSSProperties;
 const wrap = "mx-auto w-full max-w-[1280px] px-4 md:px-8";
 const h2 = "text-[40px] leading-[1.06] font-medium tracking-[-0.05em] text-balance md:text-[64px]";
 const sub = "mx-auto mt-[18px] max-w-[560px] text-lg leading-[1.45] text-muted md:text-xl";
@@ -27,14 +30,14 @@ const FAQ: [string, ReactNode][] = [
 // night: kala button, neele daire ke sath. blue: neela button, kale daire ke sath.
 function Go({ href, on = "night", children }: { href: string; on?: "night" | "blue"; children: string }) {
   return (
-    <Link href={href} className={`inline-flex h-[62px] items-center gap-4 rounded-full pr-1.5 pl-[26px] text-[17px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap text-white ${on === "night" ? "bg-night" : "bg-primary"}`}>
+    <Link href={href} className={`group/go inline-flex h-[62px] items-center gap-4 rounded-full pr-1.5 pl-[26px] text-[17px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap text-white transition-[scale] active:scale-[0.98] ${on === "night" ? "bg-night" : "bg-primary"}`}>
       {children}
-      <span className={`flex size-[50px] items-center justify-center rounded-full ${on === "night" ? "bg-primary" : "bg-night"}`}><Icon name="arrow" size={20} stroke={1.8} /></span>
+      <span className={`flex size-[50px] items-center justify-center rounded-full ${on === "night" ? "bg-primary" : "bg-night"}`}><Icon name="arrow" size={20} stroke={1.8} className="transition-[translate] duration-300 group-hover/go:translate-x-1" /></span>
     </Link>
   );
 }
 const White = ({ href, children }: { href: string; children: string }) => (
-  <Link href={href} className="inline-flex h-[62px] items-center rounded-full bg-white px-[30px] text-[17px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap text-ink">{children}</Link>
+  <Link href={href} className="inline-flex h-[62px] items-center rounded-full bg-white px-[30px] text-[17px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap text-ink transition-[scale] active:scale-[0.98]">{children}</Link>
 );
 const SIZE = { "drops-a": [460, 478], ripple: [772, 619], rings: [1600, 521], "clay-tap": [860, 860] } as const;
 const Art = ({ name, className }: { name: keyof typeof SIZE; className: string }) => (
@@ -43,7 +46,8 @@ const Art = ({ name, className }: { name: keyof typeof SIZE; className: string }
 
 export function Landing() {
   return (
-    <div className="overflow-x-clip bg-white p-2 md:p-4">
+    <div className="landing overflow-x-clip bg-white p-2 md:p-4">
+      <Reveal />
       <section className="relative overflow-hidden rounded-[32px] bg-[linear-gradient(180deg,var(--color-primary)_0%,var(--color-primary)_45%,#A9C0FF_100%)] px-3 pt-3 pb-24 text-center text-white md:rounded-[48px] md:px-6 md:pt-5 md:pb-28">
         <header className="relative z-20 mx-auto flex h-16 max-w-[1160px] items-center justify-between rounded-full bg-white pr-2 pl-5 text-ink md:h-[72px] md:pl-[26px]">
           <Logo size={28} text={22} />
@@ -52,35 +56,35 @@ export function Landing() {
           </nav>
           <Link href="/login" className="flex h-12 items-center rounded-full bg-night px-5 text-base font-medium whitespace-nowrap text-white md:h-14 md:px-6">Staff sign in</Link>
         </header>
-        <Art name="drops-a" className="top-[176px] left-[62px] hidden w-[156px] xl:block" />
-        <Art name="ripple" className="top-[138px] right-7 hidden w-[188px] xl:block" />
+        <Art name="drops-a" className="bob top-[176px] left-[62px] hidden w-[156px] xl:block" />
+        <Art name="ripple" className="bob [animation-delay:-3s] top-[138px] right-7 hidden w-[188px] xl:block" />
         <Art name="rings" className="-bottom-10 -left-[86px] w-[720px] md:-bottom-[60px] md:w-[112%]" />
         <div className="relative z-10 pt-14 md:pt-[70px]">
-          <h1 className="text-[clamp(46px,7.6vw,104px)] leading-[0.98] font-medium tracking-[-0.06em] text-balance">One photo.<br />Water back in 3&nbsp;days.</h1>
-          <p className="mx-auto mt-6 mb-[30px] max-w-[520px] px-3 text-lg leading-[1.45] md:text-xl">Scan the plate beside a broken tap, send a photo, and follow the repair until it runs again.</p>
-          <div className="flex flex-wrap justify-center gap-2.5"><Go href="/find">Report a tap</Go><White href="/find?to=ride">Take a ride</White></div>
+          <h1 className="rise text-[clamp(46px,7.6vw,104px)] leading-[0.98] font-medium tracking-[-0.06em] text-balance">One photo.<br />Water back in 3&nbsp;days.</h1>
+          <p style={turn(1)} className="rise mx-auto mt-6 mb-[30px] max-w-[520px] px-3 text-lg leading-[1.45] md:text-xl">Scan the plate beside a broken tap, send a photo, and follow the repair until it runs again.</p>
+          <div style={turn(2)} className="rise flex flex-wrap justify-center gap-2.5"><Go href="/find">Report a tap</Go><White href="/find?to=ride">Take a ride</White></div>
         </div>
         <HeroFan />
       </section>
 
       <main>
         <section className={`${wrap} py-20 text-center md:pt-[110px] md:pb-[100px]`}>
-          <p className="mx-auto max-w-[1060px] text-[36px] leading-[1.1] font-medium tracking-[-0.05em] text-balance text-muted md:text-[68px] md:leading-[1.08]">
+          <p data-reveal="" className="mx-auto max-w-[1060px] text-[36px] leading-[1.1] font-medium tracking-[-0.05em] text-balance text-muted md:text-[68px] md:leading-[1.08]">
             A water point can stay broken for days when nobody knows who to tell.{" "}
             <span className="text-ink">Now the tap <span aria-hidden="true" className="inline-flex size-10 items-center justify-center rounded-full bg-primary align-[-6px] md:size-[68px] md:align-[-10px]"><Image src="/images/clay-tap.webp" alt="" width={860} height={860} sizes="60px" className="block w-[84%]" /></span> itself tells you.</span>
           </p>
         </section>
 
         <section id="how" className={`${wrap} scroll-mt-6`}>
-          <h2 className={`${h2} mx-auto mb-11 max-w-[900px] text-center`}>From the wall to the repair</h2>
+          <h2 data-reveal="" className={`${h2} mx-auto mb-11 max-w-[900px] text-center`}>From the wall to the repair</h2>
           <ol className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-            {STEPS.map(([title, text, image, alt]) => (
-              <li key={title} className="flex h-[620px] flex-col overflow-hidden rounded-[40px] bg-field pt-7">
+            {STEPS.map(([title, text, image, alt], i) => (
+              <li key={title} data-reveal="" style={turn(i)} className="flex h-[620px] flex-col overflow-hidden rounded-[40px] bg-field pt-7">
                 <div className="px-[26px]">
                   <h3 className="text-[25px] leading-[1.15] font-medium tracking-[-0.04em]">{title}</h3>
                   <p className="mt-2 min-h-[70px] text-base leading-[1.45] text-muted">{text}</p>
                 </div>
-                <div className="mx-auto mt-[22px] w-[262px] flex-1 overflow-hidden rounded-t-[30px] shadow-[0_0_0_7px_var(--color-night)]">
+                <div className="mx-auto mt-[22px] w-[262px] flex-1 overflow-hidden rounded-t-[30px] bg-white shadow-[0_0_0_7px_var(--color-night)]">
                   <Image src={`/images/screens/${image}.webp`} alt={alt} width={585} height={1140} sizes="262px" className="h-auto w-full" />
                 </div>
               </li>
@@ -89,22 +93,21 @@ export function Landing() {
         </section>
 
         <section id="map" className="relative mt-20 scroll-mt-4 overflow-hidden rounded-[32px] bg-linear-to-b from-tint from-55% to-tint2 md:mt-[100px] md:rounded-[48px]">
-          <div className="relative z-10 px-4 pt-16 text-center md:pt-24">
+          <div data-reveal="" className="relative z-10 px-4 pt-16 text-center md:pt-24">
             <h2 className={`${h2} mx-auto max-w-[900px]`}>Every tap in the city, on one map</h2>
             <p className={sub}>Blue is running. Red needs help. Tap a pin to see what is happening there.</p>
             <div className="mt-7"><Go href="/find">Open the map</Go></div>
           </div>
           <div className="pt-14 pb-14 md:-mt-[130px] md:pt-0 md:pb-4"><CityMap /></div>
-          <p className="px-5 pb-5 text-center text-[15px] md:absolute md:right-10 md:bottom-3 md:text-right">Sample points on a model city, made for the demo.</p>
         </section>
 
         <section id="ride" className={`${wrap} scroll-mt-6 pt-20 md:pt-[110px]`}>
-          <div className="mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
+          <div data-reveal="" className="mb-10 flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
             <h2 className={h2}>Get on a bicycle<br />and go see it</h2>
             <p className="max-w-[400px] text-lg leading-[1.45] text-muted md:text-[19px]">Ride through the city in 3D, follow the blue line, and stop at any water point to see how it looks and whether it is running.</p>
           </div>
-          <Link href="/find?to=ride" className="relative block h-[420px] overflow-hidden rounded-[32px] md:h-[620px] md:rounded-[48px]">
-            <Image src="/images/ride-point.jpg" alt="A cyclist beside a blue tiled water point with a red marker above it" fill sizes="(min-width: 1280px) 1216px, 100vw" className="object-cover object-[50%_12%]" />
+          <Link href="/find?to=ride" data-reveal="" className="photo-wait group relative block bg-tint h-[420px] overflow-hidden rounded-[32px] md:h-[620px] md:rounded-[48px]">
+            <Image src="/images/ride-point.jpg" alt="A cyclist beside a blue tiled water point with a red marker above it" fill sizes="(min-width: 1280px) 1216px, 100vw" className="object-cover object-[50%_12%] transition-[scale] duration-700 ease-out motion-safe:group-hover:scale-[1.03]" />
             <span className="absolute bottom-5 left-5 flex h-[72px] items-center gap-[18px] rounded-full bg-white pr-[30px] pl-2 text-[19px] font-medium md:bottom-7 md:left-7">
               <span className="flex size-14 items-center justify-center rounded-full bg-night text-white"><Icon name="play" size={24} /></span>Start riding
             </span>
@@ -112,7 +115,7 @@ export function Landing() {
         </section>
 
         <section className={`${wrap} grid gap-3.5 pt-3.5 lg:grid-cols-2`}>
-          <div className="flex min-h-[420px] flex-col justify-between gap-10 rounded-[32px] bg-night p-7 text-white md:rounded-[48px] md:p-11">
+          <div data-reveal="" className="flex min-h-[420px] flex-col justify-between gap-10 rounded-[32px] bg-night p-7 text-white md:rounded-[48px] md:p-11">
             <h2 className={h2}>Why 3 days?</h2>
             <div>
               <p className="text-lg leading-[1.45] tracking-[-0.01em] text-[#D5DBDF] md:text-[21px]">Because it has been done. In a trial in Kyuso, Kenya, live pump data and a repair team cut the average time a handpump stayed broken from 27 days to under 3. We set the same target.</p>
@@ -126,23 +129,23 @@ export function Landing() {
         </section>
 
         <section id="managers" className="mt-20 scroll-mt-4 overflow-hidden rounded-[32px] bg-field pt-16 text-center md:mt-[100px] md:rounded-[48px] md:pt-24">
-          <div className="px-4">
+          <div data-reveal="" className="px-4">
             <h2 className={h2}>For the people who fix it</h2>
             <p className={sub}>See what is late, choose who goes, and learn which part breaks most.</p>
             <div className="mt-7"><Go href="/login" on="blue">Open the dashboard</Go></div>
           </div>
-          <div className="mx-auto mt-12 max-h-[660px] max-w-[1240px] overflow-hidden px-3 md:px-6">
+          <div data-reveal="" className="mx-auto mt-12 max-h-[660px] max-w-[1240px] overflow-hidden px-3 md:px-6">
             <div className="rounded-t-[24px] bg-white p-2 pb-0 shadow-[0_30px_80px_rgba(16,20,24,.12)] md:rounded-t-[40px] md:p-2.5 md:pb-0">
-              <Image src="/images/screens/dash.webp" alt="Dashboard with the list of repairs, sample data, and a map of Karachi" width={1800} height={1125} sizes="(min-width: 1240px) 1220px, 100vw" className="h-auto w-full rounded-t-[18px] md:rounded-t-[30px]" />
+              <Image src="/images/screens/dash.webp" alt="Dashboard with the list of repairs and a map of Karachi" width={1800} height={1125} sizes="(min-width: 1240px) 1220px, 100vw" className="photo-wait h-auto w-full rounded-t-[18px] bg-field md:rounded-t-[30px]" />
             </div>
           </div>
         </section>
 
         <section className={`${wrap} grid gap-3.5 pt-20 md:pt-[100px] lg:grid-cols-[1.35fr_1fr]`}>
-          <div className="relative h-[320px] overflow-hidden rounded-[32px] md:h-[560px] md:rounded-[48px]">
+          <div data-reveal="" className="photo-wait relative h-[320px] overflow-hidden bg-tint rounded-[32px] md:h-[560px] md:rounded-[48px]">
             <Image src="/images/qr-plate.jpg" alt="A QR plate fixed to a blue tiled wall beside a leaking tap" fill sizes="(min-width: 1024px) 700px, 100vw" className="object-cover object-[60%_50%]" />
           </div>
-          <div className="relative flex min-h-[520px] flex-col justify-between overflow-hidden rounded-[32px] bg-primary p-7 text-white md:rounded-[48px] md:p-11">
+          <div data-reveal="" style={turn(1)} className="relative flex min-h-[520px] flex-col justify-between overflow-hidden rounded-[32px] bg-primary p-7 text-white md:rounded-[48px] md:p-11">
             <Art name="ripple" className="right-[34px] bottom-[116px] w-[230px] md:w-[280px]" />
             <div className="relative">
               <h2 className="text-[40px] leading-[1.06] font-medium tracking-[-0.05em] text-balance md:text-[56px]">Add a water point in a&nbsp;minute</h2>
@@ -153,8 +156,8 @@ export function Landing() {
         </section>
 
         <section className={`${wrap} grid gap-8 py-20 md:py-[100px] lg:grid-cols-[360px_1fr] lg:gap-[60px]`}>
-          <h2 className={h2}>Good to know</h2>
-          <div className="flex flex-col gap-2.5">
+          <h2 data-reveal="" className={h2}>Good to know</h2>
+          <div data-reveal="" className="faq flex flex-col gap-2.5">
             {FAQ.map(([q, a]) => (
               <details key={q} className="group rounded-[32px] bg-field">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-4 pr-4 pl-6 text-lg leading-[1.3] font-medium tracking-[-0.02em] md:py-[18px] md:pl-[30px] md:text-[21px] [&::-webkit-details-marker]:hidden">
@@ -168,10 +171,10 @@ export function Landing() {
       </main>
 
       <section className="relative overflow-hidden rounded-[32px] bg-linear-to-b from-primary to-[#A9C0FF] px-4 pt-20 pb-40 text-center text-white md:h-[600px] md:rounded-[48px] md:pt-[92px]">
-        <Art name="drops-a" className="top-[150px] left-[120px] hidden w-[170px] xl:block" />
-        <Art name="ripple" className="top-[140px] right-[90px] hidden w-[240px] xl:block" />
+        <Art name="drops-a" className="bob top-[150px] left-[120px] hidden w-[170px] xl:block" />
+        <Art name="ripple" className="bob [animation-delay:-3s] top-[140px] right-[90px] hidden w-[240px] xl:block" />
         <Art name="rings" className="-bottom-20 -left-[86px] w-[720px] md:-bottom-[330px] md:w-[112%]" />
-        <h2 className="relative text-[clamp(44px,7.2vw,100px)] leading-[0.98] font-medium tracking-[-0.06em] text-balance">See a broken tap?<br />Scan it.</h2>
+        <h2 data-reveal="" className="relative text-[clamp(44px,7.2vw,100px)] leading-[0.98] font-medium tracking-[-0.06em] text-balance">See a broken tap?<br />Scan it.</h2>
         <div className="relative mt-9 flex flex-wrap justify-center gap-2.5"><Go href="/find">Report a tap</Go><White href="/find?to=ask">Ask for a water plant</White></div>
       </section>
       <footer className="flex flex-col items-center justify-between gap-4 px-4 pt-[34px] pb-[30px] text-center md:flex-row md:px-7">
@@ -182,8 +185,8 @@ export function Landing() {
 }
 
 const Days = ({ n, big, small, className, dot }: { n: number; big: string; small: string; className: string; dot: string }) => (
-  <div className={`flex flex-col justify-between gap-6 rounded-[32px] p-7 md:rounded-[48px] md:px-10 md:py-9 ${className}`}>
+  <div data-reveal="" className={`flex flex-col justify-between gap-6 rounded-[32px] p-7 md:rounded-[48px] md:px-10 md:py-9 ${className}`}>
     <p className="flex flex-wrap items-baseline gap-x-3.5"><span className="text-[52px] leading-[0.9] font-medium tracking-[-0.06em] md:text-[80px]">{big}</span><span className="text-[19px]">{small}</span></p>
-    <div aria-hidden className="flex flex-wrap gap-[9px]">{Array.from({ length: n }, (_, i) => <span key={i} className={`size-7 rounded-full md:size-8 ${dot}`} />)}</div>
+    <div aria-hidden className="flex flex-wrap gap-[9px]">{Array.from({ length: n }, (_, i) => <span key={i} style={turn(i)} className={`dot size-7 rounded-full md:size-8 ${dot}`} />)}</div>
   </div>
 );

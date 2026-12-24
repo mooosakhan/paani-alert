@@ -1,5 +1,6 @@
 // Print hone wali QR plates banata hai (plates/*.pdf). Shakal wahi jo dashboard ke plate maker ki: web/lib/plate.ts
-//   node web/scripts/plates.mjs            WiFi test wali plates ke liye web (3000) chal raha ho
+//   node web/scripts/plates.mjs https://<project>.vercel.app    sab plates, live address ke sath
+//   node web/scripts/plates.mjs                                 sirf WiFi test wali. Web (3000) chal raha ho
 import { execFile } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { networkInterfaces, tmpdir } from "node:os";
@@ -15,7 +16,9 @@ const bundled = async (contents) => (await build({ stdin: { contents, resolveDir
 const { parseCsv } = await import(`data:text/javascript,${encodeURIComponent(await bundled('export { parseCsv } from "./lib/csv"'))}`);
 
 const OUT = join(ROOT, "plates");
-const LIVE = "https://saylani.musakhan.tech";
+const site = process.argv[2]?.replace(/\/+$/, "");
+if (site && !/^https:\/\/[^/]+$/.test(site)) throw new Error("Live address aise do: https://<project>.vercel.app");
+const LIVE = site && `${site}/o/saylani`;
 const wifi = Object.values(networkInterfaces()).flat().find((a) => a.family === "IPv4" && !a.internal)?.address;
 
 // Sample points wahi jo database mein hain (api/src/sample-data.ts)
@@ -24,9 +27,11 @@ const sample = [...readFileSync(join(ROOT, "api/src/sample-data.ts"), "utf8").ma
 const plants = parseCsv(readFileSync(join(ROOT, "data/saylani-plants.csv"), "utf8"));
 
 const sets = [
-  { file: "1-sample-plates-live", note: "Sample data, for testing. Opens the live website address.", site: LIVE, tag: "Sample: ", rows: sample },
-  { file: "2-ro-plants-karachi", note: "Do not put up until the website is live.", site: LIVE, tag: "", rows: plants.filter((p) => p.city === "Karachi") },
-  { file: "4-ro-plants-other-cities", note: "Do not put up until the website is live.", site: LIVE, tag: "", rows: plants.filter((p) => p.city !== "Karachi") },
+  ...(LIVE ? [
+    { file: "1-sample-plates-live", note: "Sample data, for testing. Opens the live website address.", site: LIVE, tag: "Sample: ", rows: sample },
+    { file: "2-ro-plants-karachi", note: "Do not put up until the website is live.", site: LIVE, tag: "", rows: plants.filter((p) => p.city === "Karachi") },
+    { file: "4-ro-plants-other-cities", note: "Do not put up until the website is live.", site: LIVE, tag: "", rows: plants.filter((p) => p.city !== "Karachi") },
+  ] : []),
   ...(wifi ? [{ file: "3-wifi-test-plates", note: `WiFi test only. Works on the same WiFi while this computer (${wifi}) is running. Do not put up.`, site: `http://${wifi}:3000/o/saylani`, tag: "WiFi test: ", rows: sample }] : []),
 ];
 

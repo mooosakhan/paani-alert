@@ -3,8 +3,9 @@
 import { useState } from "react";
 import type { TeamMember, TeamPage } from "@paani/shared";
 import { staffApi, useAction, useApi } from "@/lib/staff";
-import { ErrorText, Icon, SampleTag, Tag, nightButton, outlineButton, primaryButton } from "../ui";
+import { ErrorText, Icon, Tag, nightButton, outlineButton, primaryButton } from "../ui";
 import { AreaChips } from "./AuthPages";
+import { PageBones } from "./bones";
 import { Avatar, Loading, PageHead, Segments, StaleNote, TextField, card, heading, page, quiet } from "./kit";
 import { useOrg, useStaff } from "./Shell";
 
@@ -16,8 +17,8 @@ export function Team() {
   const org = useOrg();
   const { data, error, reload } = useApi<TeamPage>("/manage/team", 20_000);
   const [inviting, setInviting] = useState(false);
-  const { busy, error: failed, run } = useAction();
-  if (!data) return <Loading error={error} />;
+  const { busy, doing, error: failed, run } = useAction();
+  if (!data) return <Loading error={error} retry={reload}><PageBones /></Loading>;
 
   const names = (keys: string[]) => org.areas.filter((a) => keys.includes(a.key)).map((a) => a.name).join(", ") || "No area";
   const techs = data.team.filter((t) => t.role === "technician");
@@ -26,12 +27,13 @@ export function Team() {
   const off = techs.filter((t) => t.status === "disabled");
   const office = data.team.filter((t) => t.role !== "technician");
   const gaps = org.areas.filter((a) => !active.some((t) => t.areaKeys.includes(a.key)));
-  const change = (t: TeamMember, body: object) => run(async () => (await staffApi(`/manage/team/${t.id}`, "PATCH", body), await reload()));
+  // Jo button dabaya sirf wahi ghoome
+  const change = (t: TeamMember, body: object, key = "") => run(async () => (await staffApi(`/manage/team/${t.id}`, "PATCH", body), await reload()), t.id + key);
 
   return (
     <main className={page}>
       <PageHead title={gaps.length ? `${gaps.length} of ${org.areas.length} areas have no technician` : "Every area has a technician"}
-        side={<>{data.team.some((t) => t.email.endsWith(".test")) && <SampleTag />}<button type="button" onClick={() => setInviting(true)} className={`${primaryButton} h-[50px]! text-base!`}><Icon name="plus" size={20} />Invite someone</button></>}>
+        side={<button type="button" onClick={() => setInviting(true)} className={`${primaryButton} h-[50px]! text-base!`}><Icon name="plus" size={20} />Invite someone</button>}>
         New reports go to the technician who covers that area. With nobody there, they wait for you.
       </PageHead>
       <StaleNote error={error} />
@@ -51,8 +53,8 @@ export function Team() {
             </div>
           </div>
           <div className="flex gap-2.5">
-            <button type="button" disabled={busy} onClick={() => change(t, { status: "declined" })} className={`${outlineButton} bg-white! inset-ring-0!`}>Decline</button>
-            <button type="button" disabled={busy} onClick={() => change(t, { status: "active" })} className={nightButton}>Approve</button>
+            <button type="button" disabled={busy} aria-busy={doing === `${t.id}no`} onClick={() => change(t, { status: "declined" }, "no")} className={`${outlineButton} bg-white! inset-ring-0!`}>Decline</button>
+            <button type="button" disabled={busy} aria-busy={doing === t.id} onClick={() => change(t, { status: "active" })} className={nightButton}>Approve</button>
           </div>
         </section>
       ))}
@@ -63,7 +65,7 @@ export function Team() {
           {active.length === 0 && <p className="mt-3 text-[17px] text-muted">Nobody yet. Invite your first technician.</p>}
           <div aria-hidden="true" className={`${ROW} text-sm text-muted max-md:hidden`}>{["Technician", "Area", "Today", "Open", "Fixed", ""].map((h) => <span key={h}>{h}</span>)}</div>
           <ul>
-            {active.map((t) => <Member key={t.id} t={t} names={names} busy={busy} onChange={(body) => change(t, body)} />)}
+            {active.map((t) => <Member key={t.id} t={t} names={names} busy={busy} doing={doing?.startsWith(t.id) ? doing.slice(t.id.length) : null} onChange={(body, key) => change(t, body, key)} />)}
           </ul>
           {off.length > 0 && (
             <>
@@ -72,7 +74,7 @@ export function Team() {
                 {off.map((t) => (
                   <li key={t.id} className="flex items-center gap-3.5 py-3">
                     <span className="min-w-0 flex-1 truncate text-[17px]">{t.name}</span>
-                    <button type="button" disabled={busy} onClick={() => change(t, { status: "active" })} className={quiet}>Give access again</button>
+                    <button type="button" disabled={busy} aria-busy={doing === t.id} onClick={() => change(t, { status: "active" })} className={`${quiet} loose`}>Give access again</button>
                   </li>
                 ))}
               </ul>
@@ -100,7 +102,7 @@ export function Team() {
                     <span className="block text-sm text-muted">{ROLE[t.role]}{t.status === "disabled" && ", no access"}</span>
                   </span>
                   {me.role === "org_owner" && !t.isMe && (
-                    <button type="button" disabled={busy} onClick={() => change(t, { status: t.status === "active" ? "disabled" : "active" })} className={quiet}>
+                    <button type="button" disabled={busy} aria-busy={doing === t.id} onClick={() => change(t, { status: t.status === "active" ? "disabled" : "active" })} className={`${quiet} loose`}>
                       {t.status === "active" ? "Remove" : "Give access"}
                     </button>
                   )}
@@ -118,7 +120,7 @@ export function Team() {
                       <span className="block truncate text-base font-medium">{i.email}</span>
                       <span className="block text-sm text-muted">{ROLE[i.role]}</span>
                     </span>
-                    <button type="button" disabled={busy} onClick={() => run(async () => (await staffApi(`/manage/invites/${i.id}`, "DELETE"), await reload()))} className={quiet}>Cancel</button>
+                    <button type="button" disabled={busy} aria-busy={doing === i.id} onClick={() => run(async () => (await staffApi(`/manage/invites/${i.id}`, "DELETE"), await reload()), i.id)} className={`${quiet} loose`}>Cancel</button>
                   </li>
                 ))}
               </ul>
@@ -133,7 +135,7 @@ export function Team() {
 // Phone par aik ke neeche aik, laptop par table jaisa
 const ROW = "flex flex-wrap items-center gap-x-4 gap-y-1.5 md:grid md:grid-cols-[1.4fr_1.2fr_116px_52px_52px_84px]";
 
-function Member({ t, names, busy, onChange }: { t: TeamMember; names: (keys: string[]) => string; busy: boolean; onChange: (body: object) => Promise<boolean> }) {
+function Member({ t, names, busy, doing, onChange }: { t: TeamMember; names: (keys: string[]) => string; busy: boolean; doing: string | null; onChange: (body: object, key: string) => Promise<boolean> }) {
   const org = useOrg();
   const [areas, setAreas] = useState<string[] | null>(null);
   return (
@@ -147,12 +149,12 @@ function Member({ t, names, busy, onChange }: { t: TeamMember; names: (keys: str
         <button type="button" aria-expanded={!!areas} onClick={() => setAreas(areas ? null : t.areaKeys)} className={`${quiet} justify-self-end max-md:ml-auto`}>{areas ? "Close" : "Change"}</button>
       </div>
       {areas && (
-        <div className="mb-3 flex flex-col gap-3 rounded-[28px] bg-field p-5 [&_button[aria-pressed=false]]:bg-white">
+        <div className="rise mb-3 flex flex-col gap-3 rounded-[28px] bg-field p-5 [&_button[aria-pressed=false]]:bg-white">
           <p className="text-[15px] font-medium">Areas they cover</p>
           <AreaChips areas={org.areas} value={areas} onChange={setAreas} />
           <div className="flex flex-wrap gap-2.5">
-            <button type="button" disabled={busy} onClick={async () => (await onChange({ areaKeys: areas })) && setAreas(null)} className={`${primaryButton} h-[50px]! text-base!`}>Save areas</button>
-            <button type="button" disabled={busy} onClick={() => onChange({ status: "disabled" })} className={`${outlineButton} h-[50px]! text-base!`}>Remove access</button>
+            <button type="button" disabled={busy} aria-busy={doing === "areas"} onClick={async () => (await onChange({ areaKeys: areas }, "areas")) && setAreas(null)} className={`${primaryButton} h-[50px]! text-base!`}>Save areas</button>
+            <button type="button" disabled={busy} aria-busy={doing === "off"} onClick={() => onChange({ status: "disabled" }, "off")} className={`${outlineButton} h-[50px]! text-base!`}>Remove access</button>
           </div>
           <p className="text-sm text-muted">Without access they are signed out now, and their open jobs go to someone else or to you.</p>
         </div>
@@ -189,7 +191,7 @@ function InviteForm({ owner, onClose, onDone }: { owner: boolean; onClose: () =>
   const [made, setMade] = useState<{ path: string; emailed: boolean } | null>(null);
   if (made) return <section className={card}><InviteLink email={email} {...made} onClose={onClose} /></section>;
   return (
-    <form className={`${card} flex max-w-2xl flex-col gap-4`}
+    <form className={`${card} rise flex max-w-2xl flex-col gap-4`}
       onSubmit={(e) => (e.preventDefault(), void run(async () => {
         setMade(await staffApi("/manage/invites", "POST", { email, role, areaKeys: role === "technician" ? areaKeys : [] }));
         await onDone();
@@ -205,7 +207,7 @@ function InviteForm({ owner, onClose, onDone }: { owner: boolean; onClose: () =>
       )}
       <ErrorText>{error}</ErrorText>
       <div className="flex gap-2.5">
-        <button type="submit" disabled={busy} className={`${primaryButton} h-[54px]! text-base!`}>Make the invite link</button>
+        <button type="submit" disabled={busy} aria-busy={busy} className={`${primaryButton} h-[54px]! text-base!`}>Make the invite link</button>
         <button type="button" onClick={onClose} className={`${outlineButton} h-[54px]! text-base!`}>Close</button>
       </div>
     </form>

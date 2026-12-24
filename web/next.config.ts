@@ -8,6 +8,8 @@ const wifiAddresses = Object.values(networkInterfaces())
   .map((a) => a.address);
 
 const nextConfig: NextConfig = {
+  // Sirf AWS wale build ke liye (deploy/aws.sh): server par poora node_modules nahi bhejna parta.
+  output: process.env.STANDALONE ? "standalone" : undefined,
   allowedDevOrigins: wifiAddresses,
   transpilePackages: ["@paani/shared"],
   cacheComponents: true,

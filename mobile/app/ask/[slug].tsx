@@ -4,7 +4,9 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { BrandProvider, Button, C, Chip, ErrorText, Field, Icon, Label, Round, TextButton, Title, Txt } from "@/components/ui";
+import { FieldBones, Retry, TitleBone, Waiting } from "@/components/Loader";
+import { Spinner } from "@/components/motion";
+import { Button, C, Chip, ErrorText, Field, Icon, Label, Round, TextButton, Title, Txt } from "@/components/ui";
 import { api } from "@/lib/api";
 import { deviceId } from "@/lib/device";
 import { goBack } from "@/lib/go-back";
@@ -71,15 +73,17 @@ export default function AskForm() {
   const set = <V,>(change: (v: V) => void) => (v: V) => (setError(""), change(v));
 
   return (
-    <BrandProvider color={org?.brandColor ?? C.night}>
+    <>
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1, backgroundColor: C.page }}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ flexGrow: 1, paddingTop: top }} bounces={false}>
           <View style={{ paddingHorizontal: 16, paddingTop: 16 }}><Round icon="back" label={t("Back")} onPress={() => goBack("/ask")} /></View>
           <View style={{ paddingHorizontal: 22, paddingTop: 20, paddingBottom: 20, gap: 8 }}>
-            <Title>{org ? t(`Ask for a ${what}`) : t(orgs ? "Requests are closed" : "Loading...")}</Title>
+            {orgs && <Title>{t(org ? `Ask for a ${what}` : "Requests are closed")}</Title>}
+            {!orgs && !offline && <View style={{ marginHorizontal: -8 }}><Waiting><TitleBone /></Waiting></View>}
             {org && <Txt size={16} color={C.muted}>{t("Tell {name} where clean water is needed.", { name: org.name })}</Txt>}
-            {!orgs && offline && <><ErrorText>{offline}</ErrorText><Button onPress={() => void reload()}>{t("Try again")}</Button></>}
+            {!orgs && offline && <Retry page error={offline} reload={reload} />}
           </View>
+          {!orgs && !offline && <View style={{ flexGrow: 1, backgroundColor: C.white, borderTopLeftRadius: 36, borderTopRightRadius: 36, paddingHorizontal: 16, paddingTop: 26 }}><FieldBones count={5} /></View>}
           {org && (
             <View style={{ flexGrow: 1, backgroundColor: C.white, borderTopLeftRadius: 36, borderTopRightRadius: 36, paddingHorizontal: 16, paddingTop: 26, paddingBottom: bottom + 18, gap: 18 }}>
               {org.kinds.length > 1 && (
@@ -100,8 +104,8 @@ export default function AskForm() {
                 <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
                   <View style={{ flex: 1 }}><Field label={t("Closest landmark")} value={landmark} onChangeText={set(setLandmark)} placeholder={t("For example: near the school")} maxLength={120} /></View>
                   <Pressable accessibilityRole="button" accessibilityLabel={t(place ? "Your location is added." : "Use my location")} disabled={finding.busy} onPress={here}
-                    style={{ width: 54, height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center", backgroundColor: place ? C.fixed : C.night, opacity: finding.busy ? 0.5 : 1 }}>
-                    <Icon name={place ? "check" : "locate"} color={C.white} />
+                    style={{ width: 54, height: 54, borderRadius: 27, alignItems: "center", justifyContent: "center", backgroundColor: place ? C.fixed : C.night }}>
+                    {finding.busy ? <Spinner color={C.white} /> : <Icon name={place ? "check" : "locate"} color={C.white} />}
                   </Pressable>
                 </View>
                 {place && <Txt size={14} color={C.fixed} style={{ paddingLeft: 4 }}>{t("Your location is added.")}</Txt>}
@@ -115,13 +119,13 @@ export default function AskForm() {
               </View>
               <View style={{ marginTop: "auto", gap: 10 }}>
                 <ErrorText>{error && t(error)}</ErrorText>
-                <Button disabled={busy} onPress={send}>{t(busy ? "Sending..." : "Send request")}</Button>
+                <Button busy={busy} onPress={send}>{t(busy ? "Sending..." : "Send request")}</Button>
               </View>
             </View>
           )}
         </ScrollView>
       </KeyboardAvoidingView>
-    </BrandProvider>
+    </>
   );
 }
 const Pick = ({ label, children }: { label: string; children: ReactNode }) => (

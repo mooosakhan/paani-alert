@@ -9,7 +9,7 @@ import { Button, C, Tag, Title, Txt } from "./ui";
 
 // Photo ka signed address har ghante badalta hai. cacheKey se phone wahi photo dobara nahi mangwata, aur internet ke baghair bhi dikhti hai.
 export const Photo = ({ path, alt }: { path: string; alt: string }) => (
-  <Image source={{ uri: fullUrl(path), cacheKey: path.split("?")[0] }} cachePolicy="disk" accessibilityLabel={alt} contentFit="cover" style={{ position: "absolute", inset: 0 }} />
+  <Image source={{ uri: fullUrl(path), cacheKey: path.split("?")[0] }} cachePolicy="disk" transition={200} accessibilityLabel={alt} contentFit="cover" style={{ position: "absolute", inset: 0 }} />
 );
 export const Left = ({ late, text }: { late: boolean; text: string }) => <Tag big tone={late ? "late" : "white"}>{text}</Tag>;
 export function JobFrame({ children }: { children: ReactNode }) {

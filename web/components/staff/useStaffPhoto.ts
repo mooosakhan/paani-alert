@@ -8,6 +8,7 @@ import { staffApi } from "@/lib/staff";
 // Repair ki photo. Foran bhejna shuru, aur fail ho to "Mark as fixed" par dobara.
 export function useStaffPhoto(path: "/tech/photos" | "/manage/photos") {
   const [photo, setPhoto] = useState<{ blob: Blob; url: string } | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const sending = useRef<Promise<string> | null>(null);
   const url = photo?.url;
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
@@ -21,10 +22,12 @@ export function useStaffPhoto(path: "/tech/photos" | "/manage/photos") {
   }
   return {
     photo,
+    preparing,
     async choose(file: File) {
+      setPreparing(true);
       const blob = await compressPhoto(file).catch(() => {
         throw new SendError("This photo could not be opened. Take another one.", "photo");
-      });
+      }).finally(() => setPreparing(false));
       setPhoto({ blob, url: URL.createObjectURL(blob) });
       start(blob).catch(() => {});
     },

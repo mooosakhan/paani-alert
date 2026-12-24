@@ -17,7 +17,7 @@ Naye khali database ke liye: `api/.env.live` mein `MONGODB_URI=...` aur `SEED_PA
 
 1. Lightsail, Mumbai: Ubuntu 24.04, 1 GB RAM. Static IP lagao. Firewall mein 22, 80, 443. Qeemat banate waqt screen par dekh lo.
 2. Atlas, Network Access: yahi static IP.
-3. DNS (Vercel, musakhan.tech): `api` naam ka A record, static IP par.
+3. DNS (Vercel, musakhan.tech): `api` naam ka A record, static IP par. Yeh address logon ko kabhi nazar nahi aata: sirf Vercel ka server is se baat karta hai, aur HTTPS ke liye naam chahiye.
 4. Apne computer se code bhejo (GitHub key ki zaroorat nahi):
    `git archive HEAD | ssh ubuntu@IP 'mkdir -p paani && tar -x -C paani'`
 5. Server par: `sudo apt update && sudo apt install -y docker.io docker-compose-v2`
@@ -43,18 +43,18 @@ Super admin (`/platform`) ka account sirf haath se banta hai: `npm run create-ow
 ## 3. Web, Vercel par
 1. Naya project, repo `paani-alert`, **Root Directory `web`**.
 2. Environment variables: `API_URL` (AWS ka https address, aakhir mein `/` nahi) aur `PROXY_SECRET` (**bilkul wahi jo API par hai**).
-3. Domains mein `saylani.musakhan.tech` jorho. DNS pehle se Vercel par hai (deploy se pehle wahan `DEPLOYMENT_NOT_FOUND` aata hai).
-4. **`paani-alert.vercel.app` hamara nahi**, us par kisi aur ki website hai. Platform ka jo address Vercel de wahi `WEB_URL` aur app ki `EXPO_PUBLIC_WEB_URL` mein likho. Apna domain do (maslan `paani.musakhan.tech`) to Vercel par `PLATFORM_HOST` mein bhi likho.
+3. **Domain wahi jo Vercel khud de** (`https://<project>.vercel.app`). Sab organizations isi par hain, `/o/<slug>` ke neeche. Yahi address API ki `WEB_URL` aur app ki `EXPO_PUBLIC_WEB_URL` mein likho. `paani-alert.vercel.app` hamara nahi, us par kisi aur ki website hai.
+4. Project ka naam pehle hi soch kar rakho: plates chhapne ke baad address nahi badal sakta.
 5. Production branch `main` hai: pehle kaam wahan merge aur push ho.
 
 ## 4. Live check
-- `https://saylani.musakhan.tech/p/PA-001`: neela, Saylani
-- `https://<project>.vercel.app/o/tankers/p/KHI-014`: jamni, Sample Tankers
-- `https://saylani.musakhan.tech/o/tankers/p/KHI-014`: page na mile
+- `https://<project>.vercel.app/o/saylani/p/PA-001`: Saylani
+- `https://<project>.vercel.app/o/tankers/p/KHI-014`: Sample Tankers
+- `https://<project>.vercel.app/o/saylani/p/KHI-014`: page na mile
 - `https://<project>.vercel.app/find?to=ask`: "Tayaba" yahan sab ko dikhega. Un ki ijazat na ho to live se pehle organization ko rok do
 - Asli phone se photo wali report, WiFi aur mobile data dono par
 
-QR plates sirf is check ke baad chhapein.
+QR plates sirf is check ke baad banayen aur chhapein: `node web/scripts/plates.mjs https://<project>.vercel.app`
 
 ## 5. Mobile app
 1. `mobile/.env.local` mein `EXPO_PUBLIC_WEB_URL=https://<project>.vercel.app`. Yeh address app ke andar chhapta hai, is mein koi secret nahi.

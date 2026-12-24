@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createRide, type Ride, type RideKey } from "@/lib/ride";
 import { assetPath } from "./links";
-import { Icon, MessageScreen, SampleTag, outlineButton, primaryButton } from "./ui";
+import { Icon, MessageScreen, outlineButton, primaryButton } from "./ui";
 
 const LOOK = {
   running: { s: "ok", dot: "bg-[#2459F2]", word: "Running", text: "The taps are running." },
@@ -79,7 +79,7 @@ export default function RideView({ pins, base }: { pins: Pin[]; base: string }) 
   return (
     <main className="fixed inset-0 overflow-hidden bg-[#BCD8FB]">
       <canvas ref={canvas} aria-label="3D ride through a model city. Use the arrow keys to cycle." role="img" className="absolute inset-0 size-full" />
-      <Link href={base || "/"} className={`absolute top-4 left-4 flex h-[52px] items-center gap-2.5 rounded-full pr-5 pl-4 text-base font-medium md:top-6 md:left-6 ${card}`}><Icon name="back" />Leave the ride</Link>
+      <Link href={base} className={`absolute top-4 left-4 flex h-[52px] items-center gap-2.5 rounded-full pr-5 pl-4 text-base font-medium md:top-6 md:left-6 ${card}`}><Icon name="back" />Leave the ride</Link>
       <div className={`absolute top-4 right-4 w-[132px] overflow-hidden rounded-[30px] md:top-6 md:right-6 md:w-[230px] ${card}`}>
         <canvas ref={mini} width={460} height={400} role="img" aria-label="Small map with the route" className="block w-full" />
         <div className="px-3 py-2.5 md:px-[18px] md:pt-3 md:pb-4">
@@ -121,7 +121,6 @@ export default function RideView({ pins, base }: { pins: Pin[]; base: string }) 
           <div className="flex items-center gap-2.5">
             <span className={`size-[13px] flex-none rounded-full ${LOOK[at.status].dot}`} />
             <h2 className="min-w-0 flex-1 text-[21px] leading-tight font-medium tracking-[-0.025em] md:text-[23px]">{at.name}</h2>
-            {at.isSample && <SampleTag />}
           </div>
           <p className="mt-1.5 mb-4 text-base text-muted">{LOOK[at.status].text}</p>
           <div className="grid grid-cols-2 gap-2.5">

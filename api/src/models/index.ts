@@ -29,10 +29,8 @@ const organizationSchema = new Schema(
   {
     name: { type: String, required: true },
     slug: { type: String, required: true, unique: true, match: /^[a-z0-9-]{2,40}$/ },
-    domains: { type: [{ type: String, lowercase: true, trim: true }], default: [] },
     status: { type: String, enum: ["setup", "active", "suspended"], default: "setup" },
     kinds: { type: [{ type: String, enum: KINDS }], required: true },
-    brandColor: { type: String, default: "#2459F2", match: /^#[0-9A-Fa-f]{6}$/ },
     allowedFeatures: { type: [String], default: [] },
     features: { type: [String], default: [] },
     areas: { type: [new Schema({ key: { type: String, required: true }, name: { type: String, required: true } }, { _id: false })], default: [] },
@@ -45,7 +43,6 @@ const organizationSchema = new Schema(
   },
   { timestamps: true },
 );
-organizationSchema.index({ domains: 1 }, { unique: true, partialFilterExpression: { "domains.0": { $exists: true } } });
 
 const userSchema = new Schema(
   {

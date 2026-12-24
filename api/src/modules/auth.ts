@@ -152,7 +152,7 @@ const describe = ({ user, membership, org }: Omit<Auth, "sessionId">): Me => ({
   areaKeys: membership ? [...membership.areaKeys] : [],
   isAvailable: membership?.isAvailable ?? false,
   org: org && {
-    slug: org.slug, name: org.name, brandColor: org.brandColor, kinds: [...org.kinds], domain: org.domains[0] ?? null, status: org.status,
+    slug: org.slug, name: org.name, kinds: [...org.kinds], status: org.status,
     features: onFeatures(org), areas: org.areas.map((a) => ({ key: a.key, name: a.name })),
   },
 });
@@ -182,7 +182,7 @@ export const passwordMatches = async (userId: Types.ObjectId | null, password: s
 const loginBody = z.object({
   email: emailField,
   password: z.string("Enter your password.").min(1, "Enter your password.").max(200),
-  orgSlug: z.string().max(253).optional(), // slug ya domain
+  orgSlug: z.string().max(40).optional(),
 });
 
 export const authRouter = Router();
@@ -206,7 +206,7 @@ authRouter.post(
         skipTenant: true,
       });
       const orgs = await Organization.find({ _id: { $in: mine.map((m) => m.orgId) } });
-      const choices = orgSlug ? orgs.filter((o) => o.slug === orgSlug || o.domains.includes(orgSlug)) : orgs;
+      const choices = orgSlug ? orgs.filter((o) => o.slug === orgSlug) : orgs;
       if (choices.length === 0) throw wrong; // is organization ka banda nahi: password sahi hone ka pata na chale
       if (choices.length > 1) {
         throw new ApiError(409, "choose_org", "Choose an organization.", {

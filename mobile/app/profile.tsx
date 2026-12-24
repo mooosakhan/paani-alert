@@ -3,7 +3,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabBar, useFoot } from "@/components/TabBar";
-import { Button, C, Dot, Note, Round, Title, Txt, useBrand } from "@/components/ui";
+import { BLUE, Button, C, Dot, Note, Round, Title, Txt } from "@/components/ui";
 import { goBack } from "@/lib/go-back";
 import { LANGS, useLang, useT } from "@/lib/i18n";
 import { useJobs } from "@/lib/jobs";
@@ -55,7 +55,7 @@ function StaffPart() {
       </View>
       <Languages />
       {waiting > 0 && <Note>{t("Some repairs are still waiting to send. They stay on this phone and go when you sign in again.")}</Note>}
-      <Button kind="soft" icon="logout" disabled={leaving} style={{ backgroundColor: C.white }} onPress={() => void leave()}>{t(leaving ? "Signing out..." : "Sign out")}</Button>
+      <Button kind="soft" icon="logout" busy={leaving} style={{ backgroundColor: C.white }} onPress={() => void leave()}>{t(leaving ? "Signing out..." : "Sign out")}</Button>
     </>
   );
 }
@@ -95,10 +95,9 @@ function GuestPart() {
 
 function Who({ name, text }: { name?: string; text: string }) {
   const t = useT();
-  const brand = useBrand();
   return (
     <View style={[s.card, s.line]}>
-      <Dot icon="person" size={62} icon2={28} back={brand} />
+      <Dot icon="person" size={62} icon2={28} back={BLUE} />
       <View style={{ flex: 1 }}>
         <Txt size={20} weight={500} numberOfLines={1}>{name ?? t("No account needed")}</Txt>
         <Txt size={15} color={C.muted}>{text}</Txt>

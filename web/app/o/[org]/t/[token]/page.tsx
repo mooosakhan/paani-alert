@@ -3,7 +3,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { basePath } from "@/components/links";
 import { Tracker } from "@/components/Tracker";
-import { Brand, LoadingScreen, MessageScreen } from "@/components/ui";
+import { LoadingScreen } from "@/components/Loader";
+import { MessageScreen } from "@/components/ui";
 import { getOrg, getTrack } from "@/lib/api";
 
 // Tracking link jis ke paas ho wohi dekhe: search engines isay index na karein.
@@ -42,9 +43,5 @@ async function TrackScreen({ params }: { params: Props["params"] }) {
   if (!org || track?.org.slug !== org.slug) {
     return <MessageScreen title="We could not find this report">Check that you opened the whole link.</MessageScreen>;
   }
-  return (
-    <Brand color={track.org.brandColor}>
-      <Tracker key={token} token={token} base={basePath(slug)} initial={track} />
-    </Brand>
-  );
+  return <Tracker key={token} token={token} base={basePath(slug)} initial={track} />;
 }

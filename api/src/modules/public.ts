@@ -25,13 +25,8 @@ const note = z.string().trim().max(MAX_NOTE, `Keep the note under ${MAX_NOTE} ch
 
 // ---------- Dhoondna ----------
 
-// "saylani" ya "saylani.musakhan.tech". Slug mein nuqta nahi ho sakta, is liye dono kabhi nahi takrate.
-export async function findOrg(key: string) {
-  const org = /^[a-z0-9-]{2,40}$/.test(key)
-    ? await Organization.findOne({ slug: key })
-    : /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(key) && key.length <= 253
-      ? await Organization.findOne({ domains: key })
-      : null;
+export async function findOrg(slug: string) {
+  const org = /^[a-z0-9-]{2,40}$/.test(slug) ? await Organization.findOne({ slug }) : null;
   if (!org) throw notFound("This organization");
   return org;
 }
@@ -57,7 +52,7 @@ export function mustAcceptReports(org: OrgDoc) {
 // ---------- Kya dikhana hai ----------
 
 const orgView = (org: OrgDoc): PublicOrg => ({
-  slug: org.slug, name: org.name, brandColor: org.brandColor, kinds: [...org.kinds], acceptsReports: org.status === "active",
+  slug: org.slug, name: org.name, kinds: [...org.kinds], acceptsReports: org.status === "active",
   features: onFeatures(org), areas: org.areas.map((a) => ({ key: a.key, name: a.name })),
   offer: offerOf(org),
 });

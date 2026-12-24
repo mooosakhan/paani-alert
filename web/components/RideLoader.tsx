@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { LoadingScreen } from "./ui";
+import { FullLoader } from "./Loader";
 
 // three.js bari file hai: sirf ride ke safhe par aati hai
-export const RideLoader = dynamic(() => import("./RideView"), { ssr: false, loading: () => <LoadingScreen /> });
+export const RideLoader = dynamic(() => import("./RideView"), { ssr: false, loading: () => <FullLoader text="Getting the ride ready..." /> });

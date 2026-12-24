@@ -1,6 +1,5 @@
-import { textOn } from "@paani/shared";
 import Image from "next/image";
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Icon, type IconName } from "./icons";
 
 export { FilledIcon, Icon, Logo, LogoMark, type IconName } from "./icons";
@@ -9,25 +8,17 @@ export const roundLight = "flex size-12 flex-none cursor-pointer items-center ju
 export const roundNight = "flex size-[46px] flex-none cursor-pointer items-center justify-center rounded-full bg-night text-white";
 
 const BUTTON =
-  "flex h-[58px] flex-none cursor-pointer items-center justify-center gap-2.5 rounded-full px-6 text-[17px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap disabled:cursor-default";
-export const primaryButton = `${BUTTON} bg-primary text-on-primary disabled:bg-off disabled:text-muted`;
+  "flex h-[58px] flex-none cursor-pointer items-center justify-center gap-2.5 rounded-full px-6 text-[17px] leading-none font-medium tracking-[-0.01em] whitespace-nowrap transition-[scale,background-color] active:scale-[0.98] disabled:cursor-default disabled:active:scale-100";
+// aria-busy: kaam chal raha hai. Rang wahi rehta hai aur spinner aata hai (globals.css)
+export const primaryButton = `${BUTTON} bg-primary text-on-primary disabled:bg-off disabled:text-muted aria-busy:bg-primary! aria-busy:text-on-primary!`;
 export const outlineButton = `${BUTTON} bg-soft text-ink inset-ring inset-ring-edge disabled:text-muted`;
-export const nightButton = `${BUTTON} bg-night text-white disabled:bg-off disabled:text-muted`;
+export const nightButton = `${BUTTON} bg-night text-white disabled:bg-off disabled:text-muted aria-busy:bg-night! aria-busy:text-white!`;
 export const textLink = "flex h-11 items-center justify-center px-3 text-base font-medium underline-offset-3 hover:underline";
 
 export const dashedButton =
   "flex h-16 w-full flex-none cursor-pointer items-center justify-center gap-2.5 rounded-[26px] border-[1.5px] border-dashed border-dash text-base font-medium disabled:cursor-default disabled:text-muted";
 export const chip = (on: boolean) =>
   `h-[46px] flex-none cursor-pointer rounded-full px-[18px] text-base font-medium whitespace-nowrap ${on ? "bg-night text-white" : "bg-field text-ink"}`;
-
-// Organization ka rang. Is ke andar bg-primary, text-primary waghera usi rang ke ho jate hain.
-export function Brand({ color, children }: { color: string; children: ReactNode }) {
-  return (
-    <div className="contents" style={{ "--brand": color, "--on-brand": textOn(color) } as CSSProperties}>
-      {children}
-    </div>
-  );
-}
 
 const TAGS = {
   repair: "bg-repair-bg text-repair-text",
@@ -45,24 +36,24 @@ export function Tag({ tone, big = false, children }: { tone: Tone; big?: boolean
     </span>
   );
 }
-export const SampleTag = () => <Tag tone="repair" big>Sample data</Tag>;
 
 export function ErrorText({ children }: { children: ReactNode }) {
   if (!children) return null;
   return (
-    <p role="alert" className="rounded-[22px] bg-broken-bg px-5 py-3.5 text-[15px] leading-snug font-medium text-broken">
+    <p role="alert" className="rise rounded-[22px] bg-broken-bg px-5 py-3.5 text-[15px] leading-snug font-medium text-broken">
       {children}
     </p>
   );
 }
 
 // Khari lakeeron wala meter. value: 0 se 1, kitna bhara hua.
-export function Ticks({ value, count = 36, height = 20, tone = "bg-primary", rest = "bg-[#DDE2E6]", label }: {
-  value: number; count?: number; height?: number; tone?: string; rest?: string; label?: string;
+// grow: safha khulte hi baen se daen bharta hai
+export function Ticks({ value, count = 36, height = 20, tone = "bg-primary", rest = "bg-[#DDE2E6]", label, grow }: {
+  value: number; count?: number; height?: number; tone?: string; rest?: string; label?: string; grow?: boolean;
 }) {
   const on = value <= 0 ? 0 : Math.min(count, Math.max(1, Math.round(value * count)));
   return (
-    <span className="flex w-full justify-between" style={{ height }} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
+    <span className={`flex w-full justify-between ${grow ? "wipe" : ""}`} style={{ height }} role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : true}>
       {Array.from({ length: count }, (_, i) => <span key={i} className={`h-full w-[3px] flex-none rounded-[3px] ${i < on ? tone : rest}`} />)}
     </span>
   );
@@ -74,7 +65,7 @@ export function timeShare(createdAt: string, dueAt: string, now: string) {
   const left = Date.parse(dueAt) - Date.parse(now);
   return { late: left <= 0, value: left <= 0 ? 1 : Math.min(1, left / whole) };
 }
-export function TimeTicks({ createdAt, dueAt, now, ...rest }: { createdAt: string; dueAt: string; now: string; count?: number; height?: number }) {
+export function TimeTicks({ createdAt, dueAt, now, ...rest }: { createdAt: string; dueAt: string; now: string; count?: number; height?: number; grow?: boolean }) {
   const { late, value } = timeShare(createdAt, dueAt, now);
   return <Ticks value={value} tone={late ? "bg-broken" : "bg-primary"} {...rest} />;
 }
@@ -101,7 +92,7 @@ export function Step({ state, title, children, last = false }: { state: StepStat
     <li className="flex gap-3.5" aria-current={now ? "step" : undefined}>
       <span aria-hidden="true" className="flex w-[42px] flex-none flex-col items-center">
         {now ? (
-          <span className="flex size-[42px] items-center justify-center rounded-full bg-tint2"><span className="size-[26px] rounded-full border-5 border-primary bg-white" /></span>
+          <span className="relative flex size-[42px] items-center justify-center rounded-full bg-tint2"><span className="ring-out absolute inset-1 rounded-full bg-tint3" /><span className="relative size-[26px] rounded-full border-5 border-primary bg-white" /></span>
         ) : (
           <span className={`size-7 rounded-full border-5 ${state === "done" ? "border-tint2 bg-primary" : "border-tint0 bg-tint3"}`} />
         )}
@@ -132,16 +123,16 @@ export function TopBar({ left, title, right }: { left?: ReactNode; title?: React
 
 // Kinare se hat kar, gol konon wali photo
 export function PhotoBox({ className, children }: { className: string; children: ReactNode }) {
-  return <div className={`art relative mx-3 mt-3 flex-none overflow-hidden rounded-[36px] bg-tint2 ${className}`}>{children}</div>;
+  return <div className={`art photo-wait relative mx-3 mt-3 flex-none overflow-hidden rounded-[36px] bg-tint2 ${className}`}>{children}</div>;
 }
 export const PhotoButtons = ({ children }: { children: ReactNode }) => <div className="absolute inset-x-3 top-3 flex justify-between">{children}</div>;
 export const PhotoTag = ({ children }: { children: ReactNode }) => <div className="absolute bottom-3.5 left-3.5 flex">{children}</div>;
 
 // Neela hissa, organization ke naam ke sath
-export function BrandCard({ org, icon = "truck", title, children, className = "" }: { org: string; icon?: IconName; title: ReactNode; children?: ReactNode; className?: string }) {
+export function BrandCard({ org, icon = "truck", back, title, children, className = "" }: { org: string; icon?: IconName; back?: ReactNode; title: ReactNode; children?: ReactNode; className?: string }) {
   return (
     <div className={`art relative mx-3 mt-3 flex flex-none flex-col justify-between gap-8 overflow-hidden rounded-[36px] bg-primary p-6 text-on-primary ${className}`}>
-      <p className="flex items-center gap-2.5 text-base font-medium"><Icon name={icon} size={24} />{org}</p>
+      <div className="flex items-center gap-3">{back}<p className="flex items-center gap-2.5 text-base font-medium"><Icon name={icon} size={24} />{org}</p></div>
       <div>
         <h1 className="display text-[38px]">{title}</h1>
         {children && <p className="mt-1.5 text-base leading-[1.4] opacity-90">{children}</p>}
@@ -160,20 +151,9 @@ export const Body = ({ children, className = "" }: { children: ReactNode; classN
   <div className={`sheet flex flex-1 flex-col px-4 pt-[22px] pb-[18px] ${className}`}>{children}</div>
 );
 export const Sheet = ({ children, className = "" }: { children: ReactNode; className?: string }) => (
-  <div className={`sheet mt-3 flex flex-1 flex-col rounded-t-[36px] bg-white px-4 pt-[26px] pb-[18px] ${className}`}>{children}</div>
+  <div className={`sheet rise mt-3 flex flex-1 flex-col rounded-t-[36px] bg-white px-4 pt-[26px] pb-[18px] ${className}`}>{children}</div>
 );
 export const Actions = ({ children }: { children: ReactNode }) => <div className="mt-auto flex flex-col gap-2.5 pt-5">{children}</div>;
-
-export function LoadingScreen() {
-  return (
-    <Screen split>
-      <PhotoBox className="h-[330px]">{null}</PhotoBox>
-      <Body>
-        <p role="status" className="px-1.5 text-base text-muted">Loading...</p>
-      </Body>
-    </Screen>
-  );
-}
 
 export function MessageScreen({ title, children }: { title: string; children: ReactNode }) {
   return (

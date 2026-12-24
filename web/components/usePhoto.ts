@@ -11,6 +11,7 @@ type Photo = { url: string; blob: Blob };
 export function usePhoto(org: string, code?: string, onSuggest?: (problemKey: string) => void) {
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [preparing, setPreparing] = useState(false);
+  const [reading, setReading] = useState(false); // AI photo dekh raha hai
   const upload = useRef<Promise<string> | null>(null);
 
   const suggest = useRef(onSuggest);
@@ -27,16 +28,19 @@ export function usePhoto(org: string, code?: string, onSuggest?: (problemKey: st
       if (upload.current === sending) upload.current = null; // report bhejte waqt dobara koshish hogi
     });
     upload.current = sending;
+    if (code) setReading(true);
     if (code) sending
       .then((id) => post<{ problemKey: string | null }>(`/orgs/${org}/photos/${id}/analyze`, { code }))
       .then(({ problemKey }) => problemKey && upload.current === sending && suggest.current?.(problemKey))
-      .catch(() => {}); // Gemini band ho ya der kare: report ruk nahi sakti
+      .catch(() => {}) // Gemini band ho ya der kare: report ruk nahi sakti
+      .finally(() => (upload.current === sending || !upload.current) && setReading(false)); // nayi photo aa chuki ho to us ka intezar jari
     return sending;
   }
 
   return {
     photo,
     preparing,
+    reading,
     async choose(file: File) {
       setPreparing(true);
       try {
@@ -58,6 +62,7 @@ export function usePhoto(org: string, code?: string, onSuggest?: (problemKey: st
     },
     clear() {
       setPhoto(null);
+      setReading(false);
       upload.current = null;
     },
   };

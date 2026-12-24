@@ -33,7 +33,7 @@ export default function SignIn() {
       <Field label={t("Password")} secret value={password} onChangeText={setPassword} placeholder={t("Your password")} autoCapitalize="none" autoCorrect={false} autoComplete="current-password" textContentType="password" onSubmitEditing={send} />
       <View style={{ alignItems: "flex-end", marginVertical: -10 }}><TextButton onPress={() => router.push("/forgot")}>{t("Forgot password?")}</TextButton></View>
       <ErrorText>{error}</ErrorText>
-      <Button disabled={busy || !email.trim() || !password} onPress={send}>{t(busy ? "Signing in..." : "Sign in")}</Button>
+      <Button busy={busy} disabled={!email.trim() || !password} onPress={send}>{t(busy ? "Signing in..." : "Sign in")}</Button>
       <View style={{ flexDirection: "row", justifyContent: "center", alignItems: "center" }}>
         <Txt size={15} color={C.muted}>{t("New technician?")}</Txt>
         <TextButton underline onPress={() => router.push("/sign-up")}>{t("Create an account")}</TextButton>

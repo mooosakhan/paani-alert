@@ -1,4 +1,4 @@
-import { BRAND_COLORS, FEATURE_KEYS, KINDS, type OrgSettings } from "@paani/shared";
+import { FEATURE_KEYS, KINDS, type OrgSettings } from "@paani/shared";
 import { Router } from "express";
 import { z } from "zod";
 import { ApiError } from "../lib/errors";
@@ -7,7 +7,6 @@ import { requireRole, staff } from "./auth";
 
 // Owner ki settings. Super admin bhi platform.ts mein yehi qaide chalata hai.
 
-export const colorField = z.enum(BRAND_COLORS.map(([, hex]) => hex), "Choose one of the colours. Red, amber and teal are kept for status.");
 export const nameField = z.string("Add the organization name.").trim().min(2, "Add the organization name.").max(60, "Keep the name under 60 characters.");
 export const featureList = z.array(z.enum(FEATURE_KEYS as [string, ...string[]]));
 
@@ -50,7 +49,7 @@ export function mergeProblems(org: Pick<OrgDoc, "kinds" | "problems">, input: z.
 }
 
 export const settingsView = (org: OrgDoc): OrgSettings => ({
-  slug: org.slug, name: org.name, domain: org.domains[0] ?? null, brandColor: org.brandColor, kinds: [...org.kinds], status: org.status,
+  slug: org.slug, name: org.name, kinds: [...org.kinds], status: org.status,
   allowedFeatures: [...org.allowedFeatures] as OrgSettings["features"], features: [...org.features] as OrgSettings["features"],
   areas: org.areas.map((a) => ({ key: a.key, name: a.name })),
   problems: org.problems.map((p) => ({
@@ -67,14 +66,13 @@ orgRouter.patch("/settings", async (req, res) => {
   const { org, orgId, user } = staff(req);
   const body = z
     .object({
-      name: nameField.optional(), brandColor: colorField.optional(), features: featureList.optional(), problems: problemsField.optional(),
+      name: nameField.optional(), features: featureList.optional(), problems: problemsField.optional(),
       areas: z.array(z.object({ key: z.string().max(60).optional(), name: z.string().trim().min(2, "Every area needs a name.").max(40, "Keep the area name under 40 characters.") })).max(100).optional(),
     })
     .parse(req.body);
   const before = settingsView(org);
 
   if (body.name) org.name = body.name;
-  if (body.brandColor) org.brandColor = body.brandColor;
   if (body.features) {
     if (body.features.some((f) => !org.allowedFeatures.includes(f))) throw new ApiError(403, "feature_off", "Paani Alert has not turned this feature on for you.");
     org.features = body.features;

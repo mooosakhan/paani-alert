@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { JobFrame, JobMessage } from "@/components/job";
+import { JobBones } from "@/components/Loader";
 import { StaffOnly } from "@/components/StaffOnly";
 import { Button, C, ErrorText, Field, Round, Title, Txt } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -25,12 +26,13 @@ export default function Stuck() {
 function StuckScreen() {
   const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { data, reload } = useJobs();
+  const { data, error: offline, reload } = useJobs();
   const now = useNow(data?.skew ?? 0);
   const [reason, setReason] = useState<HelpReason>("part");
   const [note, setNote] = useState("");
   const { busy, error, run } = useAction();
   const job = data?.jobs.find((j) => j.id === id);
+  if (!data && !offline) return <JobFrame><JobBones /></JobFrame>;
   if (!job) return <JobMessage title={t("This job is not yours now")} text={t("The manager gave it to someone else.")} onPress={() => router.dismissTo("/jobs")} />;
   const label = t(reason === "unavailable" ? "Anything they should know? (optional)" : "Which part, or what happened?");
   const send = () =>
@@ -63,7 +65,7 @@ function StuckScreen() {
         <Txt size={14} color={C.muted} style={{ paddingHorizontal: 8 }}>{t("The {target} clock keeps running, so tell the manager early.", { target: targetAdjective(job.targetHours) })}</Txt>
         <View style={{ marginTop: "auto", paddingTop: 16, gap: 10 }}>
           <ErrorText>{error}</ErrorText>
-          <Button disabled={busy || (reason !== "unavailable" && !note.trim())} onPress={send}>{t("Tell the manager")}</Button>
+          <Button busy={busy} disabled={(reason !== "unavailable" && !note.trim())} onPress={send}>{t("Tell the manager")}</Button>
         </View>
       </View>
     </JobFrame>

@@ -1,9 +1,10 @@
-# API aur HTTPS, aik hi chhote server par. Chalana: DEPLOY.md, hissa 2.
+# Web, API aur HTTPS, aik hi server par. Chalana: deploy/aws.sh
+# Bahar se sirf Caddy khula hai. API tak sirf web pahunchti hai.
 services:
   api:
     build:
       context: ..
-    env_file: api.env
+    env_file: [{ path: api.env, format: raw }] # raw: password ka $ waisa hi rahe
     restart: unless-stopped
     init: true
     healthcheck:
@@ -13,13 +14,24 @@ services:
       start_period: 20s
     logging: &logs
       options: { max-size: 10m, max-file: "3" }
+  web:
+    build:
+      context: web-build
+      dockerfile: ../web.Dockerfile
+    env_file: [{ path: web.env, format: raw }]
+    environment:
+      API_URL: http://api:4000
+    restart: unless-stopped
+    init: true
+    depends_on: [api]
+    logging: *logs
   caddy: # HTTPS certificate khud leta aur taza karta hai
     image: caddy:2
     restart: unless-stopped
-    depends_on: [api]
+    depends_on: [web]
     ports: ["80:80", "443:443"]
     environment:
-      API_DOMAIN: ${API_DOMAIN:?API_DOMAIN do, maslan api.musakhan.tech}
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN do, maslan 13-51-72-57.sslip.io}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy:/data

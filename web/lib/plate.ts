@@ -1,4 +1,4 @@
-import { textOn, type Kind } from "@paani/shared";
+import { BLUE, type Kind } from "@paani/shared";
 import qrcode from "qrcode-generator";
 
 export type PlateWords = "en" | "ur" | "both";
@@ -36,7 +36,7 @@ function words(text: string, size: number, color: string, family: string, maxWid
   return { url: canvas.toDataURL("image/png"), width, height };
 }
 
-type Plate = { link: string; code: string; name: string; kind: Kind; color: string; words: PlateWords; size: PlateSize };
+type Plate = { link: string; code: string; name: string; kind: Kind; words: PlateWords; size: PlateSize };
 
 export async function drawPlate(p: Plate) {
   const css = getComputedStyle(document.documentElement);
@@ -61,12 +61,11 @@ export async function drawPlate(p: Plate) {
   else if (p.words === "ur") body = line(text.ur, 84, 940, urdu);
   else body = line(text.en[0], 98, 900, latin) + line(text.en[1], 58, 995, latin);
 
-  const on = textOn(p.color);
-  const name = words(p.name, 40, on, latin, 560);
-  const code = words(p.code, 40, on, latin, 220);
+  const name = words(p.name, 40, "#fff", latin, 560);
+  const code = words(p.code, 40, "#fff", latin, 220);
   const [, mmW, mmH] = PLATE_SIZES[p.size];
   // Safed kinara (quiet zone) kam az kam 4 khane: warna kuch phone scan nahi karte
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${mmW}mm" height="${mmH}mm" viewBox="0 0 ${W} ${H}"><title>${safe(p.name)} ${safe(p.code)}</title><rect width="${W}" height="${H}" fill="#fff"/><path transform="translate(${(W - side) / 2} ${top}) scale(${side / n})" d="${d}" fill="#0D1430" shape-rendering="crispEdges"/>${body}<rect y="1080" width="${W}" height="120" fill="${p.color}"/>${place(name, 48 + name.width / 2, 1140)}${place(code, W - 48 - code.width / 2, 1140)}</svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${mmW}mm" height="${mmH}mm" viewBox="0 0 ${W} ${H}"><title>${safe(p.name)} ${safe(p.code)}</title><rect width="${W}" height="${H}" fill="#fff"/><path transform="translate(${(W - side) / 2} ${top}) scale(${side / n})" d="${d}" fill="#0D1430" shape-rendering="crispEdges"/>${body}<rect y="1080" width="${W}" height="120" fill="${BLUE}"/>${place(name, 48 + name.width / 2, 1140)}${place(code, W - 48 - code.width / 2, 1140)}</svg>`;
   return svg;
 }
 

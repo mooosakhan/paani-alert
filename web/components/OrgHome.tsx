@@ -7,9 +7,9 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { assetPath, myReportsPath } from "./links";
 import { input } from "./staff/kit";
-import { Body, BrandCard, Icon, PhotoBox, PhotoTag, Screen, Tag, primaryButton, type IconName } from "./ui";
+import { Body, BrandCard, Icon, PhotoBox, PhotoButtons, PhotoTag, Screen, Tag, primaryButton, roundLight, type IconName } from "./ui";
 
-// Organization ke apne address ka pehla safha. Zyada tar log QR se aate hain, yeh un ke liye jo address likh kar aayen.
+// Organization ka pehla safha (/o/saylani). Zyada tar log QR se aate hain, yeh un ke liye jo address likh kar aayen.
 export function OrgHome({ org, base }: { org: PublicOrg; base: string }) {
   const router = useRouter();
   const [code, setCode] = useState("");
@@ -21,13 +21,15 @@ export function OrgHome({ org, base }: { org: PublicOrg; base: string }) {
     ["bike", "Ride past the points in 3D", `${base}/ride`, org.features.includes("ride")],
     ["person", "Staff sign in", `${base}/login`, true],
   ];
+  const back = <Link href="/" aria-label="Back to Paani Alert" className={roundLight}><Icon name="back" /></Link>;
   return (
     <Screen split>
       {truck ? (
-        <BrandCard org={org.name} title={<>Truck late,<br />or bad water?</>} className="min-h-[260px]">Tell us, and get an answer with a time.</BrandCard>
+        <BrandCard org={org.name} back={back} title={<>Truck late,<br />or bad water?</>} className="min-h-[260px]">Tell us, and get an answer with a time.</BrandCard>
       ) : (
         <PhotoBox className="h-[300px]">
           <Image src="/images/station.jpg" alt="Row of steel taps on a blue tiled wall" fill priority sizes="(min-width: 1024px) 560px, 480px" className="object-cover object-[74%_50%]" />
+          <PhotoButtons>{back}</PhotoButtons>
           <PhotoTag><Tag big tone="white">{org.name}</Tag></PhotoTag>
         </PhotoBox>
       )}

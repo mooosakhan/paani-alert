@@ -4,8 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, use, useEffect, type ReactNode } from "react";
 import type { Feature, Me } from "@paani/shared";
-import { forgetAll, homeFor, staffApi, useApi } from "@/lib/staff";
-import { Brand, Icon, LogoMark, outlineButton, type IconName } from "../ui";
+import { forgetAll, homeFor, staffApi, useAction, useApi } from "@/lib/staff";
+import { Spinner } from "../Loader";
+import { Icon, LogoMark, outlineButton, type IconName } from "../ui";
+import { FullPage } from "./bones";
 import { Loading } from "./kit";
 
 type Staff = { me: Me; reload: () => Promise<void> };
@@ -18,12 +20,14 @@ export function useStaff() {
 export const useOrg = () => useStaff().me.org!;
 
 export function useSignOut() {
-  const router = useRouter();
-  return async () => {
-    await staffApi("/auth/logout", "POST", {}).catch(() => {});
-    forgetAll();
-    router.replace("/login");
-  };
+  const { busy: leaving, run, go } = useAction();
+  const signOut = () =>
+    run(async () => {
+      await staffApi("/auth/logout", "POST", {}).catch(() => {});
+      forgetAll();
+      go("/login");
+    });
+  return { signOut, leaving };
 }
 
 type Area = "manage" | "tech" | "platform";
@@ -44,26 +48,24 @@ export function StaffShell({ area, children }: { area: Area; children: ReactNode
     } else if (wrong) router.replace(homeFor(me));
   }, [signedOut, wrong, me, path, router]);
 
-  if (!me || wrong || signedOut) return <Loading error={signedOut ? undefined : error} />;
+  if (!me || wrong || signedOut) return <Loading error={signedOut ? undefined : error} retry={reload}><FullPage /></Loading>;
   const paused = me.org?.status === "suspended" ? `${me.org.name} is paused. Ask Paani Alert to turn it on again.` : null;
   const removed = me.status === "disabled" || me.status === "declined" ? "Your manager has not given you access." : null;
 
   return (
     <StaffContext value={{ me, reload }}>
-      <Brand color={me.org?.brandColor ?? "#2459F2"}>
-        {paused || removed ? <Stopped>{paused ?? removed}</Stopped> : area === "manage" ? <Rail me={me}>{children}</Rail> : children}
-      </Brand>
+      {paused || removed ? <Stopped>{paused ?? removed}</Stopped> : area === "manage" ? <Rail me={me}>{children}</Rail> : children}
     </StaffContext>
   );
 }
 
 function Stopped({ children }: { children: ReactNode }) {
-  const signOut = useSignOut();
+  const { signOut, leaving } = useSignOut();
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-4 px-6">
       <h1 className="display text-[38px]">You cannot use this right now</h1>
       <p className="mb-3 text-[17px] leading-[1.45] text-muted">{children}</p>
-      <button type="button" onClick={signOut} className={outlineButton}>Sign out</button>
+      <button type="button" disabled={leaving} aria-busy={leaving} onClick={signOut} className={outlineButton}>Sign out</button>
     </main>
   );
 }
@@ -79,7 +81,7 @@ const NAV: { href: string; text: string; icon: IconName; feature?: Feature; owne
 
 function Rail({ me, children }: { me: Me; children: ReactNode }) {
   const path = usePathname();
-  const signOut = useSignOut();
+  const { signOut, leaving } = useSignOut();
   const org = me.org!;
   const items = NAV.filter((n) => (!n.feature || org.features.includes(n.feature)) && (!n.owner || me.role === "org_owner"));
   const truck = !org.kinds.includes("water_point");
@@ -102,8 +104,8 @@ function Rail({ me, children }: { me: Me; children: ReactNode }) {
             </Link>
           );
         })}
-        <button type="button" onClick={signOut} className={`${item} md:mt-auto`}>
-          <span className={round}><Icon name="logout" size={23} /></span>
+        <button type="button" disabled={leaving} onClick={signOut} className={`${item} md:mt-auto`}>
+          <span className={round}>{leaving ? <Spinner /> : <Icon name="logout" size={23} />}</span>
           Sign out
         </button>
       </nav>

@@ -3,7 +3,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { basePath } from "@/components/links";
 import { ReportFlow } from "@/components/ReportFlow";
-import { Brand, LoadingScreen, MessageScreen } from "@/components/ui";
+import { LoadingScreen } from "@/components/Loader";
+import { MessageScreen } from "@/components/ui";
 import { getAssetPage, getOrg } from "@/lib/api";
 
 type Props = PageProps<"/o/[org]/p/[code]">;
@@ -49,9 +50,5 @@ async function AssetScreen({ params }: { params: Props["params"] }) {
       </MessageScreen>
     );
   }
-  return (
-    <Brand color={org.brandColor}>
-      <ReportFlow key={code} org={org} base={basePath(slug)} page={page} />
-    </Brand>
-  );
+  return <ReportFlow key={code} org={org} base={basePath(slug)} page={page} />;
 }

@@ -2,17 +2,19 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { formatTarget, targetAdjective, type Insights } from "@paani/shared";
 import { useApi } from "@/lib/staff";
-import { Icon, SampleTag, Tag } from "../ui";
+import { Icon, Tag } from "../ui";
+import { PageBones } from "./bones";
 import { Loading, PageHead, StaleNote, card, heading, page } from "./kit";
 
 const num = (h: number) => (h < 10 ? String(h) : String(Math.round(h)));
 const BAR = 278; // sab se lambi bar, px
 
 export function InsightsPage() {
-  const { data, error } = useApi<Insights>("/manage/insights", 60_000);
-  if (!data) return <Loading error={error} />;
+  const { data, error, reload, waited } = useApi<Insights>("/manage/insights", 60_000);
+  if (!data) return <Loading error={error} retry={reload}><PageBones /></Loading>;
   const { done, inTime, avgHours, problems } = data;
   const missed = done - inTime;
   if (done === 0 && problems.length === 0) {
@@ -27,7 +29,7 @@ export function InsightsPage() {
   const top = problems[0];
   return (
     <main className={page}>
-      <PageHead side={data.isSample && <SampleTag />}
+      <PageHead
         title={done === 0 ? "No repairs finished yet" : missed === 0 ? "Every repair was in time" : `${missed} ${missed === 1 ? "repair" : "repairs"} missed the target`}>
         {done > 0 ? `${done} finished in the last 30 days, ${avgHours} hours on average.` : "Finished repairs from the last 30 days show here."}
       </PageHead>
@@ -41,13 +43,13 @@ export function InsightsPage() {
             </div>
             <div className="-mx-2 mt-2.5 overflow-x-auto px-2 pb-1">
               <ul className="flex min-w-fit gap-3.5">
-                {repairs.map((r) => (
+                {repairs.map((r, i) => (
                   <li key={r.id} className="min-w-16 flex-1">
                     <Link href={`/dashboard/reports/${r.id}`} title={`${r.title}: ${num(r.hours)} hours, target ${formatTarget(r.targetHours)}`} aria-label={`${r.name}, ${r.title}: ${num(r.hours)} hours, target ${formatTarget(r.targetHours)}${r.late ? ", late" : ""}`} className="flex flex-col items-center gap-3">
                       <span className="relative flex w-full flex-col items-center justify-end gap-2" style={{ height: BAR + 46 }}>
                         <span className="absolute -inset-x-[7px] border-t-[1.5px] border-dashed border-[#9AA5AD]" style={{ bottom: (r.targetHours / max) * BAR }} />
                         <span className={`relative flex h-7 items-center rounded-full px-3 text-[15px] font-medium ${r.late ? "bg-night text-white" : "bg-white"}`}>{num(r.hours)}</span>
-                        <span className={`relative w-full rounded-[22px] ${r.late ? "bg-night" : "bg-primary"}`} style={{ height: Math.max(14, (r.hours / max) * BAR) }} />
+                        <span className={`relative w-full rounded-[22px] ${waited ? "grow-up" : ""} ${r.late ? "bg-night" : "bg-primary"}`} style={{ height: Math.max(14, (r.hours / max) * BAR), "--i": i } as CSSProperties} />
                       </span>
                       <span className={`line-clamp-3 text-center text-[13px] leading-[1.3] ${r.late ? "font-medium" : "text-muted"}`}>{r.name}</span>
                     </Link>

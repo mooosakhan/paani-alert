@@ -23,9 +23,11 @@ export function CityMap() {
   return (
     <div className="relative left-1/2 w-[150%] max-w-[1620px] -translate-x-1/2 md:w-[103%]">
       <Image src="/images/city-3d.webp" alt="3D model of a coastal city with ten drop-shaped pins, two of them red" width={2000} height={1250} sizes="(min-width: 768px) 100vw, 150vw" className="h-auto w-full" />
-      {PINS.map(([n, px, py, , t], i) => (
+      {PINS.map(([n, px, py, help, t], i) => (
         <button key={n} type="button" aria-label={`${n}. ${t}`} aria-pressed={at === i} onClick={() => setAt(i)} style={{ left: `${px}%`, top: `${py}%` }}
-          className="absolute h-[8.4%] w-[5.4%] -translate-x-1/2 cursor-pointer rounded-full" />
+          className="absolute h-[8.4%] w-[5.4%] -translate-x-1/2 cursor-pointer rounded-full">
+          {help && <span aria-hidden="true" className="ring-out absolute top-0 left-1/2 -ml-[25%] block aspect-square w-1/2 rounded-full border-3 border-broken" />}
+        </button>
       ))}
       <div aria-live="polite" style={{ "--x": `${x}%`, "--near": `clamp(36%, ${x}%, 64%)`, top: `${y - 1.5}%` } as CSSProperties} className="pointer-events-none absolute w-max -translate-x-1/2 -translate-y-full rounded-[20px] bg-night px-[18px] pt-3 pb-3.5 shadow-[0_18px_44px_rgba(16,20,24,.35)] transition-[left,top] duration-300 motion-reduce:transition-none left-(--near) md:left-(--x)">
         <p className="flex items-center gap-2 text-lg font-medium text-white"><span className={`size-[11px] rounded-full ${red ? "bg-broken" : "bg-primary"}`} />{name}</p>

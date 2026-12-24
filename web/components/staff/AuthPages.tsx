@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { MIN_PASSWORD, type Me, type PublicOrg } from "@paani/shared";
 import { SendError } from "@/lib/client";
 import { forgetAll, homeFor, staffApi, useAction, useApi } from "@/lib/staff";
 import { ErrorText, Icon, Logo, LogoMark, chip, outlineButton, primaryButton, roundLight } from "../ui";
+import { FullPage } from "./bones";
 import { Loading, TextField } from "./kit";
 
 const main = `${primaryButton} w-full`;
@@ -60,8 +60,7 @@ const safeNext = (me: Me) => {
 };
 
 export function Login({ org, base, orgKey }: { org?: PublicOrg; base: string; orgKey?: string }) {
-  const router = useRouter();
-  const { busy, error, run } = useAction();
+  const { busy, doing, error, run, go } = useAction();
   const [form, setForm] = useState({ email: "", password: "" });
   const [choices, setChoices] = useState<{ slug: string; name: string }[]>([]);
 
@@ -70,12 +69,12 @@ export function Login({ org, base, orgKey }: { org?: PublicOrg; base: string; or
       try {
         const me = await staffApi<Me>("/auth/login", "POST", { ...form, ...(slug && { orgSlug: slug }) });
         forgetAll();
-        router.replace(safeNext(me));
+        go(safeNext(me));
       } catch (e) {
         if (e instanceof SendError && e.code === "choose_org") return setChoices(e.extra?.orgs as typeof choices);
         throw e;
       }
-    });
+    }, slug);
 
   return (
     <AuthFrame title="Staff sign in" text={org ? `For ${org.name} managers and technicians.` : "For managers and technicians."} home={base || "/"}
@@ -84,7 +83,7 @@ export function Login({ org, base, orgKey }: { org?: PublicOrg; base: string; or
         <>
           <p className="text-[17px] font-medium">Choose an organization</p>
           {choices.map((c) => (
-            <button key={c.slug} type="button" disabled={busy} onClick={() => signIn(c.slug)} className={`${second} justify-between!`}>
+            <button key={c.slug} type="button" disabled={busy} aria-busy={doing === c.slug} onClick={() => signIn(c.slug)} className={`${second} justify-between!`}>
               {c.name}
               <Icon name="next" size={18} />
             </button>
@@ -97,7 +96,7 @@ export function Login({ org, base, orgKey }: { org?: PublicOrg; base: string; or
           <TextField label="Password" type="password" autoComplete="current-password" required placeholder="Your password" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           <Link href="/forgot" className={`${link} self-end`}>Forgot password?</Link>
           <ErrorText>{error}</ErrorText>
-          <button type="submit" disabled={busy} className={main}>{busy ? "Signing in..." : "Sign in"}</button>
+          <button type="submit" disabled={busy} aria-busy={busy} className={main}>{busy ? "Signing in..." : "Sign in"}</button>
           {org?.features.includes("techSignup") && (
             <Link href={`${base}/join`} className={second}>I am a new technician</Link>
           )}
@@ -124,8 +123,7 @@ function CodeField({ value, onChange }: { value: string; onChange: (v: string) =
 const passwordHint = `At least ${MIN_PASSWORD} characters.`;
 
 export function Join({ org, base, orgKey }: { org: PublicOrg; base: string; orgKey: string }) {
-  const router = useRouter();
-  const { busy, error, run } = useAction();
+  const { busy, error, run, go } = useAction();
   const [form, setForm] = useState({ fullName: "", email: "", password: "" });
   const [areaKeys, setAreaKeys] = useState<string[]>([]);
   const [codeId, setCodeId] = useState("");
@@ -137,7 +135,7 @@ export function Join({ org, base, orgKey }: { org: PublicOrg; base: string; orgK
     run(async () => {
       const me = await staffApi<Me>("/auth/verify-email", "POST", { id: codeId, code });
       forgetAll();
-      router.replace(homeFor(me));
+      go(homeFor(me));
     });
 
   if (codeId) {
@@ -146,7 +144,7 @@ export function Join({ org, base, orgKey }: { org: PublicOrg; base: string; orgK
         <form onSubmit={submit(verify)} className="flex flex-col gap-4">
           <CodeField value={code} onChange={setCode} />
           <ErrorText>{error}</ErrorText>
-          <button type="submit" disabled={busy} className={main}>Continue</button>
+          <button type="submit" disabled={busy} aria-busy={busy} className={main}>Continue</button>
           <button type="button" onClick={() => (setCodeId(""), setCode(""))} className={`${second} cursor-pointer`}>Change my email or send a new code</button>
         </form>
       </AuthFrame>
@@ -164,7 +162,7 @@ export function Join({ org, base, orgKey }: { org: PublicOrg; base: string; orgK
           <AreaChips areas={org.areas} value={areaKeys} onChange={setAreaKeys} />
         </fieldset>
         <ErrorText>{error}</ErrorText>
-        <button type="submit" disabled={busy} className={main}>Send me a code</button>
+        <button type="submit" disabled={busy} aria-busy={busy} className={main}>Send me a code</button>
       </form>
     </AuthFrame>
   );
@@ -187,8 +185,7 @@ export function AreaChips({ areas, value, onChange }: { areas: { key: string; na
 }
 
 export function Forgot() {
-  const router = useRouter();
-  const { busy, error, run } = useAction();
+  const { busy, error, run, go } = useAction();
   const [email, setEmail] = useState("");
   const [codeId, setCodeId] = useState("");
   const [form, setForm] = useState({ code: "", password: "" });
@@ -198,7 +195,7 @@ export function Forgot() {
         <form onSubmit={submit(() => run(async () => setCodeId((await staffApi<{ id: string }>("/auth/forgot", "POST", { email })).id)))} className="flex flex-col gap-4">
           <TextField label="Email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <ErrorText>{error}</ErrorText>
-          <button type="submit" disabled={busy} className={main}>Send me a code</button>
+          <button type="submit" disabled={busy} aria-busy={busy} className={main}>Send me a code</button>
           <Link href="/login" className={second}>Back to sign in</Link>
         </form>
       </AuthFrame>
@@ -206,23 +203,22 @@ export function Forgot() {
   }
   return (
     <AuthFrame title="Choose a new password" text={`If ${email} has an account, a code is on its way. It works for 10 minutes.`} home="/">
-      <form onSubmit={submit(() => run(async () => (await staffApi("/auth/reset", "POST", { id: codeId, ...form }), router.replace("/login"))))} className="flex flex-col gap-4">
+      <form onSubmit={submit(() => run(async () => (await staffApi("/auth/reset", "POST", { id: codeId, ...form }), go("/login"))))} className="flex flex-col gap-4">
         <CodeField value={form.code} onChange={(code) => setForm({ ...form, code })} />
         <TextField label="New password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD} hint={`${passwordHint} You will be signed out everywhere else.`} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         <ErrorText>{error}</ErrorText>
-        <button type="submit" disabled={busy} className={main}>Save new password</button>
+        <button type="submit" disabled={busy} aria-busy={busy} className={main}>Save new password</button>
       </form>
     </AuthFrame>
   );
 }
 
-type Invite = { email: string; role: "org_owner" | "manager" | "technician"; orgName: string; brandColor: string; hasAccount: boolean };
+type Invite = { email: string; role: "org_owner" | "manager" | "technician"; orgName: string; hasAccount: boolean };
 const ROLE_TEXT = { org_owner: "the owner", manager: "a manager", technician: "a technician" };
 
 export function AcceptInvite({ token }: { token: string }) {
-  const router = useRouter();
-  const { data: invite, error: missing } = useApi<Invite>(`/auth/invites/${encodeURIComponent(token)}`);
-  const { busy, error, run } = useAction();
+  const { data: invite, error: missing, reload } = useApi<Invite>(`/auth/invites/${encodeURIComponent(token)}`);
+  const { busy, error, run, go } = useAction();
   const [form, setForm] = useState({ fullName: "", password: "" });
   if (!invite && missing?.code === "not_found") {
     return (
@@ -231,12 +227,12 @@ export function AcceptInvite({ token }: { token: string }) {
       </AuthFrame>
     );
   }
-  if (!invite) return <Loading error={missing} />;
+  if (!invite) return <Loading error={missing} retry={reload}><FullPage /></Loading>;
   const accept = () =>
     run(async () => {
       const me = await staffApi<Me>(`/auth/invites/${encodeURIComponent(token)}/accept`, "POST", invite.hasAccount ? { password: form.password } : form);
       forgetAll();
-      router.replace(homeFor(me));
+      go(homeFor(me));
     });
   return (
     <AuthFrame title={`Join ${invite.orgName}`} home="/"
@@ -247,7 +243,7 @@ export function AcceptInvite({ token }: { token: string }) {
         <TextField label="Password" type="password" required autoComplete={invite.hasAccount ? "current-password" : "new-password"} hint={invite.hasAccount ? undefined : passwordHint}
           value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
         <ErrorText>{error}</ErrorText>
-        <button type="submit" disabled={busy} className={main}>Join the team</button>
+        <button type="submit" disabled={busy} aria-busy={busy} className={main}>Join the team</button>
       </form>
     </AuthFrame>
   );

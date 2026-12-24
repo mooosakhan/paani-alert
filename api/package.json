@@ -12,6 +12,7 @@
     "import-plants:live": "tsx --env-file=.env.live scripts/import-plants.ts",
     "create-owner": "tsx --env-file-if-exists=.env.local scripts/create-owner.ts",
     "create-owner:live": "tsx --env-file=.env.live scripts/create-owner.ts",
+    "reset-owner": "tsx --env-file-if-exists=.env.local scripts/reset-owner.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

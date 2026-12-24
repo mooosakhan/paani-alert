@@ -70,7 +70,7 @@ publicRequestsRouter.get("/requests/:token", async (req, res) => {
   const asset = group.assetId && (await Asset.findOne({ _id: group.assetId, orgId: org._id, isActive: true }));
   const body: PublicRequest = {
     offer: offerOf(org), need: mine.need,
-    now: new Date().toISOString(), orgSlug: org.slug, orgName: org.name, brandColor: org.brandColor, kind: group.kind,
+    now: new Date().toISOString(), orgSlug: org.slug, orgName: org.name, kind: group.kind,
     areaName: areaName(org, group.areaKey), landmark: mine.landmark, people: mine.people, count: group.count,
     status: group.status, reason: group.reason ?? null, steps: group.steps.map((s) => ({ status: s.status as PublicRequest["status"], at: s.at.toISOString() })),
     pointCode: asset ? asset.code : null,

@@ -284,9 +284,8 @@ describe("settings aur super admin", () => {
     await owner.patch("/org/settings", { problems });
   });
 
-  it("status wale rang aur istemal mein ilaqa nahi hataye ja sakte", async () => {
+  it("istemal mein ilaqa aur anjaan feature nahi mante", async () => {
     const owner = await signIn("owner@saylani.test");
-    expect((await owner.patch("/org/settings", { brandColor: "#D91C33" })).status).toBe(400);
     const { areas } = (await owner.get("/org/settings")).body;
     expect((await owner.patch("/org/settings", { areas: areas.slice(1) })).body.error.code).toBe("area_used");
     expect((await owner.patch("/org/settings", { features: ["ride", "hack"] })).status).toBe(400);
@@ -294,9 +293,9 @@ describe("settings aur super admin", () => {
 
   it("nayi organization form se: banao, owner aaye, ilaqa aur point jore, report aa jaye", async () => {
     const root = await signIn("root@paani.test");
-    const made = await root.post("/platform/orgs", { name: "Sample Schools", slug: "schools", brandColor: "#3A4A6B", kinds: ["water_point"], ownerEmail: "head@schools.test" });
+    const made = await root.post("/platform/orgs", { name: "Sample Schools", slug: "schools", kinds: ["water_point"], ownerEmail: "head@schools.test" });
     expect(made.status).toBe(201);
-    expect((await root.post("/platform/orgs", { name: "Copy", slug: "schools", brandColor: "#3A4A6B", kinds: ["truck"], ownerEmail: "x@schools.test" })).body.error.code).toBe("address_used");
+    expect((await root.post("/platform/orgs", { name: "Copy", slug: "schools", kinds: ["truck"], ownerEmail: "x@schools.test" })).body.error.code).toBe("address_used");
     expect((await send("schools", { code: "PA-001", problemKey: "leak" })).status).toBe(403); // abhi setup
 
     const joined = await app_(`/auth${made.body.invite.path.replace("/invite", "/invites")}/accept`, { fullName: "Head", password: PASSWORD });

@@ -4,7 +4,7 @@ import { formatTarget, type AssetPage, type PublicOrg } from "@paani/shared";
 import { useState } from "react";
 import { MoreLinks } from "./MyReportsLink";
 import { TextField } from "./staff/kit";
-import { Actions, BrandCard, ErrorText, Icon, SampleTag, Screen, Sheet, chip, dashedButton, primaryButton } from "./ui";
+import { Actions, BrandCard, ErrorText, Icon, Screen, Sheet, chip, dashedButton, primaryButton } from "./ui";
 
 type Props = {
   org: PublicOrg;
@@ -36,7 +36,6 @@ export function TruckReport({ org, base, page, problemKey, onPick, photoUrl, onP
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 px-1.5 pb-3.5">
           <h2 className="text-[22px] leading-tight font-medium tracking-[-0.025em]">What went wrong?</h2>
-          {asset.isSample && <SampleTag />}
         </div>
         <div role="group" aria-label="What went wrong?" className="flex flex-wrap gap-2">
           {problems.map((p) => (
@@ -46,16 +45,16 @@ export function TruckReport({ org, base, page, problemKey, onPick, photoUrl, onP
         <p className="px-1.5 py-3.5 text-[15px] leading-[1.45] text-muted">
           {picked && `You get an answer within ${formatTarget(picked.targetHours)}. `}The driver does not see who reported.
         </p>
-        <button type="button" onClick={onPhoto} disabled={busy} className={dashedButton}>
+        <button type="button" onClick={onPhoto} disabled={busy} aria-busy={busy && !sending} className={dashedButton}>
           <Icon name={photoUrl ? "check" : "camera"} />
-          {photoUrl ? "Photo added" : "Add a photo (optional)"}
+          {busy && !sending ? "Getting it ready..." : photoUrl ? "Photo added" : "Add a photo (optional)"}
         </button>
         <div className="mt-3.5">
           <TextField label="Where were you waiting?" value={where} onChange={(e) => setWhere(e.target.value)} maxLength={200} placeholder="For example: street 4, near the shop" />
         </div>
         <Actions>
           <ErrorText>{error}</ErrorText>
-          <button type="button" onClick={() => onSend(where)} disabled={busy} className={primaryButton}>{sending ? "Sending..." : "Send report"}</button>
+          <button type="button" onClick={() => onSend(where)} disabled={busy} aria-busy={sending} className={primaryButton}>{sending ? "Sending..." : "Send report"}</button>
           <MoreLinks org={org} base={base} kind={asset.kind} />
         </Actions>
       </Sheet>

@@ -30,7 +30,7 @@ export default function Allow() {
         <Title size={31} center style={{ marginTop: 24 }}>{t("Find water\npoints near you")}</Title>
         <Txt size={16} color={C.muted} center style={{ marginTop: 12, marginBottom: 24, maxWidth: 260 }}>{t("Allow your location to see the closest taps on the map.")}</Txt>
         <View style={{ alignSelf: "stretch", gap: 10 }}>
-          <Button disabled={busy} onPress={ask}>{t("Allow location")}</Button>
+          <Button busy={busy} onPress={ask}>{t("Allow location")}</Button>
           <Button kind="soft" onPress={home}>{t("Not now")}</Button>
         </View>
       </Sheet>

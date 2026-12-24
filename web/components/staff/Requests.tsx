@@ -6,7 +6,8 @@ import { useState } from "react";
 import { formatWhen, REQUEST_STEPS, type Kind, type Offer, type RequestGroupView, type RequestsPage, type RequestStatus } from "@paani/shared";
 import { staffApi, useAction, useApi } from "@/lib/staff";
 import { STEP_NAMES } from "../request-text";
-import { ErrorText, Icon, SampleTag, outlineButton, primaryButton } from "../ui";
+import { ErrorText, Icon, outlineButton, primaryButton } from "../ui";
+import { SplitBones } from "./bones";
 import { Loading, PageHead, StaleNote, TextField, card, heading, page } from "./kit";
 import { useOrg } from "./Shell";
 
@@ -30,9 +31,9 @@ const stepsFor = (short: string): Record<Kind, Record<RequestStatus, Step>> => (
 
 export function Requests() {
   const org = useOrg();
-  const { data, error, reload } = useApi<RequestsPage>("/manage/requests", 20_000);
+  const { data, error, reload, waited } = useApi<RequestsPage>("/manage/requests", 20_000);
   const [picked, setPicked] = useState<string | null>(null);
-  if (!data) return <Loading error={error} />;
+  if (!data) return <Loading error={error} retry={reload}><SplitBones /></Loading>;
   const water = org.kinds.includes("water_point");
   const title = water ? (data.offer.short === "plant" ? "New plants" : "New facilities") : "Tanker requests";
   const groups = data.groups;
@@ -43,14 +44,14 @@ export function Requests() {
   return (
     <main className="flex min-w-0 flex-1 gap-5 max-lg:flex-col">
       <section className="w-[390px] flex-none max-lg:w-full">
-        <PageHead title={title} side={groups.some((g) => g.isSample) && <SampleTag />}>Areas with the most requests come first.</PageHead>
+        <PageHead title={title}>Areas with the most requests come first.</PageHead>
         <StaleNote error={error} />
-        <ul className="flex flex-col gap-2">
+        <ul className={`flex flex-col gap-2 ${waited ? "stagger" : ""}`}>
           {groups.map((g) => {
             const on = g.id === group.id;
             return (
               <li key={g.id}>
-                <button type="button" aria-pressed={on} onClick={() => setPicked(g.id)} className={`flex w-full cursor-pointer items-center gap-4 rounded-[32px] py-3.5 pr-5 pl-3.5 text-left ${on ? "bg-night text-white" : "bg-white"}`}>
+                <button type="button" aria-pressed={on} onClick={() => setPicked(g.id)} className={`flex w-full cursor-pointer items-center gap-4 rounded-[32px] py-3.5 pr-5 pl-3.5 text-left transition-colors ${on ? "bg-night text-white" : "bg-white"}`}>
                   <span className="flex size-[72px] flex-none items-center justify-center rounded-3xl bg-primary text-[30px] font-medium tracking-[-0.04em] text-on-primary">{g.count}</span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[19px] leading-tight font-medium tracking-[-0.02em]">{g.areaName}</span>
@@ -106,7 +107,7 @@ function Group({ g, offer, reload }: { g: RequestGroupView; offer: Offer; reload
       <ol className="flex gap-2.5 rounded-[36px] bg-white px-[30px] py-[26px] max-md:rounded-[28px] max-md:p-5">
         {REQUEST_STEPS.map((s, i) => (
           <li key={s} className="flex-1" aria-current={i === at ? "step" : undefined}>
-            <span className={`block h-3 rounded-xl ${i <= at ? "bg-night" : "bg-[#DDE2E6]"}`} />
+            <span className={`block h-3 rounded-xl transition-colors duration-500 ${i <= at ? "bg-night" : "bg-[#DDE2E6]"}`} />
             <span className={`mt-3 block text-base leading-tight font-medium max-md:text-sm ${i <= at ? "" : "text-muted"}`}>{STEP_NAMES[g.kind][s]}</span>
           </li>
         ))}
@@ -129,12 +130,12 @@ function Group({ g, offer, reload }: { g: RequestGroupView; offer: Offer; reload
         <div className="mt-auto flex flex-wrap gap-2.5 pt-5">
           {declining ? (
             <>
-              <button type="button" disabled={busy || !reason.trim()} onClick={() => move("declined")} className={primaryButton}>Send the answer</button>
+              <button type="button" disabled={busy || !reason.trim()} aria-busy={busy} onClick={() => move("declined")} className={primaryButton}>Send the answer</button>
               <button type="button" onClick={() => setDeclining(false)} className={outlineButton}>Go back</button>
             </>
           ) : (
             <>
-              {step.next && <button type="button" disabled={busy} onClick={() => move(step.next![0])} className={g.status === "declined" ? outlineButton : primaryButton}>{step.next[1]}</button>}
+              {step.next && <button type="button" disabled={busy} aria-busy={busy} onClick={() => move(step.next![0])} className={g.status === "declined" ? outlineButton : primaryButton}>{step.next[1]}</button>}
               {g.status !== "declined" && g.status !== "running" && <button type="button" onClick={() => setDeclining(true)} className={outlineButton}>Decline</button>}
               {g.status === "running" && g.kind === "water_point" && !g.assetId && <Link href={`/dashboard/plates?request=${g.id}&area=${g.areaKey}`} className={primaryButton}>Add the point and make its plate</Link>}
               {g.assetId && <p className="font-medium text-fixed">Its water point is added.</p>}

@@ -18,7 +18,7 @@ Poora UI canvas jaisa hai (DM Sans, gol buttons, kaala active, clay tasveerein).
 ## Stack
 Next.js (`web/`), Node.js + Express (`api/`), MongoDB, Expo (`mobile/`), shared code (`packages/shared`).
 Supabase chhor diya gaya hai aur us ka code hat chuka hai. Purana code git ke pehle commit mein hai.
-Chalana: `npm run seed`, phir `npm run dev:api` aur `npm run dev:web` (app: `npm run dev:mobile`). Address `saylani.localhost:3000/p/PA-001` aur `localhost:3000/o/tankers/p/KHI-014`. Deploy: `DEPLOY.md`. Tests: `npm test`, types: `npm run typecheck`. Sample data dobara: `npm run seed -- --reset`. Saylani ke asli plants: `npm run import-plants` (`data/saylani-plants.csv`). Tayaba: `npm run seed -- --tayaba`, phir `npm run import-plants -- tayaba` (`data/tayaba-facilities.csv`).
+Chalana: `npm run seed`, phir `npm run dev:api` aur `npm run dev:web` (app: `npm run dev:mobile`). Address `localhost:3000/o/saylani/p/PA-001` aur `localhost:3000/o/tankers/p/KHI-014`. Deploy: `DEPLOY.md`. Tests: `npm test`, types: `npm run typecheck`. Sample data dobara: `npm run seed -- --reset`. Saylani ke asli plants: `npm run import-plants` (`data/saylani-plants.csv`). Tayaba: `npm run seed -- --tayaba`, phir `npm run import-plants -- tayaba` (`data/tayaba-facilities.csv`).
 `npm install` hamesha root se, `web/` ke andar se nahi.
 
 ## Jo faislay ho chuke hain
@@ -26,13 +26,13 @@ Chalana: `npm run seed`, phir `npm run dev:api` aur `npm run dev:web` (app: `npm
 - **Aam log ka account nahi.** Woh database ko seedha nahi chhoote, sirf Node.js API ke zariye.
 - **App (Expo)** technician ke liye hai, aur us ke liye jo baar baar report kare. Splash aur onboarding sirf app mein.
 - **Manager** laptop par web dashboard chalata hai. **Super admin** `/platform` par organizations banata hai.
-- **White label:** aik code, aik database, aik app. Har organization ki apni settings. Platform `vercel.app` par, Saylani `saylani.musakhan.tech` par.
+- **White label:** aik code, aik database, aik app. Har organization ki apni settings. **Sab kuch aik hi Vercel domain par**, har organization `/o/<slug>` par (user ka faisla, 25 December 2026). Kisi organization ka subdomain ya apna domain nahi.
 - **Har staff query mein `orgId`**, aur woh hamesha login token se aata hai.
 - **Asal farq repair target hai** (Saylani ke liye 3 din; har masle ki apni setting), bina login ka QR nahi. Woh doosron ke paas bhi hai.
-- **Paani Alert aur Saylani ka aik hi neela `#2459F2`.** Doosri organizations ka rang un ki setting se. Main button kabhi navy nahi. Laal sirf kharab ya late cheez aur logo ke dot ke liye.
+- **Sab ka aik hi neela `#2459F2`**, Tayaba aur tankers samet. Organization ka apna rang nahi hota, na koi rang chunne ki setting. Main button kabhi navy nahi. Laal sirf kharab ya late cheez aur logo ke dot ke liye.
 - Canvas ka layout pasand kiya ja chuka hai. Usay mat badlo.
 - App mein English, Urdu aur Sindhi. Sindhi ka tarjuma abhi kisi janne wale ne check nahi kiya.
-- Emoji nahi. Demo ke data par "Sample data" likha rahe.
+- Emoji nahi. Screen par "Sample data", "Test" ya "Demo" ka koi chip ya label nahi (user ka faisla, 25 December 2026). `isSample` data mein rehta hai, sirf dikhta nahi. Koi poochhe to sach batao ke reports sample hain.
 
 ## Jo design mein nahi, code mein banana hai (sab ban chuka hai)
 Pehle char demo se pehle zaroori the. Baqi screens jaisa hi style rakho.
@@ -53,4 +53,4 @@ Pehle char demo se pehle zaroori the. Baqi screens jaisa hi style rakho.
 - UI ka kaam 390px width par screenshot le kar check karo.
 - QR mein live link ho, `localhost` nahi.
 - **Tayaba ki ijazat abhi nahi li.** Naam har jagah sirf "Tayaba" (user ka faisla, 25 December 2026), "demo" nahi. Ijazat milne tak asli logon ko us par darkhwast bhejne ko na kaha jaye.
-- Nakli reports sirf "Sample Point" par, Saylani ke asli plants par kabhi nahi.
+- Nakli reports sirf sample points par (`isSample: true`: PA-001 se PA-010, TW-001), Saylani ke asli plants par kabhi nahi.

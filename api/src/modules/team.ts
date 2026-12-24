@@ -63,7 +63,7 @@ teamRouter.patch("/team/:id", async (req, res) => {
   if (before.status === "pending" && member.status === "active") {
     void pushTo(member.userId, "You are in the team", `${org.name} approved you. New jobs will show on this phone.`);
     const person = await User.findById(member.userId);
-    if (person) void sendEmail(person.email, `You are in the ${org.name} team`, `Your manager approved you. Sign in here: ${webUrl(org)}/login`);
+    if (person) void sendEmail(person.email, `You are in the ${org.name} team`, `Your manager approved you. Sign in here: ${webUrl}/login`);
   }
   res.status(204).end();
 });
@@ -81,7 +81,7 @@ teamRouter.post("/invites", async (req, res) => {
   const { invite, token } = await createInvite(orgId, { ...body, areaKeys });
   await AuditLog.create({ orgId, userId: user._id, action: "invited", data: { email: body.email, role: body.role } });
   const path = `/invite/${token}`;
-  const emailed = await sendEmail(body.email, `Join ${org.name} on Paani Alert`, `Open this link to join. It works for 7 days.\n\n${webUrl(org)}${path}`);
+  const emailed = await sendEmail(body.email, `Join ${org.name} on Paani Alert`, `Open this link to join. It works for 7 days.\n\n${webUrl}${path}`);
   // Link sirf abhi aik dafa milta hai: database mein us ka hash hai
   res.status(201).json({ id: invite.id, path, emailed });
 });

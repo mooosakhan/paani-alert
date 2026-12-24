@@ -2,7 +2,8 @@
 
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import { formatHours } from "@paani/shared";
-import { Icon, type IconName } from "../ui";
+import { ErrorText, Icon, outlineButton, type IconName } from "../ui";
+import { DropLoader } from "../Loader";
 
 export const card = "rounded-[36px] bg-white px-[30px] py-7 max-md:rounded-[28px] max-md:p-5";
 export const heading = "text-2xl leading-[1.2] font-medium tracking-[-0.025em]";
@@ -67,7 +68,7 @@ export function Segments<T extends string>({ label, value, options, onChange, wi
     <div role="group" aria-label={label} className={`flex rounded-full p-[5px] ${wide ? "w-full bg-field" : "bg-white"}`}>
       {options.map(([key, text]) => (
         <button key={key} type="button" aria-pressed={value === key} onClick={() => onChange(key)}
-          className={`h-11 cursor-pointer rounded-full px-[18px] text-[15px] font-medium whitespace-nowrap ${wide ? "flex-1" : ""} ${value === key ? "bg-night text-white" : ""}`}>
+          className={`h-11 cursor-pointer rounded-full px-[18px] text-[15px] font-medium whitespace-nowrap transition-colors ${wide ? "flex-1" : ""} ${value === key ? "bg-night text-white" : ""}`}>
           {text}
         </button>
       ))}
@@ -103,8 +104,16 @@ export function timeLeft(dueAt: string, now: string) {
   return { late: ms <= 0, text: `${text} ${ms <= 0 ? "late" : "left"}`, long: `${formatHours(Math.abs(ms))} ${ms <= 0 ? "late" : "left"}` };
 }
 
-export function Loading({ error }: { error?: { message: string } }) {
-  return <p role={error ? "alert" : "status"} className="p-6 text-[17px] text-muted">{error ? error.message : "Loading..."}</p>;
+// Data aane tak: safhe ki khali shakal (children, bones.tsx se). Fail ho to wajah aur "Try again".
+export function Loading({ error, retry, children }: { error?: { message: string }; retry?: () => Promise<void>; children?: ReactNode }) {
+  const [trying, setTrying] = useState(false);
+  if (!error) return children ?? <div className="appear-late flex justify-center p-6"><DropLoader size={48} /></div>;
+  return (
+    <div className="flex w-full max-w-md flex-col items-start gap-3 p-4">
+      <ErrorText>{error.message}</ErrorText>
+      {retry && <button type="button" disabled={trying} aria-busy={trying} onClick={() => (setTrying(true), void retry().finally(() => setTrying(false)))} className={`${outlineButton} h-[50px]! text-base!`}>Try again</button>}
+    </div>
+  );
 }
 
 // Data pehle se dikh raha ho aur taza karna fail ho: chhoti si khabar, safha ghaib nahi

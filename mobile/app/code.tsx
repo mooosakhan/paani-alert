@@ -24,7 +24,7 @@ export default function Code() {
     <AuthScreen title={t("Check your email")} text={t("We sent a 6-digit code to {email}.", { email: email ?? "" })} onBack={() => goBack("/sign-in")}
       foot={
         <>
-          <Button disabled={busy || code.length < 6} onPress={send}>{t("Confirm")}</Button>
+          <Button busy={busy} disabled={code.length < 6} onPress={send}>{t("Confirm")}</Button>
           {/* Peeche ka form bhara hua rehta hai: wahan se dobara bhejo */}
           <Button kind="soft" onPress={() => goBack("/sign-in")}>{t("Send a new code")}</Button>
         </>

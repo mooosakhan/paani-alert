@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FEATURE_TEXT, FEATURES, formatTarget, hasFeature, TARGETS, textOn, type Feature, type Kind, type OrgSettings, type Problem } from "@paani/shared";
+import { FEATURE_TEXT, FEATURES, formatTarget, hasFeature, TARGETS, type Feature, type Kind, type OrgSettings, type Problem } from "@paani/shared";
 import { Icon } from "../ui";
 import { Segments, Switch, input, quiet } from "./kit";
 
@@ -76,18 +76,17 @@ export function ProblemEditor({ kinds, value, onChange, canAdd }: { kinds: Kind[
   );
 }
 
-type PreviewOrg = Pick<OrgSettings, "name" | "brandColor" | "kinds" | "allowedFeatures" | "features"> & { problems: ProblemDraft[] };
+type PreviewOrg = Pick<OrgSettings, "name" | "kinds" | "allowedFeatures" | "features"> & { problems: ProblemDraft[] };
 
 export function ScanPreview({ org }: { org: PreviewOrg }) {
   const [see, setSee] = useState<Kind>(org.kinds[0]);
   const kind = org.kinds.includes(see) ? see : org.kinds[0];
   const problems = org.problems.filter((p) => p.kind === kind && p.isOn);
-  const style = { background: org.brandColor, color: textOn(org.brandColor) };
   return (
     <section aria-label="Preview" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-[18px] rounded-[40px] bg-tint px-6 py-10 max-md:rounded-[28px] max-md:px-3 max-md:py-6">
       {org.kinds.length > 1 && <Segments label="Preview of" value={kind} onChange={setSee} options={[["water_point", "Water point"], ["truck", "Truck"]]} />}
       <div className="flex h-[690px] w-[340px] max-w-full flex-col overflow-hidden rounded-[46px] border-[9px] border-ink bg-page p-2">
-        <div style={style} className="flex h-[190px] flex-none flex-col justify-between rounded-[30px] p-5">
+        <div className="flex h-[190px] flex-none flex-col justify-between rounded-[30px] bg-primary p-5 text-on-primary">
           <p className="truncate text-[15px] font-medium">{org.name || "Organization name"}</p>
           <Icon name={kind === "truck" ? "truck" : "drop"} size={58} stroke={1.2} />
         </div>
@@ -99,7 +98,7 @@ export function ScanPreview({ org }: { org: PreviewOrg }) {
           <div className="flex min-h-0 flex-wrap content-start gap-[7px] overflow-hidden">{problems.map((p) => <span key={p.key ?? p.label} className="rounded-full bg-white px-[13px] py-2 text-sm leading-[1.2] font-medium">{p.label}</span>)}</div>
           {problems[0] && <p className="text-sm leading-[1.45] text-muted">{problems[0].label}: our target is {formatTarget(problems[0].targetHours)}.</p>}
           <div className="mt-auto flex flex-col gap-2 text-center text-base font-medium">
-            <span style={style} className="flex h-[50px] items-center justify-center rounded-full">{kind === "truck" ? "Report a problem" : "Take a photo"}</span>
+            <span className="flex h-[50px] items-center justify-center rounded-full bg-primary text-on-primary">{kind === "truck" ? "Report a problem" : "Take a photo"}</span>
             {hasFeature(org, "requests", kind) && <span className="flex h-10 items-center justify-center rounded-full bg-soft text-sm inset-ring inset-ring-edge">{kind === "truck" ? "Ask for a tanker" : "Ask for a new plant"}</span>}
             {hasFeature(org, "publicMap", kind) && <span className="flex h-10 items-center justify-center rounded-full bg-soft text-sm inset-ring inset-ring-edge">Open the map</span>}
           </div>

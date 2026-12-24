@@ -6,7 +6,8 @@ import { useState, type ReactNode } from "react";
 import { formatHours, type Overview, type Pin, type PinStatus, type StaffReport } from "@paani/shared";
 import { useApi } from "@/lib/staff";
 import { PIN_PHOTO, PinMap } from "../PinMap";
-import { Icon, SampleTag, Tag, Ticks, TimeTicks, outlineButton, primaryButton, roundLight } from "../ui";
+import { Icon, Tag, Ticks, TimeTicks, outlineButton, primaryButton, roundLight } from "../ui";
+import { BoardBones, PageBones } from "./bones";
 import { Loading, PageHead, Segments, StaleNote, page, timeLeft } from "./kit";
 import { useOrg, useStaff } from "./Shell";
 
@@ -14,34 +15,33 @@ const HELP_TEXT = { part: "needs a part", bigger: "needs a bigger repair", unava
 const waitsForPart = (r: StaffReport) => !!r.help && !r.help.partSentAt;
 
 export function Dashboard() {
-  const { data, error } = useApi<Overview>("/manage/overview", 10_000);
+  const { data, error, reload, waited } = useApi<Overview>("/manage/overview", 10_000);
   const org = useOrg();
-  if (!data) return <Loading error={error} />;
+  const water = org.kinds.includes("water_point");
+  if (!data) return <Loading error={error} retry={reload}>{water ? <BoardBones /> : <PageBones />}</Loading>;
   const setup = data.todo.areas === 0 || data.todo.assets === 0;
   if (setup) return <Start todo={data.todo} />;
-  return org.kinds.includes("water_point") ? <Repairs data={data} error={error} /> : <TruckBoard data={data} error={error} />;
+  return water ? <Repairs data={data} error={error} waited={waited} /> : <TruckBoard data={data} error={error} />;
 }
 
-function Repairs({ data, error }: { data: Overview; error?: { message: string } }) {
+function Repairs({ data, error, waited }: { data: Overview; error?: { message: string }; waited: boolean }) {
   const waiting = data.open.filter((r) => r.status === "new");
   // Jis technician ko madad chahiye woh sab se upar
   const going = data.open.filter((r) => r.status === "assigned").sort((a, b) => Number(waitsForPart(b)) - Number(waitsForPart(a)));
-  const sample = data.open.concat(data.fixed).some((r) => r.isSample);
   return (
     <main className="flex min-w-0 flex-1 gap-5 max-lg:flex-col">
       <section className="flex w-[340px] flex-none flex-col gap-2 max-lg:order-2 max-lg:w-full">
         <div className="flex items-center justify-between gap-3 px-1 py-1.5">
           <h1 className="display text-[44px] max-md:text-[36px]">Repairs</h1>
-          {sample && <SampleTag />}
         </div>
         <StaleNote error={error} />
-        <List title="Needs a technician" count={waiting.length} empty="Nothing is waiting for you.">
+        <List fresh={waited} title="Needs a technician" count={waiting.length} empty="Nothing is waiting for you.">
           {waiting.map((r) => <Row key={r.id} r={r} now={data.now} detail={r.help ? HELP_TEXT[r.help.reason] : `${r.affected} ${r.affected === 1 ? "person" : "people"} affected`} />)}
         </List>
-        <List title="In repair" count={going.length} empty="No repair is going on.">
+        <List fresh={waited} title="In repair" count={going.length} empty="No repair is going on.">
           {going.map((r) => <Row key={r.id} r={r} now={data.now} detail={waitsForPart(r) ? HELP_TEXT[r.help!.reason] : (r.assigneeName ?? "")} alert={waitsForPart(r)} />)}
         </List>
-        <List title="Fixed in 30 days" count={data.stats.done} empty="Nothing yet.">
+        <List fresh={waited} title="Fixed in 30 days" count={data.stats.done} empty="Nothing yet.">
           {data.fixed.slice(0, 8).map((r) => <Row key={r.id} r={r} now={data.now} detail={r.reopenCount ? "was opened again" : (r.assigneeName ?? `${r.affected} affected`)} />)}
         </List>
       </section>
@@ -50,13 +50,13 @@ function Repairs({ data, error }: { data: Overview; error?: { message: string } 
   );
 }
 
-function List({ title, count, empty, children }: { title: string; count: number; empty: string; children: ReactNode[] }) {
+function List({ title, count, empty, fresh, children }: { title: string; count: number; empty: string; fresh: boolean; children: ReactNode[] }) {
   return (
     <>
       <h2 className="flex items-center gap-2 px-1.5 pt-3 text-[15px] font-medium">
         {title} <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-white px-[7px] text-[13px]">{count}</span>
       </h2>
-      {children.length ? <ul className="flex flex-col gap-2">{children}</ul> : <p className="px-1.5 text-[15px] text-muted">{empty}</p>}
+      {children.length ? <ul className={`flex flex-col gap-2 ${fresh ? "stagger" : ""}`}>{children}</ul> : <p className="px-1.5 text-[15px] text-muted">{empty}</p>}
     </>
   );
 }
@@ -70,7 +70,7 @@ function Row({ r, now, detail, alert }: { r: StaffReport; now: string; detail: s
   return (
     <li>
       <Link href={`/dashboard/reports/${r.id}`} className="flex items-center gap-3.5 rounded-[26px] bg-white p-[11px]">
-        <span className="relative flex size-[76px] flex-none items-center justify-center overflow-hidden rounded-[18px] bg-tint">
+        <span className="relative flex size-[76px] flex-none items-center justify-center overflow-hidden rounded-[18px] bg-tint photo-wait">
           {photo ? <Image src={photo} alt="" fill unoptimized className="object-cover" /> : <Icon name={r.kind === "truck" ? "truck" : "camera"} size={28} />}
         </span>
         <span className="min-w-0 flex-1 pr-1.5">
@@ -125,8 +125,8 @@ function MapPanel({ data }: { data: Overview }) {
 function PinCard({ pin, report: r, now, onClose }: { pin: Pin; report?: StaffReport; now: string; onClose: () => void }) {
   const waiting = r?.status === "new";
   return (
-    <article className="absolute bottom-4 left-4 w-[372px] max-w-[calc(100%-32px)] rounded-[32px] bg-white px-2.5 pt-2.5 pb-3.5 shadow-pop max-lg:hidden">
-      <div className="relative h-[118px] overflow-hidden rounded-3xl bg-tint">
+    <article className="rise absolute bottom-4 left-4 w-[372px] max-w-[calc(100%-32px)] rounded-[32px] bg-white px-2.5 pt-2.5 pb-3.5 shadow-pop max-lg:hidden">
+      <div className="photo-wait relative h-[118px] overflow-hidden rounded-3xl bg-tint">
         <Image src={r?.photoUrl ?? PIN_PHOTO[pin.status]} alt="" fill unoptimized={!!r?.photoUrl} sizes="372px" className="object-cover object-[50%_38%]" />
         <span className="absolute top-2.5 left-2.5"><Tag big tone={TONE[pin.status]}>{r && timeLeft(r.dueAt, now).late ? timeLeft(r.dueAt, now).long : TAG[pin.status]}</Tag></span>
         <button type="button" onClick={onClose} aria-label="Close" className={`${roundLight} absolute top-2 right-2 size-11!`}><Icon name="close" size={20} /></button>
@@ -157,7 +157,7 @@ function TruckBoard({ data, error }: { data: Overview; error?: { message: string
   const n = open.length;
   return (
     <main className={page}>
-      <PageHead title={n === 0 ? "No open reports" : `${n} ${n === 1 ? "report" : "reports"}, ${late ? `${late} late` : "none late"}`} side={open.some((r) => r.isSample) && <SampleTag />}>
+      <PageHead title={n === 0 ? "No open reports" : `${n} ${n === 1 ? "report" : "reports"}, ${late ? `${late} late` : "none late"}`}>
         {n === 0 ? "New reports show here as soon as they come in." : "The most urgent one comes first."}
       </PageHead>
       <StaleNote error={error} />

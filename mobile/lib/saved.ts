@@ -1,4 +1,3 @@
-import { api } from "./api";
 import { drop, load, save } from "./cache";
 import { WEB_URL } from "./config";
 
@@ -24,15 +23,10 @@ export function readPath(url: string) {
   return m ? { slug: m[1], page: m[2] ?? "", id: m[3] ?? "" } : null;
 }
 
-// Scan kiya hua code. Sirf hamari website, ya kisi organization ka apna address (saylani.musakhan.tech/p/PA-001), khulta hai.
-export async function readPlate(text: string): Promise<string | null> {
+// Scan kiya hua code. Sirf hamari website ka address khulta hai.
+export function readPlate(text: string): string | null {
   const at = split(text.trim());
-  if (!at) return null;
-  let path = at.path;
-  if (at.host !== split(WEB_URL)!.host) {
-    const { slug } = await api<{ slug: string }>("GET", `/public/orgs/${encodeURIComponent(at.host.replace(/:\d+$/, ""))}`);
-    path = `/o/${slug}${at.path}`;
-  }
-  const to = path.match(PATH);
-  return to && ["p", "t", "r"].includes(to[2]) && to[3] ? path : null;
+  if (!at || at.host !== split(WEB_URL)!.host) return null;
+  const to = at.path.match(PATH);
+  return to && ["p", "t", "r"].includes(to[2]) && to[3] ? at.path : null;
 }

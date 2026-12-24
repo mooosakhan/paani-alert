@@ -1,4 +1,5 @@
 import type { Pin } from "@paani/shared";
+import { FullLoader } from "@/components/Loader";
 import { RideLoader } from "@/components/RideLoader";
 import { MessageScreen } from "@/components/ui";
 import { getMap } from "@/lib/api";
@@ -17,7 +18,7 @@ function stops(pins: Pin[]) {
 export const generateMetadata = orgTitle("Ride to a water point");
 export default function Page({ params }: PageProps<"/o/[org]/ride">) {
   return (
-    <OrgPage params={params}>
+    <OrgPage params={params} wait={<FullLoader text="Getting the ride ready..." />}>
       {async (org, base) => {
         const map = org.features.includes("ride") ? await getMap(org.slug) : null;
         return map?.pins.length ? <RideLoader pins={stops(map.pins)} base={base} /> : <MessageScreen title="There is no ride here">{org.name} does not have a 3D ride.</MessageScreen>;

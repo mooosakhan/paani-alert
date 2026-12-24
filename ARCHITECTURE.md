@@ -10,7 +10,7 @@ Web, mobile app, backend, tamam portals aur white label.
 - Pehla plan (`ARCHITECTURE.md`) sirf Saylani aur Supabase ke liye tha. Ab product **kai organizations** chalayega, aur stack aap ne tay kiya hai: **Next.js, Node.js, MongoDB, Expo**.
 - **Badalna sasta hai:** `web/.env.local` abhi khali namoona hai, yani Supabase kabhi juda hi nahi. Report aur tracking ka UI bacha rahega, sirf data ka hissa badlega.
 - **Nateeja:** aik code, aik database, aik mobile app. Nayi organization banane ke liye code nahi likhna, sirf form bharna hai.
-- **Address:** platform `*.vercel.app` par, Saylani `saylani.musakhan.tech` par.
+- **Address:** sab kuch aik hi Vercel domain par, har organization `/o/<slug>` ke neeche. Subdomain nahi.
 
 ---
 
@@ -59,7 +59,7 @@ packages/shared/  Zod schemas, types, feature list, time.ts
 | Role | Kahan | Kya kar sakta hai | Kya nahi |
 |---|---|---|---|
 | **Super admin** (`platform_owner`) | `<platform>.vercel.app/platform` | Organization banana/rokna, features ki ijazat, owner ko invite, ginti dekhna | Photo, note, phone number nahi dekh sakta |
-| **Org owner** | `/dashboard` + `/dashboard/settings` | Manager ka sab kaam + naam, rang, masle, target, features, managers | Jo feature platform ne nahi diya, on nahi kar sakta |
+| **Org owner** | `/dashboard` + `/dashboard/settings` | Manager ka sab kaam + naam, masle, target, features, managers | Jo feature platform ne nahi diya, on nahi kar sakta |
 | **Manager** | `/dashboard` | Reports, assign, plates, requests, team, insights | Organization ki settings |
 | **Technician** (truck company mein dispatcher/workshop) | Expo app ya `/tech` | Sirf apne kaam: directions, madad mangna, mukammal karna | Doosron ke kaam |
 | **Aam banda** | `/p/[code]`, `/t/[token]` | Report, tracking, "mera bhi", dobara kholna, plant mangna | Login ki zaroorat hi nahi |
@@ -70,6 +70,7 @@ Aik banda do organizations mein ho sakta hai, is liye **role user par nahi, `mem
 | Route | Screen (canvas) |
 |---|---|
 | `/` | Landing |
+| `/o/[org]` | Organization ka pehla safha. Neeche ke public safhe isi ke andar hain, maslan `/o/saylani/p/PA-001` |
 | `/p/[code]` | Point → Camera → Review; OpenReport; DirtyWater; TruckReport |
 | `/t/[token]` | Tracking, Fixed, StillBroken, TruckTrack |
 | `/my-reports` | MyReports (tokens `localStorage` mein) |
@@ -89,18 +90,17 @@ Aik banda do organizations mein ho sakta hai, is liye **role user par nahi, `mem
 ## 3. White label
 
 ### Address se organization kaise pehchani jati hai
-1. Request `saylani.musakhan.tech/p/PA-001` par aati hai.
-2. `web/proxy.ts` andar `/o/saylani.musakhan.tech/p/PA-001` dikhata hai, aur page usi domain se organization dhoondta hai. Address bar mein kuch nahi badalta. Proxy API se kuch nahi poochta, is liye "Loading..." foran dikhta hai.
-3. Jis organization ka domain nahi, us ka link: `<platform>.vercel.app/o/tankers/p/KHI-014`.
+1. Har link mein organization ka slug hota hai: `<project>.vercel.app/o/saylani/p/PA-001`, `<project>.vercel.app/o/tankers/p/KHI-014`.
+2. Page slug se organization dhoondta hai. Anjaan slug par "page na mile".
+3. `web/proxy.ts` sirf `/api/v1/*` ko API server tak bhejta hai, is liye browser aur app dono aik hi domain se baat karte hain.
 
-- `vercel.app` ke neeche apne subdomain nahi ban sakte, is liye wahan `/o/<slug>` hai.
-- Har organization ke liye Vercel mein domain jorna aur DNS mein aik CNAME. `musakhan.tech` ki baqi website par asar nahi.
-- **Organization ka host sirf public page chunta hai, ijazat nahi deta.** Staff ki organization hamesha login token se aati hai.
-- **QR plate chhapne se pehle address pakka karein.** Domain badla to lagi hui plates band ho jayengi. Purane address ka redirect hamesha rakhein.
+- Nayi organization ke liye Vercel ya DNS mein kuch nahi karna.
+- **Address ka slug sirf public page chunta hai, ijazat nahi deta.** Staff ki organization hamesha login token se aati hai.
+- **QR plate chhapne se pehle Vercel ka address pakka karein.** Project ka naam ya slug badla to lagi hui plates band ho jayengi.
 
 ### Organization ki settings
 - **Cheez (kind):** `water_point`, `truck`, ya dono.
-- **Brand:** naam, logo, rang. Laal, peela, teal sirf status ke liye. Rang CSS variable `--brand` se; app mein theme object se.
+- **Brand:** naam aur logo. Rang sab ka aik hi neela `#2459F2`: web par `--color-primary`, app mein `BLUE`. Laal, peela, teal sirf status ke liye.
 - **Masle:** har aik ka naam, target ghante, on/off, `isUnsafe`, `routing`, `closeWith`.
 
 | Masla ki setting | Matlab | Misal |
@@ -127,7 +127,7 @@ Teen shartein, teeno sahi hon to feature chalta hai:
 API par `requireFeature('requests')`, UI mein `<Feature name="requests">`. Off karne se purana data nahi mit-ta.
 
 ### Nayi organization banane ka rasta
-1. Super admin `/platform` par **Add an organization** dabata hai: naam, kism, rang, address, features.
+1. Super admin `/platform` par **Add an organization** dabata hai: naam, kism, address, features.
 2. System us kism ke tayyar masle dal deta hai. Status `setup`.
 3. Owner ko invite: email, aur copy hone wala link (7 din, aik dafa).
 4. Owner password banata hai, masle aur areas theek karta hai, manager aur technician bulata hai.
@@ -143,8 +143,8 @@ Har collection mein `orgId`, siwaye `users`, `sessions`, `jobs` ke. Waqt hamesha
 
 **`organizations`** (aik document mein poori config, taake aik hi query lage)
 ```
-name, slug, domains[], status: setup|active|suspended
-kinds[], brand{color, logoPhotoId}
+name, slug, status: setup|active|suspended
+kinds[], brand{logoPhotoId}
 allowedFeatures[], features[]
 areas[{key, name}]
 problems[{key, kind, label, title, labelUr, targetHours, isUnsafe, routing, closeWith, isOn}]
@@ -195,7 +195,7 @@ trackingToken, isSample, createdAt
 | `reports {orgId, isOpen, dueAt}` | Dashboard, sab se zaroori pehle |
 | `reports {assigneeId, isOpen, dueAt}` | Technician ka kaam |
 | `memberships {orgId, userId}`, `reportFollowers {reportId, deviceId}` unique | Double entry ki rok |
-| `organizations {slug}`, `{domains}` unique | Address |
+| `organizations {slug}` unique | Address |
 | `sessions`, `invites`, `emailCodes` par TTL | Khud safai |
 | `assets {location: 2dsphere}` | Qareeb ke points |
 
@@ -286,7 +286,7 @@ Public tracking ka jawab kabhi technician ka naam, phone ya note nahi deta. "The
 
 ## 8. Mobile app (Expo)
 
-**Aik hi app, sab organizations ke liye.** Login ke baad naam aur rang membership se. Report ke liye app kabhi lazmi nahi: QR hamesha browser kholta hai.
+**Aik hi app, sab organizations ke liye.** Login ke baad naam membership se. Report ke liye app kabhi lazmi nahi: QR hamesha browser kholta hai.
 
 | Marhala | Screens |
 |---|---|
@@ -295,6 +295,7 @@ Public tracking ka jawab kabhi technician ka naam, phone ya note nahi deta. "The
 
 - `expo-router`, `expo-camera`, `expo-location`, `expo-secure-store`, `expo-notifications`.
 - **Internet na ho to:** repair ki photo phone mein save, "Waiting to send", internet aate hi khud jaye. wahi photo dobara jaye to server pehli dafa wala jawab deta hai.
+- **Aam banda aur staff alag:** aam bande ke tabs Map, Ask, My reports aur scan hain. Staff login ke tabs Jobs, Map, Profile: report karne wali screens band, map par sirf raasta aur "Open your job". Profile dono ke liye hai. Aam bande ka account nahi, is liye us ke paas sign out ki jagah "Remove my reports" hai.
 - **Push:** Android par Expo Go mein push nahi chalta, development build chahiye. Firebase (FCM) key bhi.
 - **Dena:** Android ke liye EAS se APK link. iPhone ke liye paid Apple Developer account; tab tak iPhone wale `/tech` chalayen.
 
@@ -322,7 +323,7 @@ Public tracking ka jawab kabhi technician ka naam, phone ya note nahi deta. "The
 | AI | Gemini Flash | Had AI Studio mein dekhein. Muft tier ka data Google istemal kar sakta hai: asli logon ke liye paid key |
 
 **Secrets, sirf API par:** `MONGODB_URI`, `JWT_SECRET`, `PROXY_SECRET`, `CLOUDINARY_*`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `SMTP_PASS`, `EXPO_ACCESS_TOKEN`.
-**Web par:** `API_URL`, `PROXY_SECRET`, `PLATFORM_HOST`. Kisi par `NEXT_PUBLIC_` nahi.
+**Web par:** `API_URL`, `PROXY_SECRET`. Kisi par `NEXT_PUBLIC_` nahi.
 
 Har account (Atlas, AWS, Cloudinary, Vercel, Firebase, DNS) banane ya badalne se **pehle aap se poocha jayega**.
 
@@ -334,19 +335,19 @@ Har marhale ke baad ruk kar: kya bana, kaise check kiya, kya baqi hai.
 
 **Haalat (25 December 2026):** marhala 0 se 10 ka code mukammal. **Baqi: deploy** (`DEPLOY.md`), asli Gemini key ke sath aik photo, aur app asli phone par.
 - Email Nodemailer (SMTP) se jati hai, magar SMTP ki settings na hon to bhi kaam chalta hai: invite ka link copy ho jata hai.
-- `GET /public/resolve` ki zaroorat nahi rahi: `/public/orgs/:key` slug aur domain dono leta hai. `GET /public/orgs` app aur `/find` ke liye chalti hui organizations ki list deta hai.
+- `GET /public/resolve` ki zaroorat nahi rahi: `/public/orgs/:slug` kaafi hai. `GET /public/orgs` app aur `/find` ke liye chalti hui organizations ki list deta hai.
 - `/find?to=map|ride|ask`: landing ke buttons yahan aate hain. Aik hi organization ho to seedha us ke safhe par.
 - Photos abhi GridFS mein hain (`api/src/lib/storage.ts`).
 - `jobs` collection nahi bani: push aur email foran jate hain, aur "24 ghante baqi" ya late ki yaad-dihani API har 5 minute dekhti hai.
 - **App:** login, jobs, repair, camera scan aur My reports app ke apne hain. "Ask" tab aur pani mangne ka form bhi app ke apne hain. Map, report bhejna aur tracking app ke andar website ke wahi safhe hain, taake dono jagah hamesha aik jaise rahen. Zabanein English aur Urdu; Sindhi ka tarjuma kisi jaanne wale se chahiye.
-- Computer par: `saylani.localhost:3000/p/PA-001` (apna domain jaisa) aur `localhost:3000/o/tankers/p/KHI-014`. App: `npm run dev:mobile`.
+- Computer par: `localhost:3000/o/saylani/p/PA-001` aur `localhost:3000/o/tankers/p/KHI-014`. App: `npm run dev:mobile`.
 
 | # | Kaam | Mukammal kab |
 |---|---|---|
 | **0** | Git, workspaces, `packages/shared`, docs naye faislon par | `web` pehle ki tarah chalti hai |
 | **1** | API ki bunyaad: MongoDB, models, tenant plugin, auth, seed (Saylani, Sample Tankers) | Cross-organization test pass |
 | **2** | **Report flow** naye API par: photo, report, me-too, tracking, still broken, my reports | Phone se scan se tracking tak, dono organizations par |
-| **3** | `proxy.ts`, brand rang, deploy, `saylani.musakhan.tech` | Aik code, do address, do rang |
+| **3** | `proxy.ts`, deploy | Aik code, aik domain, do organizations |
 | **4** | Login, manager dashboard, assign, team, invite | Naya technician approve hote hi kaam paye |
 | **5** | `/tech`: Jobs, Job, CantFix | Photo ke baghair band na ho |
 | **6** | Super admin + owner settings, features, masle | **Form se nayi organization, baghair code ke, report le sake** |
@@ -360,7 +361,7 @@ Har marhale ke baad ruk kar: kya bana, kaise check kiya, kya baqi hai.
 ### Mojooda files ka kya hoga
 | File | Kya |
 |---|---|
-| `web/components/{ReportFlow,Tracker,ShareButton,ui}.tsx` | Rahenge; data naye API se, rang `--brand` se |
+| `web/components/{ReportFlow,Tracker,ShareButton,ui}.tsx` | Rahenge; data naye API se |
 | `web/lib/compress.ts` | Waisa hi |
 | `web/lib/{time,faults,limits}.ts` | `packages/shared` mein. `faults.ts` water ke default masle ban jata hai |
 | `web/lib/{supabase-server,points,track}.ts`, `web/app/api/**` | Logic `api/src/modules` mein, phir yahan se hatein |
@@ -369,7 +370,7 @@ Har marhale ke baad ruk kar: kya bana, kaise check kiya, kya baqi hai.
 | `data/saylani-ro-plants.csv` | Pehli Google Maps research, 30 plants. Ab sirf hawale ke liye |
 | `ARCHITECTURE.md`, `CLAUDE.md`, `WHITE-LABEL.md` | Is plan ke mutabiq update |
 
-Nakli reports **sirf "Sample Point"** par. Saylani ke asli plant par nakli kharabi nahi dikhani.
+Nakli reports **sirf sample points** par (`isSample: true`: PA-001 se PA-010, TW-001). Saylani ke asli plant par nakli kharabi nahi dikhani.
 
 ---
 

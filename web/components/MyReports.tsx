@@ -8,7 +8,8 @@ import { fetchTrack, getPublic, onSavedChange, parseSaved, savedRaw } from "@/li
 import { requestPath, trackPath } from "./links";
 import { BottomBar } from "./BottomBar";
 import { STEP_NAMES } from "./request-text";
-import { Icon, SampleTag, Screen, Tag, TimeTicks } from "./ui";
+import { Bone, RowBones, Waiting } from "./Loader";
+import { Icon, Screen, Tag, TimeTicks } from "./ui";
 
 // undefined: abhi aa rahi hai. null: nahi mili ya internet nahi.
 type Loaded = Record<string, Track | null>;
@@ -46,6 +47,7 @@ export function MyReports({ org, base }: { org: PublicOrg; base: string }) {
             Nothing here yet. Scan the plate on a {truck ? "truck" : "broken tap"} to send your first report.
           </p>
         )}
+        {tokens === null && <Waiting><RowBones /></Waiting>}
         <ul className="flex flex-col gap-2">
           {(tokens ?? []).map((token) => <Row key={token} href={trackPath(base, token)} track={loaded[token]} />)}
           {asked.map((token) => <Asked key={token} token={token} href={requestPath(base, token)} />)}
@@ -65,6 +67,8 @@ export function MyReports({ org, base }: { org: PublicOrg; base: string }) {
 
 const row = "block rounded-[28px] bg-white p-3";
 const thumb = "relative flex size-[66px] flex-none items-center justify-center overflow-hidden rounded-[20px] bg-tint";
+// Report aane tak: do lakeerein, report ki likhai ki jagah
+const Lines = () => <Waiting className="space-y-2.5 py-1"><Bone className="h-4 w-3/5" /><Bone className="h-3 w-2/5" /></Waiting>;
 
 function Row({ href, track }: { href: string; track: Track | null | undefined }) {
   const photo = track && (track.resolvePhotoUrl ?? track.photoUrl);
@@ -76,15 +80,18 @@ function Row({ href, track }: { href: string; track: Track | null | undefined })
             {photo ? <Image src={photo} alt="" fill unoptimized className="object-cover" /> : <Icon name={track?.asset.kind === "truck" ? "truck" : "camera"} size={30} />}
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-lg leading-tight font-medium tracking-[-0.02em]">{track ? track.problemTitle : track === null ? "Could not load this report" : "Loading..."}</span>
-            <span className="block text-[15px] leading-[1.45] text-muted">{track ? track.asset.name : track === null ? "Tap to try again" : ""}</span>
+            {track === undefined ? <Lines /> : (
+              <>
+                <span className="block text-lg leading-tight font-medium tracking-[-0.02em]">{track ? track.problemTitle : "Could not load this report"}</span>
+                <span className="block text-[15px] leading-[1.45] text-muted">{track ? track.asset.name : "Tap to try again"}</span>
+              </>
+            )}
           </span>
           {track && <Status track={track} />}
         </span>
         {track && track.status !== "resolved" && (
-          <span className="block px-1.5 pt-3.5 pb-1.5"><TimeTicks createdAt={track.createdAt} dueAt={track.dueAt} now={track.now} count={48} /></span>
+          <span className="block px-1.5 pt-3.5 pb-1.5"><TimeTicks grow createdAt={track.createdAt} dueAt={track.dueAt} now={track.now} count={48} /></span>
         )}
-        {track?.asset.isSample && <span className="flex pt-2"><SampleTag /></span>}
       </Link>
     </li>
   );
@@ -102,7 +109,7 @@ function Asked({ token, href }: { token: string; href: string }) {
       <Link href={href} className={`${row} flex items-center gap-3.5`}>
         <span className={thumb}><Icon name={r?.kind === "truck" ? "truck" : "requests"} size={30} /></span>
         <span className="min-w-0 flex-1">
-          <span className="block text-lg leading-tight font-medium tracking-[-0.02em]">{r ? (r.kind === "truck" ? "Water tanker" : `New ${r.offer.name}`) : r === null ? "Could not load this request" : "Loading..."}</span>
+          {r === undefined ? <Lines /> : <span className="block text-lg leading-tight font-medium tracking-[-0.02em]">{r ? (r.kind === "truck" ? "Water tanker" : `New ${r.offer.name}`) : "Could not load this request"}</span>}
           {r && <span className="block truncate text-[15px] leading-[1.45] text-muted">{r.areaName}, {r.landmark}</span>}
         </span>
         {r && <Tag tone={r.status === "running" ? "fixed" : r.status === "declined" ? "quiet" : "repair"}>{STEP_NAMES[r.kind][r.status]}</Tag>}

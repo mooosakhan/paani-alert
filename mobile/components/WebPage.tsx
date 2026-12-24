@@ -6,6 +6,7 @@ import { WEB_URL } from "@/lib/config";
 import { useT } from "@/lib/i18n";
 import { locate, LocationBlocked } from "@/lib/locate";
 import { CameraBlocked, takePhotoData } from "@/lib/take-photo";
+import { DropLoader } from "./Loader";
 import { Button, C, Title, Txt } from "./ui";
 
 type Props = { path: string; onPath: (url: string) => boolean; onBack?: () => void };
@@ -123,7 +124,7 @@ export function WebPage({ path, onPath, onBack }: Props) {
       source={{ uri: WEB_URL + path }}
       style={{ flex: 1, backgroundColor: C.page }}
       startInLoadingState
-      renderLoading={() => <View style={{ position: "absolute", inset: 0, padding: 24, backgroundColor: C.page }}><Txt color={C.muted}>{t("Loading...")}</Txt></View>}
+      renderLoading={() => <DropLoader />}
       onError={() => setFailed(true)}
       injectedJavaScript={INSIDE_APP}
       onMessage={({ nativeEvent }) => {

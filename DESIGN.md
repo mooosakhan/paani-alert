@@ -12,10 +12,10 @@ Asli tokens `web/app/globals.css` (web) aur `mobile/components/ui.tsx` (app) mei
 | Page | `#EEF0F2` |
 | Card | Safed, gol kone 26 se 32px, border nahi |
 | Field | `#F3F4F6` |
-| Chuni hui cheez, active tab, kaala button | `#14181C` (tanker portal ke menu mein brand rang) |
+| Chuni hui cheez, active tab, kaala button | `#14181C` (tanker portal ke menu mein neela) |
 | Likhai / halki likhai | `#101418` / `#66707A` |
 | Kharab ya late | `#D91C33` |
-| Kaam jari, "Sample data" | `#7D5200` on `#FFF2D3` |
+| Kaam jari | `#7D5200` on `#FFF2D3` |
 | Theek | `#0B7468` on `#DDF3EF` |
 
 - Font: **DM Sans** (400, 500). Urdu: Noto Nastaliq Urdu, line-height 1.95.
@@ -55,7 +55,7 @@ Rang: zameen `#C9D6F2`, buildings `#F1F4FB`, sarkein `#FFFFFF`, pani `#1F3F98`, 
 Manager map par yeh cheezein rakhni hain: filter (All, Needs help, In repair, Running), pin dabane par card, zoom, 3D / From above.
 
 ## QR plate maker (`/dashboard/qr`)
-Fields: point name, area, code (khud agla number), website address, zuban (English, Urdu, Both), size (Sticker, A5, A4), rang.
+Fields: point name, area, code (khud agla number), website address, zuban (English, Urdu, Both), size (Sticker, A5, A4). Rang hamesha `#2459F2`.
 Dahni taraf live preview, neeche Download SVG aur PNG. "Save" dabane par `water_points` mein nayi row.
 ```html
 <script src="/ride/qr.min.js"></script>
@@ -79,7 +79,19 @@ Dahni taraf live preview, neeche Download SVG aur PNG. "Save" dabane par `water_
 
 Images mein QR sirf namoona hai (example.com). Asli QR maker se banega.
 
-3D mein zyada harkat mat dena. Hero par halka parallax kaafi hai (mouse ke sath 8 se 12px), aur `prefers-reduced-motion` mein band.
+3D mein zyada harkat mat dena. Hero ke cards khulte waqt aik dafa phailte hain, hisse scroll par aik dafa upar aate hain, FAQ aaram se khulta hai. Is se zyada nahi, aur `prefers-reduced-motion` mein sab band.
+
+## Loader aur harkat (web aur app dono)
+| Kab | Kya dikhe | Web | App |
+|---|---|---|---|
+| Button dabaya | Usi button mein spinner, rang wahi | `aria-busy` | `<Button busy>` |
+| List ya safha aa raha hai | Aane wali cheez ki shakal (skeleton) | `Loader.tsx`, `staff/bones.tsx` | `components/Loader.tsx` |
+| Map, ride ya poora khali safha | Neela qatra jo bharta hai | `DropLoader` | `DropLoader` |
+| Kuch nahi aaya | Wajah aur "Try again" | `Loading` (`staff/kit.tsx`) | `Retry` |
+
+- Khali safha ya akela "Loading..." kabhi nahi. Loader 0.18 second baad aata hai, taake tez jawab par jhapke nahi.
+- Harkat sirf jab kuch badla ho: intezar ke baad cheez ka aana, photo ka aana, onboarding ka agla qadam. Dobara khule safhe aur har 10 second ki taza maloomat par nahi.
+- App ki saari harkat `mobile/components/motion.tsx` mein hai. Phone par "Reduce motion" on ho to sirf spinner ghoomta hai.
 
 ## Ride (3D cycle)
 `ride/ride-demo.html` browser mein kholo, chalta hua namoona hai. Next.js mein:

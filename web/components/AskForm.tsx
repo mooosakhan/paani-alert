@@ -2,7 +2,6 @@
 
 import { PEOPLE_RANGES, type Kind, type PublicOrg } from "@paani/shared";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { post, saveReport } from "@/lib/client";
 import { useAction } from "@/lib/staff";
@@ -11,7 +10,6 @@ import { AreaField, Segments, SelectField, TextField, fieldLabel, input } from "
 import { Actions, ErrorText, Icon, Screen, Sheet, TopBar, chip, primaryButton, roundLight } from "./ui";
 
 export function AskForm({ org, base }: { org: PublicOrg; base: string }) {
-  const router = useRouter();
   const [kind, setKind] = useState<Kind>(org.kinds[0]);
   const [areaKey, setAreaKey] = useState("");
   const [landmark, setLandmark] = useState("");
@@ -20,26 +18,30 @@ export function AskForm({ org, base }: { org: PublicOrg; base: string }) {
   const [need, setNeed] = useState("");
   const [source, setSource] = useState("");
   const [phone, setPhone] = useState("");
-  const { busy, error, setError, run } = useAction();
+  const [finding, setFinding] = useState(false);
+  const { busy, error, setError, run, go } = useAction();
   const truck = kind === "truck";
   const choices = truck ? [] : org.offer.choices;
 
-  const here = () =>
-    navigator.geolocation?.getCurrentPosition(
-      (p) => (setError(""), setPlace({ lat: p.coords.latitude, lng: p.coords.longitude })),
-      () => setError("We could not read your location. The landmark is enough."),
+  const here = () => {
+    if (!navigator.geolocation) return setError("We could not read your location. The landmark is enough.");
+    setFinding(true);
+    navigator.geolocation.getCurrentPosition(
+      (p) => (setFinding(false), setError(""), setPlace({ lat: p.coords.latitude, lng: p.coords.longitude })),
+      () => (setFinding(false), setError("We could not read your location. The landmark is enough.")),
       { enableHighAccuracy: true, timeout: 15_000 },
     );
+  };
   const send = () =>
     run(async () => {
       const { token } = await post<{ token: string }>(`/orgs/${org.slug}/requests`, { kind, areaKey: areaKey || undefined, landmark, people: people || undefined, need: choices.length ? need : "", source, phone, ...place });
       saveReport(org.slug, token, "requests");
-      router.replace(requestPath(base, token));
+      go(requestPath(base, token));
     });
 
   return (
     <Screen>
-      <TopBar left={<Link href={base || "/"} aria-label="Back" className={roundLight}><Icon name="back" /></Link>} />
+      <TopBar left={<Link href={base} aria-label="Back" className={roundLight}><Icon name="back" /></Link>} />
       <div className="px-5 pt-3.5 pb-0.5">
         <h1 className="display text-[32px]">{`Ask for a ${truck ? "water tanker" : org.offer.name}`}</h1>
         <p className="mt-[5px] text-base leading-[1.45] text-muted">Tell {org.name} where clean water is needed.</p>
@@ -63,7 +65,7 @@ export function AskForm({ org, base }: { org: PublicOrg; base: string }) {
             <label htmlFor="landmark" className={fieldLabel}>Closest landmark</label>
             <div className="flex gap-2">
               <input id="landmark" maxLength={120} value={landmark} onChange={(e) => setLandmark(e.target.value)} placeholder="For example: near the school" className={input} />
-              <button type="button" onClick={here} aria-label={place ? "Your location is added" : "Use my location"} className={`flex size-[54px] flex-none cursor-pointer items-center justify-center rounded-full text-white ${place ? "bg-fixed" : "bg-night"}`}><Icon name={place ? "check" : "directions"} size={20} /></button>
+              <button type="button" onClick={here} disabled={finding} aria-busy={finding} aria-label={place ? "Your location is added" : "Use my location"} className={`flex size-[54px] flex-none cursor-pointer items-center justify-center rounded-full text-white ${place ? "bg-fixed" : "bg-night"}`}><Icon name={place ? "check" : "directions"} size={20} /></button>
             </div>
             {place && <p role="status" className="pl-1 text-[13px] text-fixed">Your location is added.</p>}
           </div>
@@ -77,7 +79,7 @@ export function AskForm({ org, base }: { org: PublicOrg; base: string }) {
           <TextField label="Phone number" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="03XX XXXXXXX" hint="Only the manager sees it, to plan the visit." />
           <Actions>
             <ErrorText>{error}</ErrorText>
-            <button type="submit" disabled={busy} className={primaryButton}>{busy ? "Sending..." : "Send request"}</button>
+            <button type="submit" disabled={busy} aria-busy={busy} className={primaryButton}>{busy ? "Sending..." : "Send request"}</button>
           </Actions>
         </form>
       </Sheet>

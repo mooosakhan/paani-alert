@@ -9,10 +9,10 @@ import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
-import { BLUE, BrandProvider, C, Splash } from "@/components/ui";
+import { C, Splash } from "@/components/ui";
 import { LangProvider, useLang } from "@/lib/i18n";
 import { JobsProvider } from "@/lib/jobs";
-import { PlaceProvider, usePlace } from "@/lib/place";
+import { PlaceProvider } from "@/lib/place";
 import { SessionProvider, useSession } from "@/lib/session";
 
 void SplashScreen.preventAutoHideAsync();
@@ -35,14 +35,13 @@ export default function Layout() {
 function Screens() {
   const { me, ready } = useSession();
   const { ready: langReady } = useLang();
-  const { place } = usePlace();
   const all = ready && langReady;
   const working = me?.role === "technician" && me.status === "active";
   // Font aate hi hamari apni splash (badal aur logo), phir login aur zaban parh kar asal screen
   useEffect(() => void SplashScreen.hide(), []);
   if (!all) return <Splash />;
   return (
-    <BrandProvider color={(me ? me.org?.brandColor : place?.brandColor) ?? BLUE}>
+    <>
       <StatusBar style="dark" />
       {Platform.OS !== "web" && working && <OpenFromPush />}
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.page } }}>
@@ -59,7 +58,7 @@ function Screens() {
         <Stack.Screen name="profile" options={{ animation: me ? "none" : "default" }} />
         <Stack.Screen name="jobs" options={{ animation: "none" }} />
       </Stack>
-    </BrandProvider>
+    </>
   );
 }
 

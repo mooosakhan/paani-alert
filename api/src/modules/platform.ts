@@ -7,7 +7,7 @@ import { webUrl } from "../lib/links";
 import { Asset, AuditLog, Membership, Organization, Report, type OrgDoc } from "../models";
 import { createInvite } from "./account";
 import { emailField, requirePlatformOwner } from "./auth";
-import { colorField, featureList, mergeProblems, nameField, problemsField, settingsView } from "./org";
+import { featureList, mergeProblems, nameField, problemsField, settingsView } from "./org";
 import { objectId } from "./public";
 
 // Super admin: organizations banana aur ginti dekhna. Photo, note, phone ya kisi ka naam yahan se nahi nikalta.
@@ -15,11 +15,6 @@ export const platformRouter = Router();
 platformRouter.use(...requirePlatformOwner);
 
 const slugField = z.string("Add a short address.").trim().toLowerCase().regex(/^[a-z0-9](?:[a-z0-9-]{0,38}[a-z0-9])$/, "Use small letters, numbers and - in the address.");
-const domainField = z
-  .string().trim().toLowerCase().max(253)
-  .regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/, "Write the web address like water.example.com.")
-  .refine((d) => !d.endsWith(".vercel.app"), "Leave the web address empty to use the Paani Alert one.")
-  .nullable();
 
 type Counts = { _id: unknown; n: number };
 async function rows(orgs: OrgDoc[]): Promise<PlatformOrg[]> {
@@ -33,7 +28,7 @@ async function rows(orgs: OrgDoc[]): Promise<PlatformOrg[]> {
   const count = (list: Counts[], org: OrgDoc) => list.find((c) => String(c._id) === org.id)?.n ?? 0;
   const owned = new Set(owners.map(String));
   return orgs.map((o) => ({
-    id: o.id, slug: o.slug, name: o.name, domain: o.domains[0] ?? null, brandColor: o.brandColor, kinds: [...o.kinds], status: o.status,
+    id: o.id, slug: o.slug, name: o.name, kinds: [...o.kinds], status: o.status,
     featuresOn: onFeatures(o).length, featuresTotal: possibleFeatures(o.kinds).length,
     assets: count(assets, o), open: count(open, o), late: count(late, o), hasOwner: owned.has(o.id),
   }));
@@ -62,14 +57,14 @@ async function inviteOwner(org: OrgDoc, email: string, userId: OrgDoc["_id"]) {
   const { token } = await createInvite(org._id, { email, role: "org_owner", areaKeys: [] });
   await AuditLog.create({ orgId: org._id, userId, action: "owner_invited", data: { email } });
   const path = `/invite/${token}`;
-  const emailed = await sendEmail(email, `Set up ${org.name} on Paani Alert`, `Open this link to choose your password. It works for 7 days.\n\n${webUrl(org)}${path}`);
+  const emailed = await sendEmail(email, `Set up ${org.name} on Paani Alert`, `Open this link to choose your password. It works for 7 days.\n\n${webUrl}${path}`);
   return { path, emailed };
 }
 
 platformRouter.post("/orgs", async (req, res) => {
   const body = z
     .object({
-      name: nameField, slug: slugField, domain: domainField.default(null), brandColor: colorField, kinds: z.array(z.enum(KINDS)).min(1, "Choose what they look after."),
+      name: nameField, slug: slugField, kinds: z.array(z.enum(KINDS)).min(1, "Choose what they look after."),
       features: featureList.optional(), problems: problemsField.optional(), ownerEmail: emailField,
     })
     .parse(req.body);
@@ -78,7 +73,7 @@ platformRouter.post("/orgs", async (req, res) => {
   const allowed = body.features ? body.features.filter((f) => possible.includes(f)) : possible;
   const preset = kinds.flatMap((k) => PRESET_PROBLEMS[k]);
   const org = new Organization({
-    name: body.name, slug: body.slug, domains: body.domain ? [body.domain] : [], brandColor: body.brandColor, kinds, allowedFeatures: allowed, features: allowed, problems: preset,
+    name: body.name, slug: body.slug, kinds, allowedFeatures: allowed, features: allowed, problems: preset,
   });
   if (body.problems) org.set("problems", mergeProblems(org, body.problems));
   await org.save().catch(taken);
@@ -89,16 +84,10 @@ platformRouter.post("/orgs", async (req, res) => {
 platformRouter.patch("/orgs/:id", async (req, res) => {
   const org = await find(req.params.id);
   const body = z
-    .object({ name: nameField.optional(), brandColor: colorField.optional(), domain: domainField.optional(), allowedFeatures: featureList.optional(), problems: problemsField.optional() })
+    .object({ name: nameField.optional(), allowedFeatures: featureList.optional(), problems: problemsField.optional() })
     .parse(req.body);
   const before = settingsView(org);
   if (body.name) org.name = body.name;
-  if (body.brandColor) org.brandColor = body.brandColor;
-  // Pehla domain badalta hai, baqi (purane address) chalte rahte hain: lagi hui plates band na hon
-  if (body.domain !== undefined && body.domain !== (org.domains[0] ?? null)) {
-    if (!body.domain) throw new ApiError(400, "invalid", "Their plates already use this web address. Change it, do not empty it.");
-    org.domains = [body.domain, ...org.domains.filter((d) => d !== body.domain)];
-  }
   if (body.allowedFeatures) {
     const next = body.allowedFeatures.filter((f) => (possibleFeatures(org.kinds) as string[]).includes(f));
     const added = next.filter((f) => !org.allowedFeatures.includes(f));

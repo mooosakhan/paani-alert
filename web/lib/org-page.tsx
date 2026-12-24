@@ -3,7 +3,8 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { basePath } from "@/components/links";
-import { Brand, LoadingScreen, MessageScreen } from "@/components/ui";
+import { LoadingScreen } from "@/components/Loader";
+import { MessageScreen } from "@/components/ui";
 import { getOrg } from "./api";
 
 type Params = Promise<{ org: string }>;
@@ -17,10 +18,11 @@ export const orgTitle = (title: string) =>
 
 type Render<P> = (org: PublicOrg, base: string, key: string, params: P) => ReactNode | Promise<ReactNode>;
 
-// Organization ka har public safha: dhoondo, rang lagao, na mile to saaf paigham.
-export function OrgPage<P extends { org: string }>({ params, children }: { params: Promise<P>; children: Render<P> }) {
+// Organization ka har public safha: dhoondo, na mile to saaf paigham.
+// wait: intezar mein us safhe ki apni shakal.
+export function OrgPage<P extends { org: string }>({ params, wait = <LoadingScreen />, children }: { params: Promise<P>; wait?: ReactNode; children: Render<P> }) {
   return (
-    <Suspense fallback={<LoadingScreen />}>
+    <Suspense fallback={wait}>
       <Load params={params}>{children}</Load>
     </Suspense>
   );
@@ -43,5 +45,5 @@ async function Load<P extends { org: string }>({ params, children }: { params: P
     return problem;
   }
   if (!org) return <MessageScreen title="We could not find this page">Check that you opened the whole link, or scan the plate again.</MessageScreen>;
-  return <Brand color={org.brandColor}>{body}</Brand>;
+  return body;
 }

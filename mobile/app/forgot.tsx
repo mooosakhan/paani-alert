@@ -13,20 +13,20 @@ export default function Forgot() {
   const [id, setId] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
-  const { busy, error, run } = useAction();
-  const send = () => run(async () => (setId((await api<{ id: string }>("POST", "/auth/forgot", { email })).id), setCode("")));
+  const { busy, doing, error, run } = useAction();
+  const send = () => run(async () => (setId((await api<{ id: string }>("POST", "/auth/forgot", { email })).id), setCode("")), "send");
   const save = () =>
     run(async () => {
       await api("POST", "/auth/reset", { id, code, password });
       router.dismissTo({ pathname: "/sign-in", params: { reset: "1" } });
-    });
+    }, "save");
   if (id) {
     return (
       <AuthScreen title={t("Check your email")} text={t("We sent a 6-digit code to {email}.", { email: email.trim() })} onBack={() => setId(null)}
         foot={
           <>
-            <Button disabled={busy || code.length < 6 || !password} onPress={save}>{t("Save new password")}</Button>
-            <Button kind="soft" disabled={busy} onPress={send}>{t("Send a new code")}</Button>
+            <Button busy={doing === "save"} disabled={busy || code.length < 6 || !password} onPress={save}>{t("Save new password")}</Button>
+            <Button kind="soft" busy={doing === "send"} disabled={busy} onPress={send}>{t("Send a new code")}</Button>
           </>
         }>
         <CodeBoxes value={code} onChange={setCode} />
@@ -39,7 +39,7 @@ export default function Forgot() {
   return (
     <AuthScreen title={t("Reset your password")} text={t("Enter your email and we will send you a code.")} onBack={() => goBack("/sign-in")} foot={
       <>
-        <Button disabled={busy || !email.trim()} onPress={send}>{t("Send the code")}</Button>
+        <Button busy={busy} disabled={!email.trim()} onPress={send}>{t("Send the code")}</Button>
         <Button kind="soft" onPress={() => goBack("/sign-in")}>{t("Back to sign in")}</Button>
       </>
     }>

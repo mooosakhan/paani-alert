@@ -7,7 +7,9 @@ import { formatHours, formatWhen, targetAdjective, type ReportDetail, type Repor
 import { SendError } from "@/lib/client";
 import { staffApi, useAction, useApi } from "@/lib/staff";
 import { PhotoInput } from "../PhotoInput";
-import { ErrorText, Icon, SampleTag, Step, dashedButton, nightButton, outlineButton, primaryButton, roundLight, type StepState } from "../ui";
+import { Bone, Waiting } from "../Loader";
+import { ErrorText, Icon, Step, dashedButton, nightButton, outlineButton, primaryButton, roundLight, type StepState } from "../ui";
+import { ReportBones } from "./bones";
 import { AreaField, Loading, StaleNote, card, heading, timeLeft } from "./kit";
 import { useOrg } from "./Shell";
 import { useStaffPhoto } from "./useStaffPhoto";
@@ -22,14 +24,14 @@ export function ReportPage({ id }: { id: string }) {
         <h1 className="display mb-6 text-[44px]">We could not find this report</h1>
         <Link href="/dashboard" className={`${primaryButton} w-fit`}>Back to repairs</Link>
       </main>
-    ) : <Loading error={error} />;
+    ) : <Loading error={error} retry={reload}><ReportBones /></Loading>;
   }
   const { report: r, now } = data;
   const t = timeLeft(r.dueAt, now);
   const photo = r.resolvePhotoUrl ?? r.photoUrl;
   return (
     <main className="flex min-w-0 flex-1 gap-5 max-lg:flex-col max-lg:gap-3">
-      <section className="relative min-h-[360px] min-w-0 flex-1 overflow-hidden rounded-[40px] bg-primary max-md:rounded-[28px] lg:sticky lg:top-5 lg:h-[calc(100dvh-40px)]">
+      <section className="photo-wait relative min-h-[360px] min-w-0 flex-1 overflow-hidden rounded-[40px] bg-primary max-md:rounded-[28px] lg:sticky lg:top-5 lg:h-[calc(100dvh-40px)]">
         {photo ? (
           <Image src={photo} alt={r.resolvePhotoUrl ? "Photo of the repair" : "Photo sent with this report"} fill unoptimized className="object-cover" />
         ) : (
@@ -53,7 +55,6 @@ export function ReportPage({ id }: { id: string }) {
             {r.kind === "truck" ? r.asset.routeLabel : `Point ${r.asset.code}`}. Reported {formatHours(Date.parse(now) - Date.parse(r.createdAt))} ago by {people(r.affected)}.
             {r.reopenCount > 0 && ` Opened again ${r.reopenCount === 1 ? "once" : `${r.reopenCount} times`}.`}
           </p>
-          {r.isSample && <div className="mt-3 flex"><SampleTag /></div>}
         </div>
         <StaleNote error={error} />
         {r.isOpen && r.help && r.help.reason !== "unavailable" && <HelpCard r={r} onDone={reload} />}
@@ -94,7 +95,7 @@ function HelpCard({ r, onDone }: { r: StaffReport; onDone: () => Promise<void> }
           {help.partSentAt ? `${r.assigneeName ?? "The technician"} can see that ${part ? "the part" : "help"} is on its way.` : `The ${targetAdjective(r.targetHours)} clock is still running.`}
         </p>
         {!help.partSentAt && r.assigneeId && (
-          <button type="button" disabled={busy} onClick={() => run(async () => (await staffApi(`/manage/reports/${r.id}/part-sent`, "POST", {}), await onDone()))}
+          <button type="button" disabled={busy} aria-busy={busy} onClick={() => run(async () => (await staffApi(`/manage/reports/${r.id}/part-sent`, "POST", {}), await onDone()))}
             className={`${nightButton} h-14! text-base!`}>{part ? "The part is on its way" : "Help is on its way"}</button>
         )}
         {error && <div className="mt-3"><ErrorText>{error}</ErrorText></div>}
@@ -105,8 +106,8 @@ function HelpCard({ r, onDone }: { r: StaffReport; onDone: () => Promise<void> }
 
 function Assign({ r, onDone }: { r: StaffReport; onDone: () => Promise<void> }) {
   const org = useOrg();
-  const { data, error: loadError } = useApi<TeamPage>("/manage/team");
-  const { busy, error, run } = useAction();
+  const { data, error: loadError, reload } = useApi<TeamPage>("/manage/team");
+  const { busy, doing, error, run } = useAction();
   const team = (data?.team ?? []).filter((t) => t.role === "technician" && t.status === "active");
   const covers = (keys: string[]) => keys.includes(r.areaKey);
   team.sort((a, b) => Number(b.isAvailable) - Number(a.isAvailable) || Number(covers(b.areaKeys)) - Number(covers(a.areaKeys)) || a.openJobs - b.openJobs);
@@ -128,7 +129,7 @@ function Assign({ r, onDone }: { r: StaffReport; onDone: () => Promise<void> }) 
         <h2 className={heading}>{r.assigneeId ? "Who is going" : "Who should go?"}</h2>
         <p className="mt-1.5 text-base leading-[1.45] text-muted">{message}</p>
       </div>
-      {!data && <Loading error={loadError} />}
+      {!data && <Loading error={loadError} retry={reload}><Waiting className="space-y-2">{[0, 1, 2].map((i) => <Bone key={i} className="h-20 rounded-[28px]!" />)}</Waiting></Loading>}
       <ul className="flex flex-col gap-2">
         {team.map((t, i) => {
           const on = t.id === r.assigneeId;
@@ -141,9 +142,9 @@ function Assign({ r, onDone }: { r: StaffReport; onDone: () => Promise<void> }) 
                   {areaNames(t.areaKeys) || "No area"}, {!t.isAvailable ? "off today" : t.openJobs === 0 ? "free now" : `${t.openJobs} open ${t.openJobs === 1 ? "job" : "jobs"}`}
                 </span>
               </span>
-              <button type="button" disabled={busy || on} aria-pressed={on}
-                onClick={() => run(async () => (await staffApi(`/manage/reports/${r.id}/assign`, "POST", { assigneeId: t.id }), await onDone()))}
-                className={`flex h-[50px] flex-none items-center rounded-full px-[26px] text-base font-medium max-sm:px-5 ${on ? "bg-night text-white" : `cursor-pointer ${i === 0 && !r.assigneeId ? "bg-primary text-on-primary" : "bg-white"}`}`}>
+              <button type="button" disabled={busy || on} aria-pressed={on} aria-busy={doing === t.id}
+                onClick={() => run(async () => (await staffApi(`/manage/reports/${r.id}/assign`, "POST", { assigneeId: t.id }), await onDone()), t.id)}
+                className={`flex h-[50px] flex-none items-center gap-2 rounded-full px-[26px] text-base font-medium max-sm:px-5 ${on ? "bg-night text-white" : `cursor-pointer ${i === 0 && !r.assigneeId ? "bg-primary text-on-primary" : "bg-white"}`}`}>
                 {on ? "Assigned" : r.assigneeId ? "Give it to them" : "Assign"}
               </button>
             </li>
@@ -205,7 +206,7 @@ function CloseIt({ r, onDone }: { r: StaffReport; onDone: () => Promise<void> })
 
   if (!open) return <button type="button" onClick={() => setOpen(true)} className={outlineButton}>{answer ? "Write the answer" : "Mark it as fixed myself"}</button>;
   return (
-    <div className={`${card} flex flex-col gap-3`}>
+    <div className={`${card} rise flex flex-col gap-3`}>
       <h2 className={heading}>{answer ? "What should people know?" : "Show the repair"}</h2>
       <p className="text-base leading-[1.45] text-muted">Everyone who reported this will see it on their link.</p>
       {answer ? (
@@ -218,12 +219,12 @@ function CloseIt({ r, onDone }: { r: StaffReport; onDone: () => Promise<void> })
               <Image src={photo.photo.url} alt="Photo of the repair. Press to change it." fill unoptimized className="object-cover" />
             </button>
           ) : (
-            <button type="button" onClick={() => file.current?.click()} className={dashedButton}><Icon name="camera" />Add a photo of the repair</button>
+            <button type="button" onClick={() => file.current?.click()} disabled={photo.preparing} aria-busy={photo.preparing} className={dashedButton}><Icon name="camera" />Add a photo of the repair</button>
           )}
         </>
       )}
       <ErrorText>{error}</ErrorText>
-      <button type="button" disabled={busy || (answer ? !text.trim() : !photo.photo)} onClick={close} className={primaryButton}>{answer ? "Send the answer" : "Mark as fixed"}</button>
+      <button type="button" disabled={busy || (answer ? !text.trim() : !photo.photo)} aria-busy={busy} onClick={close} className={primaryButton}>{answer ? "Send the answer" : "Mark as fixed"}</button>
     </div>
   );
 }

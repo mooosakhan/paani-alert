@@ -10,7 +10,7 @@ export function BottomBar({ org, base, active }: { org: PublicOrg; base: string;
   return (
     <nav aria-label="Main" className="fixed bottom-4 left-1/2 z-20 flex w-[calc(100%-28px)] max-w-[452px] -translate-x-1/2 gap-2.5">
       <div className="flex h-16 flex-1 rounded-full bg-white p-1.5 shadow-float">
-        <Link href={map ? `${base}/map` : base || "/"} aria-current={active === "map" ? "page" : undefined} className={tab(active === "map")}>
+        <Link href={map ? `${base}/map` : base} aria-current={active === "map" ? "page" : undefined} className={tab(active === "map")}>
           {map ? <FilledIcon name="mapFill" /> : <Icon name="right" className="rotate-180" />}
           {map ? "Map" : "Home"}
         </Link>
@@ -19,7 +19,7 @@ export function BottomBar({ org, base, active }: { org: PublicOrg; base: string;
           My reports
         </Link>
       </div>
-      <Link href={base || "/"} aria-label="Open a plate code" className="flex size-16 flex-none items-center justify-center rounded-full bg-primary text-on-primary shadow-float">
+      <Link href={base} aria-label="Open a plate code" className="flex size-16 flex-none items-center justify-center rounded-full bg-primary text-on-primary shadow-float">
         <Icon name="scan" size={26} stroke={1.6} />
       </Link>
     </nav>

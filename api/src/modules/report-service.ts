@@ -83,7 +83,7 @@ async function tellManagers(report: ReportDoc, why: string) {
       Membership.find({ orgId: report.orgId, role: "manager", status: "active" }).populate<{ userId: { email: string } }>("userId", "email"),
     ]);
     if (!org || !asset) return;
-    const text = `${report.problemTitle} at ${asset.name}: ${why}.\n\n${webUrl(org)}/dashboard/reports/${report.id}`;
+    const text = `${report.problemTitle} at ${asset.name}: ${why}.\n\n${webUrl}/dashboard/reports/${report.id}`;
     await Promise.all(managers.map((m) => sendEmail(m.userId.email, `${asset.name}: ${why}`, text)));
   } catch (error) {
     console.error("notify failed", error);

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import type { Me } from "@paani/shared";
 import { send, SendError } from "./client";
 
@@ -28,6 +29,7 @@ export const forgetAll = () => cache.clear();
 export function useApi<T>(path: string | null, pollMs = 0) {
   const [state, setState] = useState<{ path: string | null; data?: T; error?: SendError }>({ path });
   const turn = useRef(0);
+  const [waited] = useState(() => !!path && !cache.has(path)); // pehli dafa aaya: animation sirf tab, wapas aane par nahi
 
   const reload = useCallback(async () => {
     if (!path) return;
@@ -57,18 +59,25 @@ export function useApi<T>(path: string | null, pollMs = 0) {
   }, [reload, pollMs]);
 
   const data = (state.path === path ? state.data : undefined) ?? (path ? (cache.get(path) as T | undefined) : undefined);
-  return { data, error: state.path === path ? state.error : undefined, reload };
+  return { data, error: state.path === path ? state.error : undefined, reload, waited };
 }
 
-// Button dabane ka kaam: do dafa na chale, aur ghalti ka paigham mile
+// Button dabane ka kaam: do dafa na chale, aur ghalti ka paigham mile.
+// doing: kaunsa button ghoome, jab aik safhe par kai hon (run ka doosra hissa).
+// go: doosre safhe par jao. Naya safha aane tak button ghoomta rahe, beech mein wapas "Sign in" na ho jaye.
 export function useAction() {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
+  const [doing, setDoing] = useState("");
+  const [leaving, startLeaving] = useTransition();
   const [error, setError] = useState("");
   const lock = useRef(false);
-  const run = useCallback(async (work: () => Promise<unknown>) => {
+  const go = useCallback((href: string) => startLeaving(() => router.replace(href)), [router]);
+  const run = useCallback(async (work: () => Promise<unknown>, key = "") => {
     if (lock.current) return false;
     lock.current = true;
     setBusy(true);
+    setDoing(key);
     setError("");
     try {
       await work();
@@ -82,7 +91,8 @@ export function useAction() {
       setBusy(false);
     }
   }, []);
-  return { busy, error, setError, run };
+  const working = busy || leaving;
+  return { busy: working, doing: working ? doing : null, error, setError, run, go };
 }
 
 export const homeFor = (me: Pick<Me, "role">) => (me.role === "platform_owner" ? "/platform" : me.role === "technician" ? "/tech" : "/dashboard");

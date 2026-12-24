@@ -12,7 +12,7 @@ export type Me = {
   areaKeys: string[];
   isAvailable: boolean;
   org: {
-    slug: string; name: string; brandColor: string; kinds: Kind[]; domain: string | null; status: OrgStatus;
+    slug: string; name: string; kinds: Kind[]; status: OrgStatus;
     features: Feature[]; areas: Area[];
   } | null;
 };
@@ -74,11 +74,11 @@ export type Insights = {
 export type TechHome = { now: string; isAvailable: boolean; jobs: StaffReport[]; done: StaffReport[] };
 
 export type OrgSettings = {
-  slug: string; name: string; domain: string | null; brandColor: string; kinds: Kind[]; status: OrgStatus;
+  slug: string; name: string; kinds: Kind[]; status: OrgStatus;
   allowedFeatures: Feature[]; features: Feature[]; areas: Area[]; problems: Problem[];
 };
 export type PlatformOrg = {
-  id: string; slug: string; name: string; domain: string | null; brandColor: string; kinds: Kind[]; status: OrgStatus;
+  id: string; slug: string; name: string; kinds: Kind[]; status: OrgStatus;
   featuresOn: number; featuresTotal: number; assets: number; open: number; late: number; hasOwner: boolean;
 };
 
@@ -103,11 +103,10 @@ export type RequestGroupView = {
 export type RequestsPage = { offer: Offer; groups: RequestGroupView[] };
 export type PublicRequest = {
   offer: Offer; need: string;
-  now: string; orgSlug: string; orgName: string; brandColor: string; kind: Kind; areaName: string; landmark: string; people: string; count: number;
+  now: string; orgSlug: string; orgName: string; kind: Kind; areaName: string; landmark: string; people: string; count: number;
   status: RequestStatus; reason: string | null; steps: { status: RequestStatus; at: string }[]; pointCode: string | null;
 };
 export type PublicMap = { now: string; pins: Pin[] };
 
-export const BRAND_COLORS = [["Blue", "#2459F2"], ["Plum", "#7A3E9D"], ["Slate", "#3A4A6B"], ["Brown", "#7B4B2A"], ["Leaf", "#3F7D20"]] as const;
 export const TARGETS = [4, 24, 72, 168] as const;
 export const MIN_PASSWORD = 10;

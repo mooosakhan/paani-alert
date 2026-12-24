@@ -3,21 +3,21 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { possibleFeatures, PRESET_PROBLEMS, textOn, type Feature, type Kind, type OrgSettings, type PlatformOrg } from "@paani/shared";
+import { possibleFeatures, PRESET_PROBLEMS, type Feature, type Kind, type OrgSettings, type PlatformOrg } from "@paani/shared";
 import { staffApi, useAction, useApi } from "@/lib/staff";
 import { ErrorText, Icon, Logo, Tag, outlineButton, primaryButton } from "../ui";
+import { OrgsBones, SplitBones } from "./bones";
 import { Loading, Segments, StaleNote, TextField, fieldLabel } from "./kit";
 import { FeatureEditor, KIND_TEXT, ProblemEditor, ScanPreview, type ProblemDraft } from "./OrgEditors";
-import { ColorPick } from "./Plates";
 import { useSignOut } from "./Shell";
 import { InviteLink } from "./Team";
 
 const COUNT = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
 export function Orgs() {
-  const { data, error } = useApi<{ orgs: PlatformOrg[] }>("/platform/orgs", 30_000);
-  const signOut = useSignOut();
-  if (!data) return <Loading error={error} />;
+  const { data, error, reload } = useApi<{ orgs: PlatformOrg[] }>("/platform/orgs", 30_000);
+  const { signOut, leaving } = useSignOut();
+  if (!data) return <Loading error={error} retry={reload}><OrgsBones /></Loading>;
   const { orgs } = data;
   const thing = (o: PlatformOrg) => `${o.assets} ${o.kinds.length > 1 ? "points and trucks" : o.kinds[0] === "truck" ? (o.assets === 1 ? "tanker truck" : "tanker trucks") : o.assets === 1 ? "water point" : "water points"}`;
   return (
@@ -25,7 +25,7 @@ export function Orgs() {
       <header className="flex h-[76px] items-center justify-between rounded-full bg-white pr-2.5 pl-7 max-md:h-[68px] max-md:pl-5">
         <Logo />
         <span className="flex items-center gap-2">
-          <button type="button" onClick={signOut} className="h-11 cursor-pointer px-3 text-base font-medium text-muted">Sign out</button>
+          <button type="button" disabled={leaving} aria-busy={leaving} onClick={signOut} className="loose h-11 cursor-pointer px-3 text-base font-medium text-muted">Sign out</button>
           <span className="flex h-14 items-center rounded-full bg-night px-[26px] text-base font-medium whitespace-nowrap text-white max-sm:hidden">Platform owner</span>
         </span>
       </header>
@@ -33,7 +33,7 @@ export function Orgs() {
         <div className="flex flex-wrap items-end justify-between gap-[30px] max-md:px-2">
           <div>
             <h1 className="display text-[60px] max-md:text-[40px]">One product,<br />{(COUNT[orgs.length] ?? orgs.length).toString().toLowerCase()} {orgs.length === 1 ? "organization" : "organizations"}</h1>
-            <p className="mt-4 text-lg leading-[1.45] text-muted max-md:text-base">Each has its own name, colour, problems and features. Nobody sees another organization.</p>
+            <p className="mt-4 text-lg leading-[1.45] text-muted max-md:text-base">Each has its own name, problems and features. Nobody sees another organization.</p>
           </div>
           <Link href="/platform/orgs/new" className={primaryButton}><Icon name="plus" size={21} />Add an organization</Link>
         </div>
@@ -46,8 +46,8 @@ export function Orgs() {
                 <tr key={o.id}>
                   <th className="py-3 pr-4 text-left font-normal">
                     <Link href={`/platform/orgs/${o.id}`} className="flex items-center gap-4">
-                      <span className="flex size-[60px] flex-none items-center justify-center rounded-[20px]" style={{ background: o.brandColor, color: textOn(o.brandColor) }}><Icon name={o.kinds.includes("water_point") ? "drop" : "truck"} size={26} /></span>
-                      <span><span className="block text-[19px] leading-tight font-medium tracking-[-0.02em]">{o.name}</span><span className="block text-[15px] leading-[1.45] text-muted">{o.domain ?? `/o/${o.slug}`}</span></span>
+                      <span className="flex size-[60px] flex-none items-center justify-center rounded-[20px] bg-primary text-on-primary"><Icon name={o.kinds.includes("water_point") ? "drop" : "truck"} size={26} /></span>
+                      <span><span className="block text-[19px] leading-tight font-medium tracking-[-0.02em]">{o.name}</span><span className="block text-[15px] leading-[1.45] text-muted">{`/o/${o.slug}`}</span></span>
                     </Link>
                   </th>
                   <td className="pr-4">{thing(o)}</td>
@@ -72,7 +72,7 @@ export function OrgSetup({ id }: { id: string }) {
   const fresh = id === "new";
   const { data, error, reload } = useApi<Detail>(fresh ? null : `/platform/orgs/${id}`);
   if (fresh) return <Editor />;
-  if (!data) return <Loading error={error} />;
+  if (!data) return <Loading error={error} retry={reload}><div className="flex p-5 max-md:p-3"><SplitBones form /></div></Loading>;
   return <Editor detail={data} reload={reload} />;
 }
 
@@ -83,7 +83,7 @@ function Editor({ detail, reload }: { detail?: Detail; reload?: () => Promise<vo
   const s = detail?.settings;
   const [tab, setTab] = useState<"basics" | "features" | "problems">("basics");
   const [draft, setDraft] = useState({
-    name: s?.name ?? "", slug: s?.slug ?? "", domain: s?.domain ?? "", brandColor: s?.brandColor ?? "#2459F2", kinds: s?.kinds ?? (["water_point"] as Kind[]), ownerEmail: "",
+    name: s?.name ?? "", slug: s?.slug ?? "", kinds: s?.kinds ?? (["water_point"] as Kind[]), ownerEmail: "",
     allowed: s?.allowedFeatures ?? possibleFeatures(["water_point"]), problems: s ? (s.problems as ProblemDraft[]) : presets(["water_point"]),
   });
   const [slugTouched, setSlugTouched] = useState(!!s);
@@ -105,13 +105,12 @@ function Editor({ detail, reload }: { detail?: Detail; reload?: () => Promise<vo
     run(async () => {
       if (!detail) {
         const made = await staffApi<{ invite: { path: string; emailed: boolean } }>("/platform/orgs", "POST", {
-          name: draft.name, slug: draft.slug, domain: draft.domain.trim() || null, brandColor: draft.brandColor, kinds: draft.kinds, features: draft.allowed, problems, ownerEmail: draft.ownerEmail,
+          name: draft.name, slug: draft.slug, kinds: draft.kinds, features: draft.allowed, problems, ownerEmail: draft.ownerEmail,
         });
         setInvite({ ...made.invite, email: draft.ownerEmail });
       } else {
         await staffApi(`/platform/orgs/${detail.org.id}`, "PATCH", {
           name: draft.name, allowedFeatures: draft.allowed, problems,
-          ...(draft.brandColor !== s!.brandColor && { brandColor: draft.brandColor }), ...((draft.domain.trim() || null) !== s!.domain && { domain: draft.domain.trim() || null }),
         });
         await reload!();
         setDone("Saved");
@@ -149,9 +148,6 @@ function Editor({ detail, reload }: { detail?: Detail; reload?: () => Promise<vo
                 <TextField label="Organization name" maxLength={60} value={draft.name}
                   onChange={(e) => change({ name: e.target.value, ...(!slugTouched && { slug: e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) }) })} />
                 <TextField label="Short address" maxLength={40} disabled={!!detail} value={draft.slug} onChange={(e) => (setSlugTouched(true), change({ slug: e.target.value }))} hint={`${window.location.host}/o/${draft.slug || "name"}`} />
-                <TextField label="Their own web address (optional)" placeholder="water.example.com" value={draft.domain} onChange={(e) => change({ domain: e.target.value })} hint="Their QR plates open this address. Connect it in Vercel and DNS too." />
-                <ColorPick label="Colour" value={draft.brandColor} onChange={(brandColor) => change({ brandColor })} />
-                <p className="-mt-3 text-sm text-muted">Red, amber and teal are kept for broken, in repair and fixed.</p>
                 {!detail && <TextField label="Owner's email" type="email" value={draft.ownerEmail} onChange={(e) => change({ ownerEmail: e.target.value })} placeholder="owner@example.com" hint="They choose their own password from the invite." />}
               </>
             )}
@@ -160,7 +156,7 @@ function Editor({ detail, reload }: { detail?: Detail; reload?: () => Promise<vo
             <ErrorText>{error}</ErrorText>
             <div className="flex items-center justify-between gap-4 pt-2 lg:mt-auto">
               <span role="status" className="text-[15px] text-muted">{done || `${draft.allowed.filter((f: Feature) => possible.includes(f)).length} of ${possible.length} features on`}</span>
-              <button type="button" disabled={busy} onClick={save} className={primaryButton}>{detail ? "Save" : "Create and invite the owner"}</button>
+              <button type="button" disabled={busy} aria-busy={busy} onClick={save} className={primaryButton}>{detail ? "Save" : "Create and invite the owner"}</button>
             </div>
             {detail && <Access detail={detail} reload={reload!} onInvite={setInvite} />}
           </>
@@ -174,25 +170,25 @@ function Editor({ detail, reload }: { detail?: Detail; reload?: () => Promise<vo
 function Access({ detail: { org }, reload, onInvite }: { detail: Detail; reload: () => Promise<void>; onInvite: (i: { path: string; emailed: boolean; email: string }) => void }) {
   const [email, setEmail] = useState("");
   const [sure, setSure] = useState(false);
-  const { busy, error, run } = useAction();
+  const { busy, doing, error, run } = useAction();
   const paused = org.status === "suspended";
   return (
     <div className="flex flex-col gap-4 border-t border-[#E6E9EC] pt-6">
-      <form className="flex items-end gap-2.5" onSubmit={(e) => (e.preventDefault(), void run(async () => onInvite({ ...(await staffApi<{ path: string; emailed: boolean }>(`/platform/orgs/${org.id}/owner-invite`, "POST", { email })), email })))}>
+      <form className="flex items-end gap-2.5" onSubmit={(e) => (e.preventDefault(), void run(async () => onInvite({ ...(await staffApi<{ path: string; emailed: boolean }>(`/platform/orgs/${org.id}/owner-invite`, "POST", { email })), email }), "invite"))}>
         <div className="flex-1"><TextField label={org.hasOwner ? "Invite another owner" : "The owner has not joined yet. Invite again"} type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="owner@example.com" /></div>
-        <button type="submit" disabled={busy} className={`${outlineButton} h-[54px]! text-base!`}>Invite</button>
+        <button type="submit" disabled={busy} aria-busy={doing === "invite"} className={`${outlineButton} h-[54px]! text-base!`}>Invite</button>
       </form>
       {sure ? (
         <div className="rounded-[28px] bg-field p-5">
           <p className="text-lg font-medium">Pause {org.name}?</p>
           <p className="mt-1 text-[15px] leading-[1.45] text-muted">Staff cannot sign in and new reports stop. Links to old reports still work, and nothing is deleted.</p>
           <div className="mt-3 flex gap-2.5">
-            <button type="button" disabled={busy} onClick={() => run(async () => (await staffApi(`/platform/orgs/${org.id}/suspend`, "POST", {}), await reload(), setSure(false)))} className={`${primaryButton} h-[50px]! text-base!`}>Yes, pause it</button>
+            <button type="button" disabled={busy} aria-busy={doing === ""} onClick={() => run(async () => (await staffApi(`/platform/orgs/${org.id}/suspend`, "POST", {}), await reload(), setSure(false)))} className={`${primaryButton} h-[50px]! text-base!`}>Yes, pause it</button>
             <button type="button" onClick={() => setSure(false)} className={`${outlineButton} h-[50px]! bg-white! text-base!`}>Keep it running</button>
           </div>
         </div>
       ) : (
-        <button type="button" disabled={busy} onClick={() => (paused ? run(async () => (await staffApi(`/platform/orgs/${org.id}/activate`, "POST", {}), await reload())) : setSure(true))} className={`${outlineButton} h-[50px]! self-start text-base!`}>
+        <button type="button" disabled={busy} aria-busy={doing === ""} onClick={() => (paused ? run(async () => (await staffApi(`/platform/orgs/${org.id}/activate`, "POST", {}), await reload())) : setSure(true))} className={`${outlineButton} h-[50px]! self-start text-base!`}>
           {paused ? "Turn it on again" : "Pause this organization"}
         </button>
       )}

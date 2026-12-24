@@ -3,7 +3,9 @@ import { useState } from "react";
 import { Alert, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabBar, useFoot } from "@/components/TabBar";
-import { Button, C, Dot, ErrorText, Icon, Round, Title, Txt } from "@/components/ui";
+import { Retry, RowBones } from "@/components/Loader";
+import { Rise } from "@/components/motion";
+import { BLUE, C, Dot, Icon, Round, Title, Txt } from "@/components/ui";
 import { WebPage } from "@/components/WebPage";
 import { useT } from "@/lib/i18n";
 import { useJobs } from "@/lib/jobs";
@@ -49,6 +51,7 @@ function GuestMap() {
   const { top } = useSafeAreaInsets();
   const foot = useFoot();
   const { place, orgs, error, choose, reload } = usePlace();
+  const [waited] = useState(!orgs);
   const maps = orgs?.filter((o) => o.features.includes("publicMap"));
   return (
     <View style={{ flex: 1, paddingTop: top, paddingBottom: foot, backgroundColor: C.page }}>
@@ -68,15 +71,17 @@ function GuestMap() {
         <ScrollView contentContainerStyle={{ paddingHorizontal: 12, paddingTop: 14, paddingBottom: 84, gap: 8 }}>
           <View style={{ alignItems: "flex-end", paddingBottom: 8 }}><Round icon="person" label={t("Profile")} onPress={() => router.push("/profile")} /></View>
           {maps && maps.length > 0 && <Title style={{ paddingHorizontal: 8, marginBottom: 14 }}>{t("Who looks after your water?")}</Title>}
-          {maps?.map((o) => (
-            <Pressable key={o.slug} accessibilityRole="button" onPress={() => choose(o)} style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: 12, borderRadius: 28, backgroundColor: C.white }}>
-              <View style={{ width: 60, height: 60, borderRadius: 20, backgroundColor: o.brandColor, alignItems: "center", justifyContent: "center" }}><Icon name="drop" size={26} color="#fff" /></View>
+          {maps?.map((o, i) => (
+            <Rise key={o.slug} when={waited} delay={i * 50}>
+            <Pressable accessibilityRole="button" onPress={() => choose(o)} style={{ flexDirection: "row", alignItems: "center", gap: 14, padding: 12, borderRadius: 28, backgroundColor: C.white }}>
+              <View style={{ width: 60, height: 60, borderRadius: 20, backgroundColor: BLUE, alignItems: "center", justifyContent: "center" }}><Icon name="drop" size={26} color="#fff" /></View>
               <Txt size={18} weight={500} style={{ flex: 1 }}>{o.name}</Txt>
               <Dot icon="next" back={C.field} color={C.ink} />
             </Pressable>
+            </Rise>
           ))}
-          {!orgs && !error && <Txt color={C.muted} style={{ padding: 8 }}>{t("Loading...")}</Txt>}
-          {!orgs && error && <><ErrorText>{error}</ErrorText><Button onPress={() => void reload()}>{t("Try again")}</Button></>}
+          {!orgs && !error && <RowBones />}
+          {!orgs && error && <Retry page error={error} reload={reload} />}
         </ScrollView>
       )}
       <TabBar on="map" />

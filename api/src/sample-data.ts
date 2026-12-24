@@ -1,5 +1,5 @@
 // SAMPLE DATA. Yeh Saylani ka asli data nahi. Naam aur waqt asli jaise hain, magar points, log aur reports sab farzi hain.
-// Is liye har point, truck aur report par isSample: true hai, aur screen par "Sample data" likha aata hai. Saylani ke asli plants yahan nahi: npm run import-plants.
+// Is liye har point, truck aur report par isSample: true hai. Screen par yeh likha nahi aata. Saylani ke asli plants yahan nahi: npm run import-plants.
 import { FEATURE_KEYS, FEATURES, PRESET_PROBLEMS, type Kind, type Offer, type PEOPLE_RANGES } from "@paani/shared";
 import { randomToken } from "./lib/crypto";
 import { putPhoto } from "./lib/storage";
@@ -16,12 +16,12 @@ type Past = [code: string, problem: string, hoursAgo: number, fixedAfter: number
 type Ask = [area: string, landmark: string, people: (typeof PEOPLE_RANGES)[number], source: string, hoursAgo: number, need?: string];
 
 type Sample = {
-  name: string; slug: string; domains: string[]; kind: Kind; brandColor: string; areas: [string, string][]; offer?: Offer;
+  name: string; slug: string; kind: Kind; areas: [string, string][]; offer?: Offer;
   points?: Point[]; trucks?: Truck[]; people: Person[]; reports: Past[]; asks: Ask[];
 };
 
 const SAYLANI: Sample = {
-  name: "Saylani", slug: "saylani", domains: ["saylani.musakhan.tech"], kind: "water_point", brandColor: "#2459F2",
+  name: "Saylani", slug: "saylani", kind: "water_point",
   areas: [
     ["korangi", "Korangi"], ["lyari", "Lyari"], ["orangi", "Orangi"], ["baldia", "Baldia"], ["landhi", "Landhi"],
     ["malir", "Malir"], ["nazimabad", "Nazimabad"], ["gulshan", "Gulshan-e-Iqbal"],
@@ -67,7 +67,7 @@ const SAYLANI: Sample = {
 };
 
 const TANKERS: Sample = {
-  name: "Sample Tankers", slug: "tankers", domains: [], kind: "truck", brandColor: "#7A3E9D",
+  name: "City Tankers", slug: "tankers", kind: "truck",
   areas: [["korangi", "Korangi"], ["landhi", "Landhi"], ["malir", "Malir"]],
   trucks: [
     ["KHI-014", "Truck KHI-014", "korangi", "Korangi route", "Driver 2"],
@@ -83,10 +83,10 @@ const TANKERS: Sample = {
   asks: [["malir", "Colony gate 2, Malir", "Under 100", "No water since Monday", 5]],
 };
 
-// Tayaba Organisation (tayaba.org) ka test. Un ki ijazat abhi nahi li. Nakli kaam sirf Sample Point par.
+// Tayaba Organisation (tayaba.org) ka test. Un ki ijazat abhi nahi li. Nakli kaam sirf TW-001 par.
 // Areas woh zile hain jahan un ki apni report ya website kaam batati hai: data/tayaba-areas.csv. Un ki facilities: npm run import-plants -- tayaba
 const TAYABA: Sample = {
-  name: "Tayaba", slug: "tayaba", domains: [], kind: "water_point", brandColor: "#3F7D20",
+  name: "Tayaba", slug: "tayaba", kind: "water_point",
   offer: { name: "water facility", short: "facility", choices: ["Solar water point", "H2O Wheels", "Not sure"] },
   areas: [
     ["bahawalnagar", "Bahawalnagar"], ["bahawalpur", "Bahawalpur"], ["dadu", "Dadu"], ["ghotki", "Ghotki"], ["jacobabad", "Jacobabad"],
@@ -96,7 +96,7 @@ const TAYABA: Sample = {
     ["umerkot", "Umerkot"],
     ["other", "Another district"],
   ],
-  points: [["TW-001", "Sample Point", "tharparkar", 24.7436, 69.8061]],
+  points: [["TW-001", "School Road, Tharparkar", "tharparkar", 24.7436, 69.8061]],
   people: [
     ["owner@tayaba.test", "Demo Owner", "org_owner", []],
     ["manager@tayaba.test", "Demo Manager", "manager", []],
@@ -104,9 +104,9 @@ const TAYABA: Sample = {
   ],
   reports: [["TW-001", "power", 310, 41, 6], ["TW-001", "leak", 120, 22, 3], ["TW-001", "no_water", 9, null, 4]],
   asks: [
-    ["tharparkar", "Sample village, near the school", "100 to 500", "A well, two hours on foot", 52, "Solar water point"],
-    ["tharparkar", "Sample village, by the mosque", "Under 100", "The same well", 20, "H2O Wheels"],
-    ["rajanpur", "Sample village, main road", "Over 500", "Hand pump, salty water", 31, "Solar water point"],
+    ["tharparkar", "Near the village school", "100 to 500", "A well, two hours on foot", 52, "Solar water point"],
+    ["tharparkar", "By the village mosque", "Under 100", "The same well", 20, "H2O Wheels"],
+    ["rajanpur", "Main road, near the bus stop", "Over 500", "Hand pump, salty water", 31, "Solar water point"],
   ],
 };
 
@@ -118,11 +118,11 @@ const daytime = (d: Date) => {
 
 type Pictures = { before: Buffer; after: Buffer };
 
-async function addSample(s: Sample, passwordHash: string, local: boolean, pictures?: Pictures): Promise<OrgDoc> {
+async function addSample(s: Sample, passwordHash: string, pictures?: Pictures): Promise<OrgDoc> {
   const features = FEATURE_KEYS.filter((f) => (FEATURES[f] as readonly string[]).includes(s.kind));
   const problems = PRESET_PROBLEMS[s.kind];
   const org = await Organization.create({
-    name: s.name, slug: s.slug, status: "active", domains: local ? [...s.domains, `${s.slug}.localhost`] : s.domains, kinds: [s.kind], brandColor: s.brandColor,
+    name: s.name, slug: s.slug, status: "active", kinds: [s.kind],
     allowedFeatures: features, features, offer: s.offer ?? null, areas: s.areas.map(([key, name]) => ({ key, name })), problems,
   });
   const orgId = org._id;
@@ -184,18 +184,17 @@ async function addSample(s: Sample, passwordHash: string, local: boolean, pictur
 
 const SAMPLE_ADMIN = "admin@paani.test";
 
-// local: computer par saylani.localhost:3000 bhi chale, asli domain ki tarah
 export async function addSampleData(password: string, { local = false, pictures }: { local?: boolean; pictures?: Pictures } = {}) {
   const hash = await hashPassword(password);
   // Super admin namoona sirf computer par. Live par: npm run create-owner
   if (local) await User.create({ email: SAMPLE_ADMIN, fullName: "Demo Super Admin", passwordHash: hash, isPlatformOwner: true });
   return {
-    saylani: await addSample(SAYLANI, hash, local, pictures), tankers: await addSample(TANKERS, hash, local, pictures), tayaba: await addSample(TAYABA, hash, local, pictures),
+    saylani: await addSample(SAYLANI, hash, pictures), tankers: await addSample(TANKERS, hash, pictures), tayaba: await addSample(TAYABA, hash, pictures),
   };
 }
 // Jis database mein baqi sample pehle se ho us mein sirf Tayaba
 export async function addTayaba(password: string, { local = false, pictures }: { local?: boolean; pictures?: Pictures } = {}) {
-  return addSample(TAYABA, await hashPassword(password), local, pictures);
+  return addSample(TAYABA, await hashPassword(password), pictures);
 }
 export const hasTayaba = async () => !!(await Organization.exists({ slug: TAYABA.slug })) || !!(await User.exists({ email: { $in: TAYABA.people.map(([email]) => email) } }));
 

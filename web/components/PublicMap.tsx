@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import { getPublic } from "@/lib/client";
 import { BottomBar } from "./BottomBar";
 import { assetPath } from "./links";
+import { Spinner } from "./Loader";
 import { PIN_PHOTO, PinMap } from "./PinMap";
 import { Icon, Tag, TimeTicks, primaryButton, roundLight, roundNight } from "./ui";
 import { Glass, type Water } from "./icons";
@@ -75,6 +76,7 @@ export function PublicMap({ org, base, first, app = false, jobs }: { org: Public
       <div className="absolute inset-0"><PinMap pins={shown} selected={pin?.id ?? null} onSelect={setPicked} me={me} bottom={app ? 200 : 380} photos /></div>
       <div className={`absolute inset-x-3.5 z-10 flex flex-col sm:right-auto sm:w-[420px] ${app ? "top-2 gap-2" : "top-3.5 gap-2.5"}`}>
         <div className="flex gap-2">
+          {!app && <Link href={base} aria-label={`Back to ${org.name}`} className={`${roundLight} size-[54px]! shadow-[0_6px_18px_rgba(16,20,24,.10)]`}><Icon name="back" /></Link>}
           <label className={`flex ${app ? "h-11" : "h-[54px]"} min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-5 shadow-[0_6px_18px_rgba(16,20,24,.10)]`}>
             <Icon name="search" size={20} />
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search water points" aria-label="Search water points" className="min-w-0 flex-1 bg-transparent text-base outline-none!" />
@@ -87,9 +89,9 @@ export function PublicMap({ org, base, first, app = false, jobs }: { org: Public
             <button key={key} type="button" aria-pressed={show === key} onClick={() => setShow(key)} className={`${app ? "h-9 px-3.5 text-[13px]" : "h-11 px-4 text-sm"} flex-none cursor-pointer rounded-full font-medium shadow-[0_4px_14px_rgba(16,20,24,.09)] ${show === key ? "bg-night text-white" : "bg-white"}`}>{text}</button>
           ))}
         </div>
-        {(message || shown.length === 0) && <p role="status" className="self-start rounded-full bg-white px-5 py-3 text-[15px] font-medium shadow-float">{message || "Nothing matches. Try another area."}</p>}
+        {(message || shown.length === 0) && <p role="status" className="rise flex items-center gap-2.5 self-start rounded-full bg-white px-5 py-3 text-[15px] font-medium shadow-float">{message === FINDING && <Spinner className="text-primary" />}{message || "Nothing matches. Try another area."}</p>}
       </div>
-      {pin && (app ? <AppPinCard pin={pin} now={now} base={base} distance={me && km(me, pin)} jobs={jobs} /> : <PinCard pin={pin} now={now} base={base} distance={me && km(me, pin)} />)}
+      {pin && (app ? <AppPinCard key={pin.id} pin={pin} now={now} base={base} distance={me && km(me, pin)} jobs={jobs} /> : <PinCard key={pin.id} pin={pin} now={now} base={base} distance={me && km(me, pin)} />)}
       {!app && <BottomBar org={org} base={base} active="map" />}
     </main>
   );
@@ -113,7 +115,7 @@ function AppPinCard({ pin, now, base, distance, jobs }: CardProps & { jobs?: str
   const left = open ? Date.parse(open.dueAt) - Date.parse(now) : 0;
   const unsafe = open?.problemKey === UNSAFE;
   return (
-    <section aria-label={pin.name} className="absolute inset-x-3.5 bottom-[70px] z-10 mx-auto max-w-[452px] rounded-[26px] bg-white p-3 pt-5 shadow-[0_12px_34px_rgba(16,20,24,.13)]">
+    <section aria-label={pin.name} className="rise absolute inset-x-3.5 bottom-[70px] z-10 mx-auto max-w-[452px] rounded-[26px] bg-white p-3 pt-5 shadow-[0_12px_34px_rgba(16,20,24,.13)]">
       <div className="flex items-center gap-3 pl-1.5">
         <div className="min-w-0 flex-1">
           <h2 className="truncate text-[17px] leading-[1.25] font-medium tracking-[-0.02em]">{pin.name}</h2>
@@ -130,7 +132,7 @@ function AppPinCard({ pin, now, base, distance, jobs }: CardProps & { jobs?: str
           <Link href={assetPath(base, pin.code)} prefetch={!jobs} className={`${primaryButton} h-11! px-5! text-sm!`}>{jobs ? "Open your job" : unsafe ? "See the warning" : open ? "See the report" : "Report a problem"}</Link>
         )}
       </div>
-      <span className="absolute -top-3 left-4 flex gap-1.5"><Tag tone={TEXT[pin.status][1]}>{TEXT[pin.status][0]}</Tag>{pin.isSample && <Tag tone="repair">Sample data</Tag>}</span>
+      <span className="absolute -top-3 left-4 flex gap-1.5"><Tag tone={TEXT[pin.status][1]}>{TEXT[pin.status][0]}</Tag></span>
     </section>
   );
 }
@@ -142,7 +144,7 @@ function PinCard({ pin, now, base, distance }: CardProps) {
   const own = open?.photoUrl;
   const photos = [own ?? PIN_PHOTO[pin.status], "/images/station.jpg", "/images/wall.jpg"];
   return (
-    <section aria-label={pin.name} className="absolute inset-x-3.5 bottom-[92px] z-10 mx-auto max-w-[452px] rounded-[32px] bg-white px-4 pt-[18px] pb-4 shadow-[0_12px_34px_rgba(16,20,24,.13)] sm:right-auto sm:left-3.5 sm:mx-0 sm:w-[400px]">
+    <section aria-label={pin.name} className="rise absolute inset-x-3.5 bottom-[92px] z-10 mx-auto max-w-[452px] rounded-[32px] bg-white px-4 pt-[18px] pb-4 shadow-[0_12px_34px_rgba(16,20,24,.13)] sm:right-auto sm:left-3.5 sm:mx-0 sm:w-[400px]">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <h2 className="display truncate text-[25px]">{pin.name}</h2>
@@ -177,7 +179,7 @@ function PinCard({ pin, now, base, distance }: CardProps) {
         </div>
       </div>
       <Link href={assetPath(base, pin.code)} className={`${primaryButton} mt-2.5 h-[54px]! text-base!`}>{unsafe ? "See the warning" : open ? "See the report" : "Report a problem"}</Link>
-      <span className="absolute -top-3 left-4 flex gap-1.5"><Tag tone={TEXT[pin.status][1]}>{TEXT[pin.status][0]}</Tag>{pin.isSample && <Tag tone="repair">Sample data</Tag>}</span>
+      <span className="absolute -top-3 left-4 flex gap-1.5"><Tag tone={TEXT[pin.status][1]}>{TEXT[pin.status][0]}</Tag></span>
     </section>
   );
 }

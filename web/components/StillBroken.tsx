@@ -81,13 +81,13 @@ export function StillBroken({ token, track, onBack, onFollow }: { token: string;
                 <button key={key} type="button" aria-pressed={reason === key} onClick={() => setReason(key)} className={chip(reason === key)}>{label}</button>
               ))}
             </div>
-            <button type="button" onClick={() => fileInput.current?.click()} disabled={sending || photo.preparing} className={`mt-3.5 ${dashedButton}`}>
+            <button type="button" onClick={() => fileInput.current?.click()} disabled={sending || photo.preparing} aria-busy={photo.preparing} className={`mt-3.5 ${dashedButton}`}>
               <Icon name={photo.photo ? "check" : "camera"} />
               {photo.preparing ? "Getting it ready..." : photo.photo ? "New photo added" : "Add a new photo (optional)"}
             </button>
             <Actions>
               <ErrorText>{error}</ErrorText>
-              <button type="button" onClick={send} disabled={sending || photo.preparing} className={primaryButton}>{sending ? "Sending..." : "Open my report again"}</button>
+              <button type="button" onClick={send} disabled={sending || photo.preparing} aria-busy={sending} className={primaryButton}>{sending ? "Sending..." : "Open my report again"}</button>
               {asset.kind === "truck" && <button type="button" onClick={onBack} className="h-11 cursor-pointer text-base font-medium">Back</button>}
             </Actions>
           </>

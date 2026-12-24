@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/* Rang DESIGN.md se. Laal (broken) sirf kharab ya late cheez ke liye. */
+@theme {
+  --color-primary: #2459f2;
+  --color-primary-mid: #1642d8;
+  --color-deep: #0a2590;
+  --color-ink: #0d1430;
+  --color-muted: #525c7b;
+  --color-mist: #f2f5fc;
+  --color-line: #dde3f1;
+  --color-broken: #d91c33;
+  --color-broken-bg: #fef1f2;
+  --color-repair: #b87900;
+  --color-repair-text: #7d5200;
+  --color-repair-bg: #fff2d3;
+  --color-fixed: #0b7468;
+  --color-fixed-bg: #ddf3ef;
+  --radius-button: 14px;
+  --radius-card: 22px;
+  --radius-sheet: 28px;
+}
+
+@theme inline {
+  --font-sans: var(--font-instrument), "Helvetica Neue", sans-serif;
+  --font-urdu: var(--font-nastaliq), serif;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-ink);
+}
+
+:lang(ur) {
+  font-family: var(--font-nastaliq), serif;
+  line-height: 1.95;
+}

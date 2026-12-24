@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Technician repair</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+body{margin:0}
+a{color:#2459F2}a:hover{color:#0A2590}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; background: #FFFFFF; color: #0D1430; font-family: 'Instrument Sans', 'Helvetica Neue', sans-serif">
+<div style="padding: 18px 18px 14px; display: flex; align-items: center; gap: 14px"><a href="Jobs.dc.html" aria-label="Back" style="width: 44px; height: 44px; border-radius: 50%; background: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 14px rgba(10,37,144,.14)"><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0D1430" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M15 5l-7 7 7 7"/></svg></a><div><div style="margin: 0; font-size: 20px; line-height: 1.25; font-weight: 600; color: #0D1430; ">Leaking tap</div><div style="margin: 0; font-size: 15px; line-height: 1.45; font-weight: 400; color: #525C7B; ">Korangi Point 1</div></div></div><div style="flex: 1; padding: 0 18px 24px; display: flex; flex-direction: column; gap: 14px"><div style="height: 246px; border-radius: 22px; overflow: hidden; position: relative; flex: none"><img src="../images/tap-leaking.jpg" alt="Tap before the repair" style="display: block; object-fit: cover; object-position: 50% 40%; width: 100%; height: 100%"><span style="position: absolute; left: 12px; top: 12px"><span style="display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 8px; background: #F2F5FC; color: #0D1430; font-size: 13px; font-weight: 600; white-space: nowrap">Before</span></span></div><div style="height: 246px; border-radius: 22px; overflow: hidden; position: relative; flex: none; background: #F2F5FC"><sc-if value="{{ empty }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ take }}" style="width: 100%; height: 100%; box-sizing: border-box; border: 2px dashed #8E9FCB; border-radius: 22px; background: transparent; font: 600 17px 'Instrument Sans', 'Helvetica Neue', sans-serif; color: #2459F2; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; cursor: pointer"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#2459F2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 16.500a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z"/></svg>Add a photo of the repair</button></sc-if><sc-if value="{{ taken }}" hint-placeholder-val="{{ false }}"><img src="../images/tap-fixed.jpg" alt="Tap after the repair" style="display: block; object-fit: cover; object-position: 50% 45%; width: 100%; height: 100%"><span style="position: absolute; left: 12px; top: 12px"><span style="display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 8px; background: #DDF3EF; color: #0B7468; font-size: 13px; font-weight: 600; white-space: nowrap">After</span></span></sc-if></div><a href="https://www.openstreetmap.org/?mlat=24.83&amp;mlon=67.13" style="height: 52px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 22px; border-radius: 14px; border: 1px solid #C3CCE2; background: #FFFFFF; color: #0D1430; font-family: inherit; font-size: 16px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; "><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#0D1430" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M4 11l16-7-7 16-2-7z"/></svg>Directions</a><div style="margin-top: auto"><sc-if value="{{ empty }}" hint-placeholder-val="{{ true }}"><button type="button" disabled="{{ true }}" style="width: 100%; height: 60px; border: 0; border-radius: 14px; background: #DDE3F1; color: #525C7B; font: 600 18px 'Instrument Sans', 'Helvetica Neue', sans-serif">Mark as fixed</button></sc-if><sc-if value="{{ taken }}" hint-placeholder-val="{{ false }}"><a href="Jobs.dc.html" style="height: 60px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 22px; border-radius: 14px; border: 0; background: #2459F2; color: #FFFFFF; font-family: inherit; font-size: 18px; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap; "><svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; display: block"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>Mark as fixed</a></sc-if></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(p) { super(p); this.state = { t: false }; }
+renderVals() { return { taken: this.state.t, empty: !this.state.t, take: () => this.setState({ t: true }) }; }
+}
+</script>
+</body>
+</html>

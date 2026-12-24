@@ -315,7 +315,7 @@ Public tracking ka jawab kabhi technician ka naam, phone ya note nahi deta. "The
 | Cheez | Jagah | Dhyan |
 |---|---|---|
 | Web | Vercel | Muft plan ghair-tijarati kaam ke liye hai; bechna shuru ho to paid |
-| API | AWS (aap ka faisla, 25 December) | `Dockerfile` repo ke root mein. HTTPS lazmi, Lambda nahi. Tareeqa `DEPLOY.md` mein |
+| API | AWS (aap ka faisla, 25 December) | `Dockerfile` repo ke root mein. Static IP wala chhota server aur Caddy (`deploy/`), Lambda nahi. Tareeqa `DEPLOY.md` mein |
 | Database | Atlas Free | 0.5 GB, 100 operations/second, 500 connections, backup nahi. Asli data se pehle paid |
 | Photos | Cloudinary | Private delivery muft plan par **pehle test karein**. Na chale to `storage.ts` ke peeche MongoDB GridFS |
 | Email | Nodemailer, SMTP (port 465) | Kuch servers par SMTP band hota hai: deploy ke baad aik asli signup se check karein |

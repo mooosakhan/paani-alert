@@ -2,8 +2,9 @@
 
 import { formatTarget, type AssetPage, type PublicOrg } from "@paani/shared";
 import { useState } from "react";
-import { MyReportsLink } from "./MyReportsLink";
-import { BrandHeader, ErrorText, Icon, SampleTag, Screen, Sheet, chip, dashedButton, primaryButton } from "./ui";
+import { MoreLinks } from "./MyReportsLink";
+import { TextField } from "./staff/kit";
+import { Actions, BrandCard, ErrorText, Icon, SampleTag, Screen, Sheet, chip, dashedButton, primaryButton } from "./ui";
 
 type Props = {
   org: PublicOrg;
@@ -25,52 +26,38 @@ export function TruckReport({ org, base, page, problemKey, onPick, photoUrl, onP
   const picked = problems.find((p) => p.key === problemKey);
 
   return (
-    <Screen>
-      <BrandHeader org={org.name} title={asset.name}>
-        {[asset.routeLabel, asset.driverLabel].filter(Boolean).join(". ")}
-      </BrandHeader>
+    <Screen split>
+      <BrandCard org={org.name} title={asset.name} className="min-h-[196px]">{[asset.routeLabel, asset.driverLabel].filter(Boolean).join(". ")}</BrandCard>
       <Sheet>
-        {asset.isSample && <SampleTag />}
         {unsafe && (
-          <p className="rounded-button bg-broken-bg px-4 py-3 text-[15px] leading-snug font-semibold text-broken">
+          <p className="mb-4 rounded-[22px] bg-broken-bg px-5 py-3.5 text-[15px] leading-snug font-medium text-broken">
             Do not drink this water. {unsafe.title} was reported from this truck.
           </p>
         )}
-        <h2 className="text-xl leading-[1.3] font-semibold">What went wrong?</h2>
-        <div role="group" aria-label="What went wrong?" className="flex flex-wrap gap-[9px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-1.5 pb-3.5">
+          <h2 className="text-[22px] leading-tight font-medium tracking-[-0.025em]">What went wrong?</h2>
+          {asset.isSample && <SampleTag />}
+        </div>
+        <div role="group" aria-label="What went wrong?" className="flex flex-wrap gap-2">
           {problems.map((p) => (
-            <button key={p.key} type="button" aria-pressed={p.key === problemKey} onClick={() => onPick(p.key)} className={chip(p.key === problemKey)}>
-              {p.label}
-            </button>
+            <button key={p.key} type="button" aria-pressed={p.key === problemKey} onClick={() => onPick(p.key)} className={chip(p.key === problemKey)}>{p.label}</button>
           ))}
         </div>
-        <p className="text-[15px] leading-[1.45] text-muted">
+        <p className="px-1.5 py-3.5 text-[15px] leading-[1.45] text-muted">
           {picked && `You get an answer within ${formatTarget(picked.targetHours)}. `}The driver does not see who reported.
         </p>
         <button type="button" onClick={onPhoto} disabled={busy} className={dashedButton}>
           <Icon name={photoUrl ? "check" : "camera"} />
           {photoUrl ? "Photo added" : "Add a photo (optional)"}
         </button>
-        <div>
-          <label htmlFor="where" className="mb-[7px] block text-[15px] font-semibold">
-            Where were you waiting?
-          </label>
-          <input
-            id="where"
-            value={where}
-            onChange={(e) => setWhere(e.target.value)}
-            maxLength={200}
-            placeholder="For example: street 4, near the shop"
-            className="block h-[50px] w-full rounded-button border border-[#C3CCE2] px-[15px] text-base"
-          />
+        <div className="mt-3.5">
+          <TextField label="Where were you waiting?" value={where} onChange={(e) => setWhere(e.target.value)} maxLength={200} placeholder="For example: street 4, near the shop" />
         </div>
-        <ErrorText>{error}</ErrorText>
-        <div className="mt-auto flex flex-col gap-2.5">
-          <button type="button" onClick={() => onSend(where)} disabled={busy} className={`${primaryButton} h-[60px] flex-none text-lg`}>
-            {sending ? "Sending..." : "Send report"}
-          </button>
-          <MyReportsLink org={org.slug} base={base} />
-        </div>
+        <Actions>
+          <ErrorText>{error}</ErrorText>
+          <button type="button" onClick={() => onSend(where)} disabled={busy} className={primaryButton}>{sending ? "Sending..." : "Send report"}</button>
+          <MoreLinks org={org} base={base} kind={asset.kind} />
+        </Actions>
       </Sheet>
     </Screen>
   );

@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Paani Alert",
+    "slug": "paani-alert",
+    "scheme": "paanialert",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "bundleIdentifier": "tech.musakhan.paanialert",
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "tech.musakhan.paanialert",
+      "adaptiveIcon": { "foregroundImage": "./assets/adaptive.png", "backgroundColor": "#2459F2" }
+    },
+    "web": { "output": "single" },
+    "plugins": [
+      "expo-router",
+      "expo-image",
+      "expo-font",
+      "expo-status-bar",
+      ["expo-secure-store", { "faceIDPermission": false }],
+      ["expo-splash-screen", { "image": "./assets/splash.png", "imageWidth": 220, "backgroundColor": "#2459F2" }],
+      ["expo-camera", { "cameraPermission": "Paani Alert uses the camera to scan the QR plate and to take a photo of the tap.", "recordAudioAndroid": false, "microphonePermission": false }],
+      ["expo-image-picker", { "photosPermission": "Paani Alert uses the photo you choose to show the repair.", "microphonePermission": false }],
+      ["expo-location", { "locationWhenInUsePermission": "Paani Alert uses your location to show the closest water point." }],
+      "expo-notifications"
+    ]
+  }
+}

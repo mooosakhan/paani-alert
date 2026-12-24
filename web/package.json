@@ -3,16 +3,24 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "copy-map": "node scripts/copy-map-worker.mjs",
+    "predev": "npm run copy-map",
     "dev": "next dev",
+    "prebuild": "npm run copy-map",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@paani/shared": "*",
+    "maplibre-gl": "^6.23.1",
     "next": "16.5.3",
-    "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "qrcode-generator": "^2.0.4",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "supercluster": "^9.1.0",
+    "three": "^0.180.0"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

@@ -7,10 +7,14 @@ import { compressPhoto } from "@/lib/compress";
 type Photo = { url: string; blob: Blob };
 
 // Photo chunte hi chhoti ho kar jana shuru ho jati hai. Jab tak banda masla chune, photo pahunch chuki hoti hai.
-export function usePhoto(org: string) {
+// Photo pahunchte hi AI se masla poochte hain. Sirf mashwara: jawab na aaye to banda khud chunta hai.
+export function usePhoto(org: string, code?: string, onSuggest?: (problemKey: string) => void) {
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [preparing, setPreparing] = useState(false);
   const upload = useRef<Promise<string> | null>(null);
+
+  const suggest = useRef(onSuggest);
+  useEffect(() => void (suggest.current = onSuggest), [onSuggest]);
 
   const url = photo?.url;
   useEffect(() => () => void (url && URL.revokeObjectURL(url)), [url]);
@@ -23,6 +27,10 @@ export function usePhoto(org: string) {
       if (upload.current === sending) upload.current = null; // report bhejte waqt dobara koshish hogi
     });
     upload.current = sending;
+    if (code) sending
+      .then((id) => post<{ problemKey: string | null }>(`/orgs/${org}/photos/${id}/analyze`, { code }))
+      .then(({ problemKey }) => problemKey && upload.current === sending && suggest.current?.(problemKey))
+      .catch(() => {}); // Gemini band ho ya der kare: report ruk nahi sakti
     return sending;
   }
 

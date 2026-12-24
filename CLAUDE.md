@@ -11,14 +11,14 @@ Kharab nal par QR plate lagi hai. Banda scan karta hai, photo bhejta hai, aur 3 
 ## Pehle kya parhna hai
 1. `ARCHITECTURE.md`: portals, white label, API, database, banane ki tarteeb. Kisi bhi ikhtilaf mein yeh file aakhri hai
 2. `DESIGN.md`: rang, font, images, map, QR maker, landing, ride
-3. `screens/*.html`: har screen ka markup. Sizes, spacing aur likhai yahan se lo. `{{ }}` wali jagah state se aati hai. Yeh canvas ke liye bani hain, browser mein seedhi nahi khulengi
+3. `screens/*.html`: purane design ka markup, sirf likhai ke liye. Shakal canvas aur `DESIGN.md` se lo. `{{ }}` wali jagah state se aati hai. Yeh canvas ke liye bani hain, browser mein seedhi nahi khulengi
 
-Naye screens (white label, truck, My reports, Requests, Team, CantFix) sirf canvas par hain, `screens/` mein nahi: https://claude.ai/artifact/Hm3ZYL9yZUEf5uKTiAszyY
+Poora UI canvas jaisa hai (DM Sans, gol buttons, kaala active, clay tasveerein). Sirf canvas ka halka neela hamare yahan `#2459F2` hai: https://claude.ai/artifact/Hm3ZYL9yZUEf5uKTiAszyY
 
 ## Stack
-Next.js (`web/`), Node.js + Express (`api/`), MongoDB, Expo (`mobile/`, marhala 9 mein), shared code (`packages/shared`).
+Next.js (`web/`), Node.js + Express (`api/`), MongoDB, Expo (`mobile/`), shared code (`packages/shared`).
 Supabase chhor diya gaya hai aur us ka code hat chuka hai. Purana code git ke pehle commit mein hai.
-Chalana: `npm run seed`, phir `npm run dev:api` aur `npm run dev:web`. Address `saylani.localhost:3000/p/PA-001` aur `localhost:3000/o/tankers/p/KHI-014`. Deploy: `DEPLOY.md`. Tests: `npm test`. Sample data dobara: `npm run seed -- --reset`.
+Chalana: `npm run seed`, phir `npm run dev:api` aur `npm run dev:web` (app: `npm run dev:mobile`). Address `saylani.localhost:3000/p/PA-001` aur `localhost:3000/o/tankers/p/KHI-014`. Deploy: `DEPLOY.md`. Tests: `npm test`, types: `npm run typecheck`. Sample data dobara: `npm run seed -- --reset`. Saylani ke asli plants: `npm run import-plants` (`data/saylani-plants.csv`). Tayaba (demo): `npm run seed -- --tayaba`, phir `npm run import-plants -- tayaba` (`data/tayaba-facilities.csv`).
 `npm install` hamesha root se, `web/` ke andar se nahi.
 
 ## Jo faislay ho chuke hain
@@ -30,17 +30,19 @@ Chalana: `npm run seed`, phir `npm run dev:api` aur `npm run dev:web`. Address `
 - **Har staff query mein `orgId`**, aur woh hamesha login token se aata hai.
 - **Asal farq repair target hai** (Saylani ke liye 3 din; har masle ki apni setting), bina login ka QR nahi. Woh doosron ke paas bhi hai.
 - **Paani Alert aur Saylani ka aik hi neela `#2459F2`.** Doosri organizations ka rang un ki setting se. Main button kabhi navy nahi. Laal sirf kharab ya late cheez aur logo ke dot ke liye.
-- Mobile screens ka layout pasand kiya ja chuka hai. Usay mat badlo.
+- Canvas ka layout pasand kiya ja chuka hai. Usay mat badlo.
+- App mein English, Urdu aur Sindhi. Sindhi ka tarjuma abhi kisi janne wale ne check nahi kiya.
 - Emoji nahi. Demo ke data par "Sample data" likha rahe.
 
-## Jo design mein nahi, code mein banana hai
-Pehle char demo se pehle zaroori hain. Baqi screens jaisa hi style rakho.
+## Jo design mein nahi, code mein banana hai (sab ban chuka hai)
+Pehle char demo se pehle zaroori the. Baqi screens jaisa hi style rakho.
 1. **My reports:** is phone se bheji reports ki list. Login nahi, tracking tokens `localStorage` mein rakho.
 2. **"Mera bhi yahi masla hai":** point par khuli report ho to `/p/[code]` par sab se upar dikhao. `POST /public/orgs/:slug/reports/:id/me-too` chalao, phir usi report ki tracking par le jao.
 3. **Tracking link mehfooz karna:** report ke baad "Save link on WhatsApp" button (`https://wa.me/?text=` + encode kiya hua link). Khud notification nahi jati, is liye onboarding 3 ki line "We send you a photo of the repair." ko "See a photo of the repair on your report." kar do.
 4. **`/login`:** staff ka web login. Landing ka "Staff sign in" yahan aaye, seedha dashboard par nahi.
 5. Laptop par report ka layout.
 6. Manager ki technician approve karne wali screen. (Canvas: Team)
+7. **Pani mangna:** har organization ki apni `offer` (Saylani: water plant, Tayaba: water facility). App mein "Ask" tab, website par `/find?to=ask` aur `/ask`.
 
 ## Tarteeb
 `ARCHITECTURE.md` section 10, marhala 0 se 10. Expo app sirf jab web poora chal raha ho. Ride sab se aakhir mein.
@@ -50,4 +52,5 @@ Pehle char demo se pehle zaroori hain. Baqi screens jaisa hi style rakho.
 - Gemini fail ho ya der kare to bhi report haath se bheji ja sake.
 - UI ka kaam 390px width par screenshot le kar check karo.
 - QR mein live link ho, `localhost` nahi.
+- **Tayaba ki ijazat abhi nahi li.** Jab tak na mile naam "Tayaba (demo)" rahe, aur asli logon ko us par darkhwast bhejne ko na kaha jaye.
 - Nakli reports sirf "Sample Point" par, Saylani ke asli plants par kabhi nahi.

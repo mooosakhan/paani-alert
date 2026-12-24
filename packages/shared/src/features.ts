@@ -25,3 +25,16 @@ export function hasFeature(org: OrgFeatures, feature: Feature, kind?: Kind) {
     (kind ? applies.includes(kind) && org.kinds.includes(kind) : org.kinds.some((k) => applies.includes(k)))
   );
 }
+
+export const onFeatures = (org: OrgFeatures) => FEATURE_KEYS.filter((f) => hasFeature(org, f));
+export const possibleFeatures = (kinds: readonly string[]) => FEATURE_KEYS.filter((f) => FEATURES[f].some((k) => kinds.includes(k)));
+
+export const FEATURE_TEXT: Record<Feature, [title: string, text: string]> = {
+  qr: ["QR plates", "Scan the plate and the report knows the place or the truck."],
+  photoAi: ["Photo suggestion", "AI suggests the problem. People can always change it."],
+  unsafeWarning: ["Do not drink warning", "Shown on every scan while a dirty water report is open."],
+  requests: ["Requests", "People ask for a new water point or a tanker, and follow the answer."],
+  techSignup: ["Technician sign up", "New staff can join, and a manager approves them."],
+  publicMap: ["Public map", "Shows every water point and its status."],
+  ride: ["3D ride", "A ride through the city for the website."],
+};

@@ -4,16 +4,24 @@
   "workspaces": [
     "web",
     "api",
+    "mobile",
     "packages/*"
   ],
   "scripts": {
     "dev:web": "npm run dev -w web",
+    "dev:mobile": "npm run start -w mobile",
     "dev:api": "npm run dev -w api",
     "seed": "npm run seed -w api --",
     "seed:live": "npm run seed:live -w api --",
+    "import-plants": "npm run import-plants -w api --",
+    "import-plants:live": "npm run import-plants:live -w api --",
     "build": "npm run build -w web",
     "lint": "npm run lint -w web",
-    "typecheck": "npm run typecheck -w api",
+    "typecheck": "npm run typecheck -w api && npm run typecheck -w web && npm run typecheck -w mobile",
     "test": "npm run test -w api"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
   }
 }

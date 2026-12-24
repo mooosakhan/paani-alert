@@ -148,6 +148,7 @@ kinds[], brand{color, logoPhotoId}
 allowedFeatures[], features[]
 areas[{key, name}]
 problems[{key, kind, label, title, labelUr, targetHours, isUnsafe, routing, closeWith, isOn}]
+offer{name, short, choices[]} | null   // log kya maang sakte hain; null: "water plant". Abhi settings screen mein nahi
 ```
 
 **`users`**: email, passwordHash, fullName, emailVerifiedAt, isPlatformOwner
@@ -180,7 +181,7 @@ trackingToken, isSample, createdAt
 **`reportEvents`**: reportId, type, actorId, data, at (timeline aur hisab)
 **`photos`**: orgId, storageKey, purpose, state `temp|attached`, createdAt
 **`requestGroups`**: orgId, kind, areaKey, status `received|visit|approved|running|declined`, count, declineReason, assetId
-**`requests`**: groupId, trackingToken, landmark, location, people, currentSource, phone
+**`requests`**: groupId, trackingToken, landmark, need, location, people, currentSource, phone
 **`pushDevices`**: userId, expoToken, platform
 **`jobs`**: type, payload, runAt, lockedUntil, attempts
 **`auditLogs`**: orgId, actorId, action, before, after (settings, role, features)
@@ -292,8 +293,8 @@ Public tracking ka jawab kabhi technician ka naam, phone ya note nahi deta. "The
 | **M1: technician** | Splash, SignIn, Forgot, SignUp, Code, Pending, Jobs, Job, CantFix |
 | **M2: baar baar report karne wala** | Language, Welcome 1-3, Allow, Main, Scan, Point, Camera, Review, Tracking, Fixed, MyReports, PlantAsk |
 
-- `expo-router`, TanStack Query, `expo-camera`, `expo-location`, `expo-secure-store`, `expo-notifications`.
-- **Internet na ho to:** repair ki photo phone mein save, "Waiting to send", internet aate hi khud jaye. `Idempotency-Key` double se bachata hai.
+- `expo-router`, `expo-camera`, `expo-location`, `expo-secure-store`, `expo-notifications`.
+- **Internet na ho to:** repair ki photo phone mein save, "Waiting to send", internet aate hi khud jaye. wahi photo dobara jaye to server pehli dafa wala jawab deta hai.
 - **Push:** Android par Expo Go mein push nahi chalta, development build chahiye. Firebase (FCM) key bhi.
 - **Dena:** Android ke liye EAS se APK link. iPhone ke liye paid Apple Developer account; tab tak iPhone wale `/tech` chalayen.
 
@@ -317,10 +318,10 @@ Public tracking ka jawab kabhi technician ka naam, phone ya note nahi deta. "The
 | API | AWS (aap ka faisla, 25 December) | `Dockerfile` repo ke root mein. HTTPS lazmi, Lambda nahi. Tareeqa `DEPLOY.md` mein |
 | Database | Atlas Free | 0.5 GB, 100 operations/second, 500 connections, backup nahi. Asli data se pehle paid |
 | Photos | Cloudinary | Private delivery muft plan par **pehle test karein**. Na chale to `storage.ts` ke peeche MongoDB GridFS |
-| Email | Resend ya Brevo ki HTTP API, `musakhan.tech` verify kar ke | Server par SMTP aksar band hota hai |
+| Email | Nodemailer, SMTP (port 465) | Kuch servers par SMTP band hota hai: deploy ke baad aik asli signup se check karein |
 | AI | Gemini Flash | Had AI Studio mein dekhein. Muft tier ka data Google istemal kar sakta hai: asli logon ke liye paid key |
 
-**Secrets, sirf API par:** `MONGODB_URI`, `JWT_SECRET`, `PROXY_SECRET`, `CLOUDINARY_*`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `EMAIL_API_KEY`, `EXPO_ACCESS_TOKEN`.
+**Secrets, sirf API par:** `MONGODB_URI`, `JWT_SECRET`, `PROXY_SECRET`, `CLOUDINARY_*`, `GEMINI_API_KEY`, `GEMINI_MODEL`, `SMTP_PASS`, `EXPO_ACCESS_TOKEN`.
 **Web par:** `API_URL`, `PROXY_SECRET`, `PLATFORM_HOST`. Kisi par `NEXT_PUBLIC_` nahi.
 
 Har account (Atlas, AWS, Cloudinary, Vercel, Firebase, DNS) banane ya badalne se **pehle aap se poocha jayega**.
@@ -331,11 +332,14 @@ Har account (Atlas, AWS, Cloudinary, Vercel, Firebase, DNS) banane ya badalne se
 
 Har marhale ke baad ruk kar: kya bana, kaise check kiya, kya baqi hai.
 
-**Haalat (25 December 2026):** marhala 0, 1 aur 2 mukammal. Marhala 3 ka code mukammal, **deploy baqi**: API AWS par aap lagayenge, phir Vercel aur domain (`DEPLOY.md`).
-- Email wale raaste (`signup`, `verify-email`, `forgot`, `reset`) aur invites marhala 4 mein banenge, kyunke email account chahiye.
-- `GET /public/resolve` ki zaroorat nahi rahi: `/public/orgs/:key` slug aur domain dono leta hai. `GET /public/orgs/:slug/assets` map ke sath marhala 8 mein.
-- Computer par: `saylani.localhost:3000/p/PA-001` (apna domain jaisa) aur `localhost:3000/o/tankers/p/KHI-014`.
+**Haalat (25 December 2026):** marhala 0 se 10 ka code mukammal. **Baqi: deploy** (`DEPLOY.md`), asli Gemini key ke sath aik photo, aur app asli phone par.
+- Email Nodemailer (SMTP) se jati hai, magar SMTP ki settings na hon to bhi kaam chalta hai: invite ka link copy ho jata hai.
+- `GET /public/resolve` ki zaroorat nahi rahi: `/public/orgs/:key` slug aur domain dono leta hai. `GET /public/orgs` app aur `/find` ke liye chalti hui organizations ki list deta hai.
+- `/find?to=map|ride|ask`: landing ke buttons yahan aate hain. Aik hi organization ho to seedha us ke safhe par.
 - Photos abhi GridFS mein hain (`api/src/lib/storage.ts`).
+- `jobs` collection nahi bani: push aur email foran jate hain, aur "24 ghante baqi" ya late ki yaad-dihani API har 5 minute dekhti hai.
+- **App:** login, jobs, repair, camera scan aur My reports app ke apne hain. "Ask" tab aur pani mangne ka form bhi app ke apne hain. Map, report bhejna aur tracking app ke andar website ke wahi safhe hain, taake dono jagah hamesha aik jaise rahen. Zabanein English aur Urdu; Sindhi ka tarjuma kisi jaanne wale se chahiye.
+- Computer par: `saylani.localhost:3000/p/PA-001` (apna domain jaisa) aur `localhost:3000/o/tankers/p/KHI-014`. App: `npm run dev:mobile`.
 
 | # | Kaam | Mukammal kab |
 |---|---|---|
@@ -361,7 +365,8 @@ Har marhale ke baad ruk kar: kya bana, kaise check kiya, kya baqi hai.
 | `web/lib/{time,faults,limits}.ts` | `packages/shared` mein. `faults.ts` water ke default masle ban jata hai |
 | `web/lib/{supabase-server,points,track}.ts`, `web/app/api/**` | Logic `api/src/modules` mein, phir yahan se hatein |
 | `supabase/schema.sql` | Qaide API mein, phir folder hat jaye |
-| `data/saylani-ro-plants.csv` | 30 plants. Kuch rows adhoori hain, import se pehle safai |
+| `data/saylani-plants.csv` | Saylani ki apni file ke 303 RO plants. `accuracy`: `exact` (Plus Code ya Google pin), `landmark`, `area` (sirf ilaqa), `missing` (jagah chahiye, map par nahi). Database mein: `npm run import-plants` |
+| `data/saylani-ro-plants.csv` | Pehli Google Maps research, 30 plants. Ab sirf hawale ke liye |
 | `ARCHITECTURE.md`, `CLAUDE.md`, `WHITE-LABEL.md` | Is plan ke mutabiq update |
 
 Nakli reports **sirf "Sample Point"** par. Saylani ke asli plant par nakli kharabi nahi dikhani.

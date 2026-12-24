@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 import { post, saveReport, SendError } from "@/lib/client";
 import { PhotoInput } from "./PhotoInput";
-import { BrandHeader, ErrorText, Icon, Screen, Sheet, Tag, chip, dashedButton, primaryButton, roundLight } from "./ui";
+import { Actions, BrandCard, ErrorText, Icon, PhotoBox, PhotoButtons, PhotoTag, Screen, Sheet, Tag, chip, dashedButton, primaryButton, roundLight } from "./ui";
 import { usePhoto } from "./usePhoto";
 
 const REASONS: [StillBrokenReason, string][] = [
@@ -38,72 +38,58 @@ export function StillBroken({ token, track, onBack, onFollow }: { token: string;
     }
   }
 
-  const heading = "text-[30px] leading-[1.12] font-semibold tracking-[-0.025em]";
+  const back = !sentTo && <button type="button" onClick={onBack} aria-label="Back" className={roundLight}><Icon name="back" /></button>;
+  const text = "text-base leading-[1.45] text-muted";
   return (
-    <Screen>
+    <Screen split>
       <PhotoInput ref={fileInput} onFile={(file) => photo.choose(file).then(() => setError(null), (e: Error) => setError(e.message))} />
-      <div className="relative flex-none">
-        {asset.kind === "truck" ? (
-          <BrandHeader org={org.name} title={asset.name} tall>
-            {asset.routeLabel}
-          </BrandHeader>
-        ) : (
-          <div className="relative h-[300px]">
-            <Image
-              src={photo.photo?.url ?? track.photoUrl ?? "/images/station.jpg"}
-              alt={photo.photo ? "Your new photo" : "The tap before the repair"}
-              fill
-              unoptimized
-              className="object-cover object-[50%_45%]"
-            />
-            <div className="absolute bottom-11 left-[18px]">
-              <Tag tone="quiet">{asset.name}</Tag>
-            </div>
-          </div>
-        )}
-        {!sentTo && (
-          <button type="button" onClick={onBack} aria-label="Back" className={`${roundLight} absolute top-5 left-[18px] cursor-pointer`}>
-            <Icon name="back" />
-          </button>
-        )}
-      </div>
+      {asset.kind === "truck" ? (
+        <BrandCard org={org.name} title={asset.name} className="h-[252px]">{asset.routeLabel}</BrandCard>
+      ) : (
+        <PhotoBox className="h-[252px]">
+          <Image
+            src={photo.photo?.url ?? track.photoUrl ?? "/images/station.jpg"}
+            alt={photo.photo ? "Your new photo" : "The tap before the repair"}
+            fill
+            unoptimized
+            className="object-cover object-[50%_32%]"
+          />
+          <PhotoButtons>{back}</PhotoButtons>
+          <PhotoTag><Tag big tone="white">{asset.name}</Tag></PhotoTag>
+        </PhotoBox>
+      )}
       <Sheet>
         {sentTo ? (
           <>
-            <div role="status">
-              <h1 className={heading}>Your report is open again</h1>
-              <p className="mt-2 text-[17px] leading-[1.45] text-muted">The manager sees it first and decides who should go back.</p>
+            <div role="status" className="px-1.5">
+              <h1 className="display text-[34px]">Your report is open again</h1>
+              <p className={`mt-2.5 ${text}`}>The manager sees it first and decides who should go back.</p>
             </div>
-            <button type="button" onClick={() => onFollow(sentTo)} className={`${primaryButton} mt-auto h-[60px] flex-none text-lg`}>
-              Follow the {asset.kind === "truck" ? "report" : "repair"}
-            </button>
+            <Actions>
+              <button type="button" onClick={() => onFollow(sentTo)} className={primaryButton}>Follow the {asset.kind === "truck" ? "report" : "repair"}</button>
+            </Actions>
           </>
         ) : (
           <>
-            <div>
-              <h1 className={heading}>Tell us it is still {asset.kind === "truck" ? "a problem" : "broken"}</h1>
-              <p className="mt-2 text-[17px] leading-[1.45] text-muted">
-                Your report opens again with its first deadline, so the full wait is counted.
-              </p>
+            <div className="px-1.5 pb-[18px]">
+              <h1 className="display text-[32px]">Tell us it is still {asset.kind === "truck" ? "a problem" : "broken"}</h1>
+              <p className={`mt-2 ${text}`}>Your report opens again with its first deadline, so the full wait is counted.</p>
             </div>
-            <div>
-              <p className="mb-2.5 text-[15px] font-semibold">What do you see?</p>
-              <div role="group" aria-label="What do you see?" className="flex flex-wrap gap-[9px]">
-                {REASONS.map(([key, label]) => (
-                  <button key={key} type="button" aria-pressed={reason === key} onClick={() => setReason(key)} className={chip(reason === key)}>
-                    {label}
-                  </button>
-                ))}
-              </div>
+            <p className="px-1.5 pb-2.5 text-base font-medium">What do you see?</p>
+            <div role="group" aria-label="What do you see?" className="flex flex-wrap gap-2">
+              {REASONS.map(([key, label]) => (
+                <button key={key} type="button" aria-pressed={reason === key} onClick={() => setReason(key)} className={chip(reason === key)}>{label}</button>
+              ))}
             </div>
-            <button type="button" onClick={() => fileInput.current?.click()} disabled={sending || photo.preparing} className={dashedButton}>
+            <button type="button" onClick={() => fileInput.current?.click()} disabled={sending || photo.preparing} className={`mt-3.5 ${dashedButton}`}>
               <Icon name={photo.photo ? "check" : "camera"} />
               {photo.preparing ? "Getting it ready..." : photo.photo ? "New photo added" : "Add a new photo (optional)"}
             </button>
-            <ErrorText>{error}</ErrorText>
-            <button type="button" onClick={send} disabled={sending || photo.preparing} className={`${primaryButton} mt-auto h-[60px] flex-none text-lg`}>
-              {sending ? "Sending..." : "Open my report again"}
-            </button>
+            <Actions>
+              <ErrorText>{error}</ErrorText>
+              <button type="button" onClick={send} disabled={sending || photo.preparing} className={primaryButton}>{sending ? "Sending..." : "Open my report again"}</button>
+              {asset.kind === "truck" && <button type="button" onClick={onBack} className="h-11 cursor-pointer text-base font-medium">Back</button>}
+            </Actions>
           </>
         )}
       </Sheet>

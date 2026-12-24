@@ -1,7 +1,8 @@
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { Membership, Organization, Photo, Report, ReportEvent, ReportFollower, type OrgDoc } from "../src/models";
+import { Asset, Membership, Organization, Photo, Report, ReportEvent, ReportFollower, type OrgDoc } from "../src/models";
 import { removeAbandonedPhotos } from "../src/modules/photos";
+import { nearestSafeAsset } from "../src/modules/report-service";
 import { api, app, device, jpeg, send, signIn, startDb, stopDb, track, uploadPhoto } from "./setup";
 
 let saylani: OrgDoc;
@@ -219,4 +220,32 @@ it("lawaris photo mit jati hai, lagi hui nahi", async () => {
   expect(await Photo.findOne({ _id: lost, orgId: saylani._id })).toBeNull();
   expect(await Photo.countDocuments({ orgId: saylani._id, state: "attached" })).toBe(attached);
   expect(await ReportFollower.countDocuments({ orgId: saylani._id, isAffected: true })).toBeGreaterThan(0);
+});
+
+describe("organizations ki list (app ke liye)", () => {
+  it("sirf chalti hui organizations, aur koi andar ki cheez nahi", async () => {
+    const list = async () => (await request(app).get(`${api}/public/orgs`)).body.orgs;
+    await Organization.updateOne({ _id: tankers._id }, { status: "active" });
+    const all = await list();
+    expect(all.map((o: { slug: string }) => o.slug).sort()).toEqual(["saylani", "tankers", "tayaba"]);
+    expect(Object.keys(all[0]).sort()).toEqual(["acceptsReports", "areas", "brandColor", "features", "kinds", "name", "offer", "slug"]);
+    await Organization.updateOne({ _id: tankers._id }, { status: "suspended" });
+    expect((await list()).map((o: { slug: string }) => o.slug)).toEqual(["saylani", "tayaba"]);
+    await Organization.updateOne({ _id: tankers._id }, { status: "active" });
+  });
+});
+
+describe("map", () => {
+  it("hides sample points once real ones have a location, and never sends anyone from a real point to a sample one", async () => {
+    const map = async () => (await request(app).get(`${api}/public/orgs/saylani/map`)).body.pins as { code: string }[];
+    expect((await map()).length).toBe(10);
+    const base = { orgId: saylani._id, kind: "water_point" as const, areaKey: "korangi" };
+    const [real] = await Asset.create([
+      { ...base, code: "RO-901", name: "Real plant", location: { type: "Point" as const, coordinates: [67.13, 24.83] } },
+      { ...base, code: "RO-902", name: "No location yet" },
+    ]);
+    expect((await map()).map((p) => p.code)).toEqual(["RO-901"]);
+    expect(await nearestSafeAsset(saylani._id, real)).toBeNull();
+    await Asset.deleteMany({ orgId: saylani._id, code: { $in: ["RO-901", "RO-902"] } });
+  });
 });

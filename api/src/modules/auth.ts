@@ -2,6 +2,7 @@ import { hash, verify } from "@node-rs/argon2";
 import { parseCookie, stringifySetCookie } from "cookie";
 import { Router, type Request, type RequestHandler, type Response } from "express";
 import { jwtVerify, SignJWT } from "jose";
+import { MIN_PASSWORD, onFeatures, type Me } from "@paani/shared";
 import type { Types } from "mongoose";
 import { z } from "zod";
 import { config } from "../config";
@@ -144,18 +145,44 @@ export function staff(req: Request): Staff {
 
 // ---------- Routes ----------
 
-const describe = ({ user, membership, org }: Omit<Auth, "sessionId">) => ({
+const describe = ({ user, membership, org }: Omit<Auth, "sessionId">): Me => ({
   user: { name: user.fullName, email: user.email },
   role: membership ? membership.role : "platform_owner",
   status: membership ? membership.status : "active",
-  areaKeys: membership?.areaKeys ?? [],
-  org: org && { slug: org.slug, name: org.name, brandColor: org.brandColor, kinds: org.kinds },
+  areaKeys: membership ? [...membership.areaKeys] : [],
+  isAvailable: membership?.isAvailable ?? false,
+  org: org && {
+    slug: org.slug, name: org.name, brandColor: org.brandColor, kinds: [...org.kinds], domain: org.domains[0] ?? null, status: org.status,
+    features: onFeatures(org), areas: org.areas.map((a) => ({ key: a.key, name: a.name })),
+  },
 });
 
+// Pehchan sabit hone ke baad hi chalao: password, invite ya email code.
+export async function startSession(req: Request, res: Response, who: Omit<Auth, "sessionId">) {
+  const refresh = randomToken(32);
+  const session = await Session.create({
+    userId: who.user._id,
+    membershipId: who.membership?._id ?? null,
+    refreshHash: sha256(refresh),
+    expiresAt: new Date(Date.now() + REFRESH_DAYS * DAY),
+  });
+  sendTokens(req, res, await signAccess(session.id), refresh, describe(who));
+}
+
+export const emailField = z.email("Enter your email address.").max(200).transform((v) => v.toLowerCase());
+export const newPassword = z
+  .string("Choose a password.")
+  .min(MIN_PASSWORD, `Use at least ${MIN_PASSWORD} characters for the password.`)
+  .max(200, "The password is too long.");
+export const passwordMatches = async (userId: Types.ObjectId | null, password: string) => {
+  const user = userId && (await User.findById(userId).select("+passwordHash"));
+  return (await verify(user?.passwordHash ?? (await dummyHash), password)) && !!user;
+};
+
 const loginBody = z.object({
-  email: z.email("Enter your email address.").max(200).transform((v) => v.toLowerCase()),
+  email: emailField,
   password: z.string("Enter your password.").min(1, "Enter your password.").max(200),
-  orgSlug: z.string().max(40).optional(),
+  orgSlug: z.string().max(253).optional(), // slug ya domain
 });
 
 export const authRouter = Router();
@@ -179,7 +206,7 @@ authRouter.post(
         skipTenant: true,
       });
       const orgs = await Organization.find({ _id: { $in: mine.map((m) => m.orgId) } });
-      const choices = orgSlug ? orgs.filter((o) => o.slug === orgSlug) : orgs;
+      const choices = orgSlug ? orgs.filter((o) => o.slug === orgSlug || o.domains.includes(orgSlug)) : orgs;
       if (choices.length === 0) throw wrong; // is organization ka banda nahi: password sahi hone ka pata na chale
       if (choices.length > 1) {
         throw new ApiError(409, "choose_org", "Choose an organization.", {
@@ -191,14 +218,7 @@ authRouter.post(
       if (org.status === "suspended") throw new ApiError(403, "org_suspended", "This organization is paused.");
     }
 
-    const refresh = randomToken(32);
-    const session = await Session.create({
-      userId: user._id,
-      membershipId: membership?._id ?? null,
-      refreshHash: sha256(refresh),
-      expiresAt: new Date(Date.now() + REFRESH_DAYS * DAY),
-    });
-    sendTokens(req, res, await signAccess(session.id), refresh, describe({ user, membership, org }));
+    await startSession(req, res, { user, membership, org });
   },
 );
 

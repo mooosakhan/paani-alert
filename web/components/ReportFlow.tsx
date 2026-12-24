@@ -1,18 +1,20 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { startTransition, useEffect, useRef, useState } from "react";
 import { formatTarget, MAX_NOTE, type AssetPage, type PublicOrg, type SentReport } from "@paani/shared";
 import { post, saveReport, SendError } from "@/lib/client";
 import { DirtyWater } from "./DirtyWater";
 import { trackPath } from "./links";
-import { MyReportsLink } from "./MyReportsLink";
+import { MoreLinks } from "./MyReportsLink";
 import { OpenReport } from "./OpenReport";
 import { PhotoInput } from "./PhotoInput";
 import { ShareButton } from "./ShareButton";
 import { TruckReport } from "./TruckReport";
-import { ErrorText, Facts, Icon, SampleTag, Screen, Sheet, chip, outlineButton, primaryButton, roundLight } from "./ui";
+import { textArea } from "./staff/kit";
+import { Actions, Body, ErrorText, Facts, Icon, PhotoBox, PhotoButtons, SampleTag, Screen, Sheet, chip, outlineButton, primaryButton, roundLight } from "./ui";
 import { usePhoto } from "./usePhoto";
 
 type Step = "notice" | "point" | "review";
@@ -25,12 +27,18 @@ export function ReportFlow({ org, base, page }: { org: PublicOrg; base: string; 
   const { asset, problems } = page;
   const router = useRouter();
   const fileInput = useRef<HTMLInputElement>(null);
-  const photo = usePhoto(org.slug);
   // Pehle se report ho ya pani ganda ho to pehle woh batao
   const first: Step = page.unsafe || page.openReports.length > 0 ? "notice" : "point";
   const [step, setStep] = useState<Step>(first);
   const [problemKey, setProblemKey] = useState<string | null>(null);
+  const [suggested, setSuggested] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  // AI ka mashwara sirf tab lagta hai jab bande ne khud na chuna ho
+  const photo = usePhoto(org.slug, asset.code, (key) => {
+    if (!problems.some((p) => p.key === key)) return;
+    setSuggested(key);
+    setProblemKey((mine) => mine ?? key);
+  });
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const busy = sending || photo.preparing;
@@ -72,6 +80,7 @@ export function ReportFlow({ org, base, page }: { org: PublicOrg; base: string; 
         setStep(first);
         photo.clear();
         setProblemKey(null);
+        setSuggested(null);
         setNote("");
         setSending(false);
       });
@@ -124,7 +133,7 @@ export function ReportFlow({ org, base, page }: { org: PublicOrg; base: string; 
     );
   }
   if (step === "notice" && page.unsafe) {
-    return <DirtyWater base={base} asset={asset} unsafe={page.unsafe} onOther={() => go("point")} />;
+    return <DirtyWater base={base} map={org.features.includes("publicMap")} asset={asset} unsafe={page.unsafe} onOther={() => go("point")} />;
   }
   if (step === "notice" && page.openReports.length > 0) {
     const report = page.openReports[0];
@@ -145,156 +154,87 @@ export function ReportFlow({ org, base, page }: { org: PublicOrg; base: string; 
   const hours = problems.map((p) => p.targetHours);
   const usual = [...hours].sort((a, b) => hours.filter((h) => h === b).length - hours.filter((h) => h === a).length)[0] ?? 72;
 
+  const pickedTitle = problems.find((p) => p.key === suggested)?.title.toLowerCase();
   return (
-    <Screen>
+    <Screen split>
       {input}
 
       {step !== "review" ? (
         <>
-          <div className="relative h-[392px] flex-none">
-            <Image
-              src="/images/station.jpg"
-              alt="Row of steel taps on a blue tiled wall"
-              fill
-              priority
-              sizes="480px"
-              className="object-cover object-[74%_50%]"
-            />
-            <div className="absolute inset-x-[18px] top-5 flex justify-end">
-              <ShareButton title={asset.name} className={`${roundLight} cursor-pointer`} />
+          <PhotoBox className="h-[330px]">
+            <Image src="/images/station.jpg" alt="Row of steel taps on a blue tiled wall" fill priority sizes="(min-width: 1024px) 560px, 480px" className="object-cover object-[74%_50%]" />
+            <PhotoButtons>
+              <Link href={base || "/"} aria-label="Back" className={roundLight}><Icon name="back" /></Link>
+              <ShareButton title={asset.name} />
+            </PhotoButtons>
+          </PhotoBox>
+          <Body>
+            <div className="px-1.5">
+              <h1 className="display text-[34px]">{asset.name}</h1>
+              <p className="mt-1.5 text-base leading-[1.45] text-muted">{asset.areaName}. Point {asset.code}</p>
+              {asset.isSample && <div className="mt-3 flex"><SampleTag /></div>}
             </div>
-          </div>
-          <Sheet>
-            <div>
-              <h1 className="text-[30px] leading-[1.12] font-semibold tracking-[-0.025em]">{asset.name}</h1>
-              <p className="mt-1.5 text-base leading-[1.45] text-muted">
-                {asset.areaName}. Point {asset.code}
-              </p>
-              {asset.isSample && (
-                <div className="mt-3">
-                  <SampleTag />
-                </div>
-              )}
+            <div className="mt-[18px] mb-4">
+              <Facts
+                items={[
+                  [page.lastRepairHours === null ? "No repairs yet" : `${page.lastRepairHours} ${page.lastRepairHours === 1 ? "hour" : "hours"}`, "Last repair took"],
+                  [formatTarget(usual), "Our repair target"],
+                ]}
+              />
             </div>
-            <Facts
-              items={[
-                [
-                  page.lastRepairHours === null
-                    ? "No repairs yet"
-                    : `${page.lastRepairHours} ${page.lastRepairHours === 1 ? "hour" : "hours"}`,
-                  "Last repair took",
-                ],
-                [formatTarget(usual), "Our repair target"],
-              ]}
-            />
-            <p className="text-[17px] leading-normal">
-              See a leak, a dry tap or dirty water? Take one photo and we will find the right technician.
-            </p>
-            <ErrorText>{error}</ErrorText>
-            <div className="mt-auto flex flex-col gap-2.5">
-              <button
-                type="button"
-                onClick={takePhoto}
-                disabled={busy}
-                className={`${primaryButton} h-[60px] text-lg`}
-              >
-                <Icon name="camera" />
+            <p className="px-1.5 text-base leading-[1.45]">See a leak, a dry tap or dirty water? Take one photo and we will find the right technician.</p>
+            <Actions>
+              <ErrorText>{error}</ErrorText>
+              <button type="button" onClick={takePhoto} disabled={busy} className={primaryButton}>
+                <Icon name="camera" size={21} />
                 {photo.preparing ? "Getting your photo ready..." : "Take a photo"}
               </button>
-              <button
-                type="button"
-                onClick={() => go("review")}
-                disabled={busy}
-                className={`${outlineButton} h-[52px] text-base`}
-              >
-                Report without a photo
-              </button>
-              <MyReportsLink org={org.slug} base={base} />
-            </div>
-          </Sheet>
+              <button type="button" onClick={() => go("review")} disabled={busy} className={outlineButton}>Report without a photo</button>
+              <MoreLinks org={org} base={base} kind={asset.kind} />
+            </Actions>
+          </Body>
         </>
       ) : (
         <>
-          <div className="relative h-[316px] flex-none bg-mist">
+          <PhotoBox className="h-[246px]">
             {photo.photo ? (
-              <Image src={photo.photo.url} alt="Your photo" fill unoptimized className="object-cover object-[50%_40%]" />
+              <Image src={photo.photo.url} alt="Your photo" fill unoptimized className="object-cover object-[50%_34%]" />
             ) : (
-              <div className="flex h-full flex-col items-center justify-center gap-3 pb-7">
-                <p className="text-base text-muted">A photo helps us bring the right parts.</p>
-                <button
-                  type="button"
-                  onClick={takePhoto}
-                  disabled={busy}
-                  className={`${outlineButton} h-[50px] text-base`}
-                >
-                  <Icon name="camera" />
+              <div className="flex h-full flex-col items-center justify-center gap-3.5 px-6 pt-10">
+                <p className="text-center text-base">A photo helps us bring the right parts.</p>
+                <button type="button" onClick={takePhoto} disabled={busy} className="flex h-12 cursor-pointer items-center gap-2.5 rounded-full bg-white px-5 text-[15px] font-medium">
+                  <Icon name="camera" size={20} />
                   {photo.preparing ? "Getting it ready..." : "Add a photo"}
                 </button>
               </div>
             )}
-            <div className="absolute inset-x-[18px] top-5 flex justify-between">
-              <button
-                type="button"
-                onClick={() => window.history.back()}
-                disabled={busy}
-                aria-label="Back"
-                className={`${roundLight} cursor-pointer`}
-              >
-                <Icon name="back" />
-              </button>
+            <PhotoButtons>
+              <button type="button" onClick={() => window.history.back()} disabled={busy} aria-label="Back" className={roundLight}><Icon name="back" /></button>
               {photo.photo && (
-                <button
-                  type="button"
-                  onClick={takePhoto}
-                  disabled={busy}
-                  aria-label="Retake photo"
-                  className={`${roundLight} cursor-pointer`}
-                >
-                  <Icon name="camera" />
-                </button>
+                <button type="button" onClick={takePhoto} disabled={busy} aria-label="Retake photo" className={roundLight}><Icon name="camera" /></button>
               )}
-            </div>
-          </div>
+            </PhotoButtons>
+          </PhotoBox>
           <Sheet>
-            <div>
-              <h1 className="text-[28px] leading-[1.12] font-semibold tracking-[-0.025em]">What is wrong?</h1>
-              <p className="mt-2 text-base leading-[1.45] text-muted">Choose the closest one for {asset.name}.</p>
+            <div className="px-1.5 pb-[18px]">
+              <h1 className="display text-[30px]">{pickedTitle ? `Looks like: ${pickedTitle}` : "What is wrong?"}</h1>
+              <p role="status" className="mt-2 text-base leading-[1.45] text-muted">
+                {pickedTitle ? "We chose this from your photo. Change it below if we got it wrong." : `Choose the closest one for ${asset.name}.`}
+              </p>
             </div>
-            <div role="group" aria-label="What is wrong?" className="flex flex-wrap gap-[9px]">
+            <div role="group" aria-label="What is wrong?" className="flex flex-wrap gap-2">
               {problems.map((p) => (
-                <button
-                  key={p.key}
-                  type="button"
-                  aria-pressed={problemKey === p.key}
-                  onClick={() => pickProblem(p.key)}
-                  className={chip(problemKey === p.key)}
-                >
-                  {p.label}
-                </button>
+                <button key={p.key} type="button" aria-pressed={problemKey === p.key} onClick={() => pickProblem(p.key)} className={chip(problemKey === p.key)}>{p.label}</button>
               ))}
             </div>
-            <div>
-              <label htmlFor="note" className="mb-2 block text-[15px] font-semibold">
-                Anything else? (optional)
-              </label>
-              <textarea
-                id="note"
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                maxLength={MAX_NOTE}
-                placeholder="For example: leaking since this morning"
-                className="block h-[84px] w-full resize-none rounded-button border border-[#C3CCE2] px-[15px] py-[13px] text-base leading-[1.4]"
-              />
-            </div>
-            <ErrorText>{error}</ErrorText>
-            <button
-              type="button"
-              onClick={() => send()}
-              disabled={busy}
-              className={`${primaryButton} mt-auto h-[60px] flex-none text-lg`}
-            >
-              {sending ? "Sending..." : "Send report"}
-            </button>
+            <label className="mt-[18px] flex flex-col gap-[7px]">
+              <span className="pl-1 text-sm leading-[1.3] font-medium">Anything else? (optional)</span>
+              <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={MAX_NOTE} placeholder="For example: leaking since this morning" className={`${textArea} h-[74px]`} />
+            </label>
+            <Actions>
+              <ErrorText>{error}</ErrorText>
+              <button type="button" onClick={() => send()} disabled={busy} className={primaryButton}>{sending ? "Sending..." : "Send report"}</button>
+            </Actions>
           </Sheet>
         </>
       )}

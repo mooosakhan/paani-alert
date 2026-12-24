@@ -1,4 +1,4 @@
-import { KINDS } from "@paani/shared";
+import { HELP_REASONS, KINDS, PEOPLE_RANGES } from "@paani/shared";
 import { model, Schema, type HydratedDocument, type InferSchemaType } from "mongoose";
 import { tenantPlugin } from "../lib/tenant";
 
@@ -37,6 +37,11 @@ const organizationSchema = new Schema(
     features: { type: [String], default: [] },
     areas: { type: [new Schema({ key: { type: String, required: true }, name: { type: String, required: true } }, { _id: false })], default: [] },
     problems: { type: [problemSchema], default: [] },
+    // null: aam water plant (packages/shared, offerOf)
+    offer: {
+      type: new Schema({ name: { type: String, required: true }, short: { type: String, required: true }, choices: { type: [String], default: [] } }, { _id: false }),
+      default: null,
+    },
   },
   { timestamps: true },
 );
@@ -128,6 +133,22 @@ const reportSchema = new Schema(
     resolvedAt: { type: Date, default: null },
     resolvePhotoId: { type: ObjectId, ref: "Photo", default: null },
     answerText: { type: String, default: null },
+    // Khud kisi technician ko na jaye: driver ki shikayat, dobara khuli, ya technician ne wapas kar di
+    needsManager: { type: Boolean, default: false },
+    help: {
+      type: new Schema(
+        {
+          reason: { type: String, enum: HELP_REASONS, required: true },
+          note: { type: String, default: "" },
+          at: { type: Date, required: true },
+          byId: { type: ObjectId, ref: "Membership", required: true },
+          partSentAt: { type: Date, default: null },
+        },
+        { _id: false },
+      ),
+      default: null,
+    },
+    reminded: { type: [String], default: [] }, // "soon", "late": har yaad dihani aik dafa
 
     affectedCount: { type: Number, default: 1 },
     worksCount: { type: Number, default: 0 },
@@ -164,7 +185,7 @@ const eventSchema = new Schema(
   {
     orgId,
     reportId: { type: ObjectId, ref: "Report", required: true },
-    type: { type: String, enum: ["created", "assigned", "resolved", "reopened"], required: true },
+    type: { type: String, enum: ["created", "assigned", "resolved", "reopened", "help", "part_sent"], required: true },
     actorId: { type: ObjectId, ref: "Membership", default: null }, // null: aam banda ya system
     data: { type: Schema.Types.Mixed, default: {} },
   },
@@ -180,11 +201,93 @@ const photoSchema = new Schema(
     purpose: { type: String, enum: ["report", "resolve"], required: true },
     state: { type: String, enum: ["temp", "attached"], default: "temp" },
     uploadedBy: { type: ObjectId, ref: "Membership", default: null },
+    analyzed: { type: Boolean, default: false },
   },
   { timestamps: true },
 );
 photoSchema.plugin(tenantPlugin);
 photoSchema.index({ state: 1, createdAt: 1 });
+
+// ---------- Login ke raaste ----------
+
+const inviteSchema = new Schema(
+  {
+    orgId,
+    email: { type: String, required: true, lowercase: true, trim: true },
+    role: { type: String, enum: ROLES, required: true },
+    areaKeys: { type: [String], default: [] },
+    tokenHash: { type: String, required: true, unique: true },
+    expiresAt: { type: Date, required: true, index: { expires: 0 } },
+  },
+  { timestamps: true },
+);
+inviteSchema.plugin(tenantPlugin);
+inviteSchema.index({ orgId: 1, email: 1 }, { unique: true });
+
+const emailCodeSchema = new Schema(
+  {
+    purpose: { type: String, enum: ["signup", "reset"], required: true },
+    email: { type: String, required: true, lowercase: true },
+    codeHash: { type: String, required: true },
+    attempts: { type: Number, default: 0 },
+    data: { type: Schema.Types.Mixed, default: {} },
+    expiresAt: { type: Date, required: true, index: { expires: 0 } },
+  },
+  { timestamps: true },
+);
+
+const pushDeviceSchema = new Schema(
+  { userId: { type: ObjectId, ref: "User", required: true, index: true }, token: { type: String, required: true, unique: true } },
+  { timestamps: true },
+);
+
+// ---------- Naye plant ya tanker ki darkhwast ----------
+
+const requestGroupSchema = new Schema(
+  {
+    orgId,
+    kind,
+    areaKey: { type: String, required: true },
+    status: { type: String, enum: ["received", "visit", "approved", "running", "declined"], default: "received" },
+    isOpen: { type: Boolean, default: true },
+    count: { type: Number, default: 0 },
+    reason: { type: String, default: null },
+    assetId: { type: ObjectId, ref: "Asset", default: null },
+    closedAt: { type: Date, default: null },
+    steps: { type: [new Schema({ status: { type: String, required: true }, at: { type: Date, required: true } }, { _id: false })], default: [] },
+  },
+  { timestamps: true },
+);
+requestGroupSchema.plugin(tenantPlugin);
+// Aik ilaqe ki khuli darkhwastein aik hi jagah jama hon
+requestGroupSchema.index({ orgId: 1, kind: 1, areaKey: 1 }, { unique: true, partialFilterExpression: { isOpen: true } });
+
+const requestSchema = new Schema(
+  {
+    orgId,
+    groupId: { type: ObjectId, ref: "RequestGroup", required: true },
+    deviceId: { type: String, required: true },
+    trackingToken: { type: String, required: true, unique: true },
+    landmark: { type: String, required: true },
+    need: { type: String, default: "" }, // organization ki offer.choices mein se
+    lat: { type: Number, default: null },
+    lng: { type: Number, default: null },
+    people: { type: String, enum: PEOPLE_RANGES, required: true },
+    source: { type: String, default: "" },
+    phone: { type: String, default: null }, // sirf manager dekhta hai
+  },
+  { timestamps: true },
+);
+requestSchema.plugin(tenantPlugin);
+requestSchema.index({ groupId: 1, deviceId: 1 }, { unique: true });
+
+// Settings, role aur features kis ne badle
+const auditSchema = new Schema(
+  { orgId, userId: { type: ObjectId, ref: "User", required: true }, action: { type: String, required: true }, data: { type: Schema.Types.Mixed, default: {} } },
+  { timestamps: { createdAt: true, updatedAt: false } },
+);
+auditSchema.plugin(tenantPlugin);
+auditSchema.index({ orgId: 1, createdAt: -1 });
 
 export const Organization = model("Organization", organizationSchema);
 export const User = model("User", userSchema);
@@ -195,8 +298,14 @@ export const Report = model("Report", reportSchema);
 export const ReportFollower = model("ReportFollower", followerSchema);
 export const ReportEvent = model("ReportEvent", eventSchema);
 export const Photo = model("Photo", photoSchema);
+export const Invite = model("Invite", inviteSchema);
+export const EmailCode = model("EmailCode", emailCodeSchema);
+export const PushDevice = model("PushDevice", pushDeviceSchema);
+export const RequestGroup = model("RequestGroup", requestGroupSchema);
+export const WaterRequest = model("WaterRequest", requestSchema);
+export const AuditLog = model("AuditLog", auditSchema);
 
-export const ALL_MODELS = [Organization, User, Membership, Session, Asset, Report, ReportFollower, ReportEvent, Photo];
+export const ALL_MODELS = [Organization, User, Membership, Session, Asset, Report, ReportFollower, ReportEvent, Photo, Invite, EmailCode, PushDevice, RequestGroup, WaterRequest, AuditLog];
 
 export type OrgDoc = HydratedDocument<InferSchemaType<typeof organizationSchema>>;
 export type UserDoc = HydratedDocument<InferSchemaType<typeof userSchema>>;
@@ -204,3 +313,4 @@ export type MembershipDoc = HydratedDocument<InferSchemaType<typeof membershipSc
 export type AssetDoc = HydratedDocument<InferSchemaType<typeof assetSchema>>;
 export type ReportDoc = HydratedDocument<InferSchemaType<typeof reportSchema>>;
 export type PhotoDoc = HydratedDocument<InferSchemaType<typeof photoSchema>>;
+export type RequestGroupDoc = HydratedDocument<InferSchemaType<typeof requestGroupSchema>>;

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Instrument_Sans, Noto_Nastaliq_Urdu } from "next/font/google";
+import { DM_Sans, Noto_Nastaliq_Urdu } from "next/font/google";
 import "./globals.css";
 
-const instrument = Instrument_Sans({
-  variable: "--font-instrument",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
 });
 
@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${instrument.variable} ${nastaliq.variable} antialiased`}>
+    <html lang="en" className={`${dmSans.variable} ${nastaliq.variable} antialiased`}>
       <body className="font-sans">{children}</body>
     </html>
   );

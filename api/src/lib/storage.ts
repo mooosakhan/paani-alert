@@ -15,3 +15,9 @@ export async function putPhoto(bytes: Buffer): Promise<string> {
 
 export const openPhoto = (key: string) => bucket().openDownloadStream(new Types.ObjectId(key));
 export const deletePhoto = (key: string) => bucket().delete(new Types.ObjectId(key));
+
+export async function readPhoto(key: string): Promise<Buffer> {
+  const parts: Buffer[] = [];
+  for await (const part of openPhoto(key)) parts.push(part as Buffer);
+  return Buffer.concat(parts);
+}

@@ -48,11 +48,17 @@ export const track = async (token: string) => (await request(app).get(`${api}/pu
 export async function signIn(email: string) {
   const res = await request(app).post(`${api}/auth/login`).set("x-client", "app").send({ email, password: PASSWORD });
   if (res.status !== 200) throw new Error(`login ${res.status} ${JSON.stringify(res.body)}`);
-  const auth = `Bearer ${res.body.accessToken}`;
+  return agent(res.body);
+}
+
+export function agent(tokens: { accessToken: string; refreshToken: string }) {
+  const auth = `Bearer ${tokens.accessToken}`;
   return {
     get: (path: string) => request(app).get(api + path).set("Authorization", auth),
     post: (path: string, body: object = {}) => request(app).post(api + path).set("Authorization", auth).send(body),
+    patch: (path: string, body: object = {}) => request(app).patch(api + path).set("Authorization", auth).send(body),
+    del: (path: string) => request(app).delete(api + path).set("Authorization", auth),
     upload: (path: string) => request(app).post(api + path).set("Authorization", auth).attach("photo", jpeg("repair"), "a.jpg"),
-    refreshToken: res.body.refreshToken as string,
+    refreshToken: tokens.refreshToken,
   };
 }

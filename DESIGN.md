@@ -1,32 +1,34 @@
 # Paani Alert: design guide (Claude Code ke liye)
 
-Mobile app ki layout wahi rakhni hai jo canvas par hai. Sirf rang, logo, images aur map badalne hain.
-Poora naqsha `ARCHITECTURE.md` mein hai. Yeh file sirf design ke liye hai.
+**Poora UI canvas jaisa hai** (25 Dec 2026 ka faisla): font, shakal, layout, tasveerein, sab. Sirf aik farq: canvas ka halka neela `#62C5FE` hamari jagah `#2459F2` hai.
+Canvas: https://claude.ai/artifact/Hm3ZYL9yZUEf5uKTiAszyY. Poora naqsha `ARCHITECTURE.md` mein hai. Yeh file sirf design ke liye hai.
 
-## Theme: Sindh ki kashi tiles + ajrak
-**Aik hi bright blue `#2459F2`** har jagah: splash, buttons, map ka paani, deewar, charts. Neela aur safed kashi tiles se. Laal ajrak se. **Laal sirf kharab ya late cheez ke liye.**
+## Theme
+Asli tokens `web/app/globals.css` (web) aur `mobile/components/ui.tsx` (app) mein hain. Naya rang pehle wahan dekho.
 
-```css
-:root{
-  --primary:#2459F2; --primary-mid:#1642D8; --deep:#0A2590; --ink:#0D1430; --muted:#525C7B;
-  --mist:#F2F5FC; --line:#DDE3F1; --white:#FFFFFF;
-  --broken:#D91C33; --broken-bg:#FEF1F2;
-  --repair:#B87900; --repair-text:#7D5200; --repair-bg:#FFF2D3;
-  --fixed:#0B7468;  --fixed-bg:#DDF3EF;
-  --r-button:14px; --r-card:22px; --r-sheet:28px;
-}
-```
-- Font: **Instrument Sans** (400, 500, 600). Urdu: Noto Nastaliq Urdu, line-height 1.95.
-- Bari headings: weight 600, letter-spacing -0.04em, line-height 1.
-- **Gradient** (sidebar, landing ka map section, sign in header): `linear-gradient(180deg, #0A2590, #1642D8 48%, #2459F2)`. `--deep` sirf gradient ke upar wale siray, footer aur QR code mein, kisi button par nahi.
-- `#0D1430` sirf likhai ka rang hai, background ka nahi.
-- Purane rang mil jayen to badlo: `#1B3FC4`→`#2459F2`, `#0B1B4D`→`#0A2590`, `#C3152A`→`#D91C33`.
-- Emoji nahi. Upar wale gradients ke ilawa koi aur gradient nahi.
+| Kaam | Rang |
+|---|---|
+| Brand: main button, hero, charts | `#2459F2` (`--brand`, har organization ka apna) |
+| Page | `#EEF0F2` |
+| Card | Safed, gol kone 26 se 32px, border nahi |
+| Field | `#F3F4F6` |
+| Chuni hui cheez, active tab, kaala button | `#14181C` (tanker portal ke menu mein brand rang) |
+| Likhai / halki likhai | `#101418` / `#66707A` |
+| Kharab ya late | `#D91C33` |
+| Kaam jari, "Sample data" | `#7D5200` on `#FFF2D3` |
+| Theek | `#0B7468` on `#DDF3EF` |
+
+- Font: **DM Sans** (400, 500). Urdu: Noto Nastaliq Urdu, line-height 1.95.
+- Bari headings: weight 500, letter-spacing -0.04em, line-height 1.06.
+- Buttons, chips, tabs: poore gol (pill). Neele par likhai safed.
+- Neeche tairta hua safed menu, gol QR button dahni taraf. App mein wahi menu native hai.
+- Waqt **ticks** se dikhta hai (chhoti khari lakeerein), aur masla gilaas se: bhara, aadha, khali.
+- Icons aik hi jagah: `packages/shared/src/icons.ts`, web aur app dono wahin se lete hain.
+- Emoji nahi. Gradient sirf landing ke hero mein (neela neeche halka hota hai). Baqi jagah sada neela, us par clay cheezein aur safed badal.
 
 ## Images
 | File | Kahan |
 |---|---|
-| `hero.jpg` | Landing page ka pehla hissa. Baen taraf khali deewar par heading |
 | `wall.jpg` | Khali tile deewar: aakhri section, QR plate ka preview |
 | `kashi-strip.jpg` | Tiles ki patti, sections ke upar 90 se 116px |
 | `station.jpg`, `tap-leaking.jpg`, `tap-fixed.jpg` | Mobile app aur dashboard |
@@ -34,7 +36,8 @@ Poora naqsha `ARCHITECTURE.md` mein hai. Yeh file sirf design ke liye hai.
 | `clay-tap.webp`, `clay-scan.webp`, `clay-matka.webp` | Onboarding 1, 2, 3 ke 3D objects (transparent) |
 | `clay-clock.webp` | "Manager is checking" screen |
 | `qr-plate.jpg` | "Add a water point" section |
-| `city-3d.webp` | Landing ka 3D map, transparent, blue gradient par |
+| `cloud*.webp`, `drops*.webp`, `rings.webp` | Neele khane ki sajawat |
+| `city-3d.webp` | Landing ka 3D map, transparent, neele par |
 | `map-3d.jpg`, `map-top.jpg` | Manager map: 3D aur "From above" |
 | `map-mobile.jpg` | Mobile app ka map |
 | `ride-point.jpg`, `ride-start.jpg` | Ride section ki tasveer |
@@ -46,6 +49,8 @@ Poora naqsha `ARCHITECTURE.md` mein hai. Yeh file sirf design ke liye hai.
 **Asli map ke liye:** MapLibre GL, `pitch: 50`, `bearing: -15`, aur buildings ki `fill-extrusion` layer.
 Rang: zameen `#C9D6F2`, buildings `#F1F4FB`, sarkein `#FFFFFF`, pani `#1F3F98`, park `#6FB0A8`.
 `seed.sql` mein andazan coordinates hain. Asli jagah Saylani se lena.
+
+**Groups:** qareeb ke pins mil kar aik neela gol bante hain jis mein ginti hoti hai (`supercluster`). Zoom in ya gol dabane par khulte hain. Kone ka laal nishan: andar kitne points ko madad chahiye. Chuna hua pin group mein nahi chhupta.
 
 Manager map par yeh cheezein rakhni hain: filter (All, Needs help, In repair, Running), pin dabane par card, zoom, 3D / From above.
 
@@ -61,10 +66,10 @@ Dahni taraf live preview, neeche Download SVG aur PNG. "Save" dabane par `water_
 ```
 
 ## Landing page ke sections
-1. **Hero:** `hero.jpg`. "One photo. Water back in 3 days." Buttons: Report a tap, Take a ride
+1. **Hero:** neela khana, badal, chaar card ka pankha. "One photo. Water back in 3 days." Buttons: Report a tap, Take a ride
 2. **Ek bara jumla:** "A water point can stay broken for days when nobody knows who to tell. Now the tap itself tells you."
 3. **From the wall to the repair:** chaar phone screens: Scan, Send one photo, Watch the clock, See it running
-4. **Every tap in the city, on one map:** blue gradient background, `city-3d.webp`, pin dabane par card
+4. **Every tap in the city, on one map:** neela background, `city-3d.webp`, pin dabane par card
 5. **Get on a bicycle and go see it:** `ride-point.jpg`, "Start riding" button
 6. **Why 3 days?:** Kenya mein ausat intezar 27 din se 3 din hua. Source: Data4SDGs, Smart Handpump case study
 7. **For the people who fix it:** dashboard ka screenshot
@@ -98,15 +103,11 @@ Points `ride.source.js` ke upar `POINTS` mein hain. `s`: `ok`, `repair` ya `brok
 - **Aam log:** account ki zaroorat nahi. Sign in sirf technician aur staff ke liye hai.
 - **Technician:** SignUp, Code (email par 6 digit), Pending (manager confirm kare), phir Jobs.
 - **Splash:** app load hote hi khud agay barh jaye. Language sirf pehli dafa poocho.
-- **Gradient (onboarding):** `linear-gradient(180deg, #0A2590 0%, #1642D8 24%, #2459F2 40%, #B9D0FE 53%, #EDF3FF 62%, #FFFFFF 72%)`
-- **Gradient (splash):** `linear-gradient(180deg, #0A2590 0%, #1642D8 34%, #2459F2 60%, #9DBCFC 84%, #EAF1FF 100%)`
-- **Supabase, email code:** Confirm signup wale email template mein `{{ .Token }}` lagao, warna code ki jagah link jayega. "10 minutes" ko apni OTP expiry setting ke barabar rakho.
-- **Supabase, approval:** `staff` table mein jis ki row nahi, usay Pending dikhao. Manager ki "approve" screen abhi nahi bani, demo ke liye row SQL editor se daalo.
-- **Buttons:** pehla `#2459F2`, doosra `#E6EAF4`, height 56, radius 16.
+- **Zubanein:** English, Urdu, Sindhi (`mobile/lib/words.ts`). **Sindhi abhi kisi Sindhi janne wale ne check nahi ki.**
+- **Onboarding:** neela khana upar (clay cheez aur badal), neeche safed par heading aur gol buttons.
 
 ## `screens/`
-Naye design ka markup, sirf dekhne ke liye. `{{ }}` wali jagah state se aati hai. Is se sizes, spacing aur likhai copy karo.
-Yehi screens canvas par bhi hain, wahan chala kar dekh lo.
+**Purana design**, ab sirf likhai dekhne ke liye. Shakal canvas se lo. `{{ }}` wali jagah state se aati hai. Is se sizes, spacing aur likhai copy karo.
 
 ## Claude Code ka pehla prompt
 ```

@@ -38,9 +38,10 @@ export function deviceId() {
 // ---------- My reports ----------
 
 const MAX_SAVED = 30;
-const savedKey = (org: string) => `paani:reports:${org}`;
+type Saved = "reports" | "requests"; // requests: naye plant ya tanker ki darkhwast
+const savedKey = (org: string, what: Saved) => `paani:${what}:${org}`;
 
-export const savedRaw = (org: string) => read(savedKey(org)) ?? "[]";
+export const savedRaw = (org: string, what: Saved = "reports") => read(savedKey(org, what)) ?? "[]";
 export function parseSaved(raw: string): string[] {
   try {
     const list: unknown = JSON.parse(raw);
@@ -49,9 +50,9 @@ export function parseSaved(raw: string): string[] {
     return [];
   }
 }
-export function saveReport(org: string, token: string) {
-  const rest = parseSaved(savedRaw(org)).filter((t) => t !== token);
-  write(savedKey(org), JSON.stringify([token, ...rest].slice(0, MAX_SAVED)));
+export function saveReport(org: string, token: string, what: Saved = "reports") {
+  const rest = parseSaved(savedRaw(org, what)).filter((t) => t !== token);
+  write(savedKey(org, what), JSON.stringify([token, ...rest].slice(0, MAX_SAVED)));
 }
 // Doosra tab nayi report save kare to list khud taza ho
 export function onSavedChange(done: () => void) {
@@ -62,19 +63,21 @@ export function onSavedChange(done: () => void) {
 // ---------- API ----------
 
 export class SendError extends Error {
-  constructor(message: string, readonly code: string) {
+  constructor(message: string, readonly code: string, readonly extra?: Record<string, unknown>) {
     super(message);
   }
 }
 
-export async function post<T>(path: string, body: object | FormData): Promise<T> {
+// Har request yahin se. 204 par undefined.
+export async function send<T>(url: string, method: string, body?: object | FormData, headers: Record<string, string> = {}): Promise<T> {
   const isForm = body instanceof FormData;
   let response: Response;
   try {
-    response = await fetch(`/api/v1/public${path}`, {
-      method: "POST",
-      headers: isForm ? undefined : { "Content-Type": "application/json" },
-      body: isForm ? body : JSON.stringify({ ...body, deviceId: deviceId() }),
+    response = await fetch(`/api/v1${url}`, {
+      method,
+      headers: { ...headers, ...(body && !isForm && { "Content-Type": "application/json" }) },
+      body: isForm ? body : body && JSON.stringify(body),
+      cache: "no-store",
       signal: AbortSignal.timeout(45_000),
     });
   } catch {
@@ -83,10 +86,15 @@ export async function post<T>(path: string, body: object | FormData): Promise<T>
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => null);
   if (!response.ok || !data) {
-    throw new SendError(data?.error?.message ?? "We could not send this. Please try again.", data?.error?.code ?? "server");
+    throw new SendError(data?.error?.message ?? "We could not send this. Please try again.", data?.error?.code ?? "server", data?.error);
   }
   return data;
 }
+
+export const post = <T>(path: string, body: object | FormData) =>
+  send<T>(`/public${path}`, "POST", body instanceof FormData ? body : { ...body, deviceId: deviceId() });
+
+export const getPublic = <T>(path: string) => send<T>(`/public${path}`, "GET");
 
 export async function fetchTrack(token: string): Promise<Track | null> {
   const response = await fetch(`/api/v1/public/track/${encodeURIComponent(token)}`, { cache: "no-store" });

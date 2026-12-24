@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Icon } from "./ui";
+import { Icon, roundLight } from "./ui";
 
-export function ShareButton({ title, className }: { title: string; className: string }) {
+export function ShareButton({ title }: { title: string }) {
   const [copied, setCopied] = useState(false);
 
   async function share() {
@@ -23,7 +23,7 @@ export function ShareButton({ title, className }: { title: string; className: st
   }
 
   return (
-    <button type="button" onClick={share} aria-label="Share" className={className}>
+    <button type="button" onClick={share} aria-label="Share" className={roundLight}>
       <Icon name={copied ? "check" : "share"} />
       <span role="status" className="sr-only">
         {copied ? "Link copied" : ""}

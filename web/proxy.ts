@@ -3,12 +3,13 @@ import { apiConfig } from "@/lib/api-config";
 
 // Address se organization:
 //   saylani.musakhan.tech/p/PA-001   -> andar /o/saylani.musakhan.tech/p/PA-001 (address bar nahi badalta)
+//   saylani.musakhan.tech/ aur /login     -> isi organization ka safha
 //   <platform>.vercel.app/o/tankers/p/KHI-014 -> jaisa hai waisa
 // Yahan API se kuch nahi poocha jata: domain ka naam aage jata hai aur page khud organization dhoondta hai.
 // Is liye API so rahi ho to bhi scan par foran "Loading..." dikhta hai.
 // Address sirf public page chunta hai, ijazat nahi deta. Staff ki organization login token se aati hai.
 
-const PUBLIC_PAGE = /^\/(p|t)\/[^/]+$|^\/my-reports$/;
+const PUBLIC_PAGE = /^\/(p|t|r)\/[^/]+$|^\/(my-reports|ask|map|ride|login|join)?$/;
 
 function isPlatform(host: string) {
   return (
@@ -29,8 +30,8 @@ export function proxy(request: NextRequest) {
 
   if (isPlatform(host)) return inside?.includes(".") ? hidden() : NextResponse.next();
   // Ek organization ke address par doosri ka page na khule
-  if (inside) return hidden();
-  if (PUBLIC_PAGE.test(pathname)) return NextResponse.rewrite(new URL(`/o/${host}${pathname}${search}`, request.url));
+  if (inside || /^\/(platform|find)(\/|$)/.test(pathname)) return hidden();
+  if (PUBLIC_PAGE.test(pathname)) return NextResponse.rewrite(new URL(`/o/${host}${pathname === "/" ? "" : pathname}${search}`, request.url));
   return NextResponse.next();
 }
 
@@ -47,4 +48,4 @@ function toApi(request: NextRequest) {
   return NextResponse.rewrite(new URL(request.nextUrl.pathname + request.nextUrl.search, url), { request: { headers } });
 }
 
-export const config = { matcher: ["/((?!_next/|images/|favicon.ico).*)"] };
+export const config = { matcher: ["/((?!_next/|images/|maplibre/|favicon.ico).*)"] };

@@ -5,6 +5,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 COPY api/package.json api/
 COPY web/package.json web/
+COPY mobile/package.json mobile/
 COPY packages/shared/package.json packages/shared/
 RUN npm ci --workspace api --workspace packages/shared --include-workspace-root --omit=dev && npm cache clean --force
 COPY packages/shared packages/shared

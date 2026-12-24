@@ -1,11 +1,15 @@
-import { hasFeature, MAX_NOTE, STILL_BROKEN_REASONS, type AssetPage, type PublicAsset, type PublicOrg, type Track } from "@paani/shared";
+import { hasFeature, MAX_NOTE, offerOf, onFeatures, STILL_BROKEN_REASONS, type AssetPage, type PublicAsset, type PublicOrg, type Track } from "@paani/shared";
 import { Router, type Request } from "express";
 import { Types } from "mongoose";
 import { z } from "zod";
+import { config } from "../config";
 import { ApiError, notFound } from "../lib/errors";
+import { suggestProblem } from "../lib/gemini";
 import { clientIp } from "../lib/ip";
 import { limit } from "../lib/rate-limit";
-import { Asset, Organization, Report, type AssetDoc, type OrgDoc, type ReportDoc } from "../models";
+import { readPhoto } from "../lib/storage";
+import { Asset, Organization, Photo, Report, type AssetDoc, type OrgDoc, type ReportDoc } from "../models";
+import { mapPins } from "./views";
 import { photoUpload, photoUrl, savePhoto } from "./photos";
 import { confirmWorks, lastRepairHours, meToo, nearestSafeAsset, reopenReport, submitReport } from "./report-service";
 
@@ -13,16 +17,16 @@ export const publicRouter = Router();
 
 // Pakistan mein aik IP ke peeche hazaron mobile users hote hain, is liye IP ki had narm aur phone ki sakht hai.
 const deviceKey = (req: Request) => `${clientIp(req)}|${String(req.body?.deviceId ?? "")}`;
-const writeLimits = [limit(10, 300), limit(10, 15, deviceKey)];
+export const writeLimits = [limit(10, 300), limit(10, 15, deviceKey)];
 
 export const objectId = z.string().refine((v) => /^[0-9a-f]{24}$/i.test(v), "This link is not valid.");
-const deviceId = z.string("Please reload the page.").regex(/^[0-9a-f-]{32,36}$/i, "Please reload the page.");
+export const deviceId = z.string("Please reload the page.").regex(/^[0-9a-f-]{32,36}$/i, "Please reload the page.");
 const note = z.string().trim().max(MAX_NOTE, `Keep the note under ${MAX_NOTE} characters.`).optional();
 
 // ---------- Dhoondna ----------
 
 // "saylani" ya "saylani.musakhan.tech". Slug mein nuqta nahi ho sakta, is liye dono kabhi nahi takrate.
-async function findOrg(key: string) {
+export async function findOrg(key: string) {
   const org = /^[a-z0-9-]{2,40}$/.test(key)
     ? await Organization.findOne({ slug: key })
     : /^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(key) && key.length <= 253
@@ -46,7 +50,7 @@ async function findByToken(token: string) {
   return report;
 }
 
-function mustAcceptReports(org: OrgDoc) {
+export function mustAcceptReports(org: OrgDoc) {
   if (org.status !== "active") throw new ApiError(403, "org_paused", "This organization is not taking reports right now.");
 }
 
@@ -54,6 +58,8 @@ function mustAcceptReports(org: OrgDoc) {
 
 const orgView = (org: OrgDoc): PublicOrg => ({
   slug: org.slug, name: org.name, brandColor: org.brandColor, kinds: [...org.kinds], acceptsReports: org.status === "active",
+  features: onFeatures(org), areas: org.areas.map((a) => ({ key: a.key, name: a.name })),
+  offer: offerOf(org),
 });
 
 const assetView = (org: OrgDoc, a: AssetDoc): PublicAsset => ({
@@ -92,6 +98,13 @@ async function trackView(r: ReportDoc): Promise<Track> {
 }
 
 // ---------- Scan ----------
+
+// App ke liye: sirf woh organizations jin ka map ya technician signup sab ke liye khula hai
+publicRouter.get("/orgs", async (_req, res) => {
+  const orgs = await Organization.find({ status: "active" }).sort({ name: 1 }).limit(200);
+  const open = orgs.map(orgView).filter((o) => o.features.includes("publicMap") || o.features.includes("techSignup"));
+  res.json({ orgs: open });
+});
 
 publicRouter.get("/orgs/:slug", async (req, res) => {
   res.json(orgView(await findOrg(req.params.slug)));
@@ -137,6 +150,28 @@ publicRouter.post("/orgs/:slug/photos", limit(10, 200), photoUpload, async (req,
   const org = await findOrg(String(req.params.slug));
   mustAcceptReports(org);
   res.status(201).json({ id: await savePhoto(req, org._id, "report") });
+});
+
+// Photo se masle ki tajweez. Na aaye to bhi 200: banda khud chun leta hai.
+publicRouter.post("/orgs/:slug/photos/:id/analyze", limit(10, 100), async (req, res) => {
+  const org = await findOrg(String(req.params.slug));
+  const { code } = z.object({ code: z.string().max(40) }).parse(req.body);
+  const asset = await findAsset(org, code);
+  const photo = await Photo.findOneAndUpdate(
+    { _id: objectId.parse(req.params.id), orgId: org._id, purpose: "report", state: "temp", analyzed: { $ne: true } },
+    { analyzed: true }, // har photo aik hi dafa: AI ka kharcha koi barha na sake
+  );
+  if (!photo || !hasFeature(org, "photoAi", asset.kind)) return void res.json({ problemKey: null });
+  const choices = org.problems.filter((p) => p.kind === asset.kind && p.isOn).map((p) => ({ key: p.key, title: p.title }));
+  const thing = asset.kind === "truck" ? "water tanker truck" : "public drinking water point";
+  res.json({ problemKey: config.GEMINI_API_KEY ? await suggestProblem(await readPhoto(photo.storageKey), thing, choices) : null });
+});
+
+// Public map: sirf jagah aur haalat
+publicRouter.get("/orgs/:slug/map", async (req, res) => {
+  const org = await findOrg(req.params.slug);
+  if (!hasFeature(org, "publicMap", "water_point")) throw notFound("This map");
+  res.json({ now: new Date(), pins: await mapPins(org) });
 });
 
 const reportBody = z.object({

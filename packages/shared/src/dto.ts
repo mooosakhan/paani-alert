@@ -1,7 +1,9 @@
+import type { Feature } from "./features";
 import type { Kind } from "./problems";
+import type { Offer } from "./staff";
 
 // API jo aam logon ko bhejti hai. Technician ka naam, note ya phone in mein kabhi nahi.
-export type PublicOrg = { slug: string; name: string; brandColor: string; kinds: Kind[]; acceptsReports: boolean };
+export type PublicOrg = { slug: string; name: string; brandColor: string; kinds: Kind[]; acceptsReports: boolean; features: Feature[]; areas: { key: string; name: string }[]; offer: Offer };
 
 export type PublicAsset = {
   code: string;

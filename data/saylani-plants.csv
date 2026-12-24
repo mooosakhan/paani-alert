@@ -1,0 +1,304 @@
+code,name,area,city,address,lat,lng,accuracy,location_source,name_in_saylani_file
+RO-001,Nazimabad 40 Wing,Nazimabad,Karachi,"W26J+3Q3, Block 2 Nazimabad, Karachi, Karachi City, Sindh 74600, Pakistan",24.910138,67.031922,exact,Plus Code W26J+3Q3,NAZIMABAD 40 WING
+RO-002,FC Area,FB Area,Karachi,"W27V+9MP FC Area, Karachi",24.913462,67.044203,exact,Plus Code W27V+9MP,FC AREA
+RO-003,Sindh Government Hospital,Nazimabad,Karachi,"W362+J7X Gulberg Town, Karachi",24.911613,67.050734,exact,Plus Code W362+J7X,SINDH GOVERNMENT HOSPITAL
+RO-004,Liaquatabad No 6,Liaquatabad,Karachi,"5 Liaquatabad Rd, Block 5 Liaquatabad Town, Karachi, Karachi City, Sindh 74600",24.900449,67.048778,area,OpenStreetMap,LIQATABAD 6NO
+RO-005,Hussainabad,FB Area,Karachi,"W3C7+2CH, Federal B Area Porbander Colony Block 3 Gulberg Town, Karachi, Karachi City, Sindh",24.920063,67.063609,exact,Plus Code W3C7+2CH,HUSSAINABAD
+RO-006,Highway Hub Logistics,Scheme 33,Karachi,"Sector 3 B, Gulzar E Hijri Scheme 33, Karachi, Karachi City, Sindh, Pakistan",,,missing,,HIGHWAY HUB LOGISTICS
+RO-007,Highway Hub Logistics 2,Scheme 33,Karachi,"Sector 3 B, Gulzar E Hijri Scheme 33, Karachi, Karachi City, Sindh, Pakistan",,,missing,,HIGHWAY HUB LOGISTICS 2
+RO-008,Hyderi,North Nazimabad,Karachi,"W2PR+8VR, Hashim Raza Rd, Block F North Nazimabad Town, Karachi, Karachi City, Sindh, Pakistan",24.935863,67.042141,exact,Plus Code W2PR+8VR,HAIDRI
+RO-009,Sakhi Hassan,North Nazimabad,Karachi,Sakhi hassan grave yard. Saylani R.O Plant Sector 14a.North Nazimabad,24.958886,67.054430,landmark,OpenStreetMap,SAKHI HASSAN
+RO-010,"North Karachi 5C/2, Karela Stop",North Karachi,Karachi,"Shahrah-e-Usman, Sector 5c/2 Sector 5 C 2 North Karachi Twp, Karachi, Karachi City, Sindh, Pakistan",24.996339,67.069860,area,OpenStreetMap,NORTH KARACHI 5C 2( KARELA STOP)
+RO-011,Manghopir,North Karachi,Karachi,"X2QR+4J4 New Karachi Town, Karachi",24.987762,67.041578,exact,Plus Code X2QR+4J4,MANGO PIR
+RO-012,Saira BB,Surjani and Taiser,Karachi,"23CQ+V9J Taiser Town, Karachi",25.022212,67.088391,exact,Plus Code 23CQ+V9J,SAIRA BB
+RO-013,New Karachi Rangers HQ 35 Wing,North Karachi,Karachi,"X3JH+FHP, Godhra Rd, Sector 11-F Sector 11 F North Karachi Twp, Karachi, Karachi City, Sindh, Pakistan",24.981213,67.078953,exact,Plus Code X3JH+FHP,NEWKARACHI RANGERS HQ 35 WING
+RO-014,"Board Office, Quaid e Azam School",North Nazimabad,Karachi,"W2HJ+Q8V, Wasim Akram Rd, Block A North Nazimabad Town, Karachi, Karachi City, Sindh, Pakistan",24.929488,67.030797,exact,Plus Code W2HJ+Q8V,BOARD OFFICE RANGERS HQ QUAID E AZAM SCHOOL
+RO-015,Al-Hameed School (Baradari),North Karachi,Karachi,"St. 4, Sector 5-A/3 Sector 5 A 3 New Karachi Town, Karachi, Karachi City, Sindh, Pakistan",,,missing,,AL-HAMEED SCHOOL (BARADARI)
+RO-016,Allama Iqbal Govt School FB Area Blk 16,FB Area,Karachi,"Allama Iqbal Government Boys Higher Secondary School 1185 Rashid Minhas Rd, Karachi 75950 Rashid Minhas Rd, Block 16 Gulberg Town, Karachi, Karachi City, Sindh 75950",,,missing,,ALLAMA IQBAL GOVT SCHOOL FB AREA BLK 16
+RO-017,Blood Bank Saylani Gulshan E Iqbal,Gulshan-e-Iqbal,Karachi,"Saylani Blood Bank plot number 3/A-5, Block 4 Gulshan-e-Iqbal, Karachi, Karachi City, Sindh",24.934407,67.099252,area,OpenStreetMap,BLOOD BANK SAYLANI GULSHAN E IQBAL
+RO-018,Mufti Waseem Home Madarsa,Jamshed Town,Karachi,"Amynabad Colony, Karachi, Karachi City, Sindh, Pakistan",24.893474,67.049378,area,OpenStreetMap,MUFTI WASEEM HOME MADARSA
+RO-019,Pak-Colony,SITE,Karachi,"Opposite,Ashraf Marble & handicraft Shop F338, Mastri khan village, Golimar Old Golimar, Karachi, Karachi City, Sindh, Pakistan",24.900692,67.017888,area,OpenStreetMap,PAK-COLONY
+RO-020,Lyari DMC School,Lyari,Karachi,"Rangiwara St, Gulistan Gulistan Colony, Karachi, Karachi City, Sindh 74200, Pakistan",24.874122,66.995232,area,OpenStreetMap,LIYARI DMC SCHOOL
+RO-021,FIA,Saddar,Karachi,"FIA Regional and Zonal Office RXVW+VWV, Food St Rd, Lalazar Karachi, Karachi City, Sindh, Pakistan",24.844738,66.997297,exact,Plus Code RXVW+VWV,FIA
+RO-022,Lyari School,Lyari,Karachi,"Mazhar-ul-Uloom Govt Girls Primary & Secondary School VX4R+CHG, Nayabad Khadda Memon Society, Karachi, Karachi City, Sindh 74200, Pakistan",24.856062,66.991453,exact,Plus Code VX4R+CHG,LIYARI SCHOOL
+RO-023,City Court,Saddar,Karachi,"City court karachi bar association 10 Hassan Ali Effendi Rd, near KMC Head Office, Lunda Bazaar Adhumal Oodharam Quarter, Karachi, Karachi City, Sindh, Pakistan",24.855954,67.005720,landmark,OpenStreetMap,CITY-CORT
+RO-024,KMC Building,Saddar,Karachi,"Karachi Municipal Corporation Muhammad Ali Jinnah Rd, Adhumal Oodharam Quarter, Karachi, Karachi City, Sindh, Pakistan",,,missing,,K.M.C BULDING
+RO-025,Pakistan Chowk,Saddar,Karachi,"27 Bellasis St, Seari Quarters, Karachi, Karachi City, Sindh, Pakistan",24.854160,67.012358,landmark,OpenStreetMap,PAK-CHOCK
+RO-026,NJV School,Saddar,Karachi,"V279+39H Gazdarabad, Parsi Colony Karachi",24.862687,67.018484,exact,Plus Code V279+39H,N.J.V SCHOOL
+RO-027,Urdu-Uni Old Campus,Saddar,Karachi,"Fedral Urdu uni Old City campus V265+CXW KMC Work Area, Karachi",24.861113,67.009953,exact,Plus Code V265+CXW,URDU-UNI Old Campus
+RO-028,Lines Area,Jamshed Town,Karachi,"Commissnor Compound, Central Jacob Lines Karachi, Karachi City, Sindh, Pakistan",,,missing,,LINE ZERIA
+RO-029,Karachi Police Office,Saddar,Karachi,"Karachi Police Office (KPO) V25X+C6H, Karachi Cantonment Fowler Lines, Karachi, Karachi City, Sindh",24.858562,67.048109,exact,Plus Code V25X+C6H,K-P-O
+RO-030,ISI,Defence and Clifton,Karachi,"Main Korangi Rd، near Kala Pul, Clifton, Karachi, Karachi City, Sindh",,,missing,,I-S-I
+RO-031,Civil Hospital,Saddar,Karachi,"Civil Hospital Karachi Mission Rd، near Civil Hospital Masjid, New Labour Colony Nanakwara, Karachi, Karachi City, Sindh, Pakistan",24.859361,67.010318,landmark,OpenStreetMap,CIVIL HOSPITAL
+RO-032,Cantt Station,Saddar,Karachi,"Pakistan Railways Karachi Cantonment Station Dr Daud Pota Rd, Karachi Cantonment Karachi, Karachi City, Sindh, Pakistan",24.843791,67.041144,landmark,OpenStreetMap,CANTT STATION
+RO-033,Jacobline,Jamshed Town,Karachi,"Government Boys Secondary school, Jacob Line Central Jacob Lines Karachi, Karachi City, Sindh, Pakistan",24.868189,67.035794,area,OpenStreetMap,JACOBLINE
+RO-034,Chunky Monkey,Defence and Clifton,Karachi,"Chunky Monkey Amusement Park R3G6+2XQ, D.H.A. Phase 4 Phase 4 Defence Housing Authority, Karachi, Karachi City, Sindh 75500",24.825087,67.062484,exact,Plus Code R3G6+2XQ,CHUNCKY MONKEY
+RO-035,Jinnah Hospital,Saddar,Karachi,"Jinnah Postgraduate Medical Center (JPMC) Rafiqui, Sarwar Shaheed Rd, Karachi Cantonment, Karachi, Karachi City, Sindh 75510, Pakistan",24.851740,67.047130,landmark,OpenStreetMap,JINNAH HOSPITAL
+RO-036,NICH,Saddar,Karachi,"Jinnah hospital child ward V23R+9V6, Rafiqi H J Rd, Karachi Cantonment Karachi, Karachi City, Sindh, Pakistan",24.853412,67.042141,exact,Plus Code V23R+9V6,NICH
+RO-037,Memon Masjid,Saddar,Karachi,"New Memon Masjid V222+933, Muhammad Ali Jinnah Rd, Bolton Market Bunder Quarter, Karachi, Karachi City, Sindh, Pakistan",24.850887,67.000172,exact,Plus Code V222+933,MEMON MASJID
+RO-038,Risala,Saddar,Karachi,"Risala police station V254+P3W, Nanak Wara Adhumal Oodharam Quarter, Karachi, Karachi City, Sindh, Pakistan",24.859362,67.005203,exact,Plus Code V254+P3W,RISALA
+RO-039,ASF 1,Shah Faisal Colony,Karachi,"ASF PARK V4WR+729, Faisal Cantonment, Karachi, Karachi City, Sindh, Pakistan",24.895662,67.140109,exact,Plus Code V4WR+729,A.S.F 1
+RO-040,ASF 2,Shah Faisal Colony,Karachi,"ASF Housing Scheme V4XQ+4RG, University Ave, Faisal Cantonment, Karachi, Karachi City, Sindh 75290, Pakistan",24.897812,67.139578,exact,Plus Code V4XQ+4RG,A.S.F 2
+RO-041,Malir DC Office,Malir,Karachi,"Malir D.C Office V5RG+CW6 Faisal Cantonment, Karachi",24.891037,67.177266,exact,Plus Code V5RG+CW6,MALIR D.C OFFICE
+RO-042,Model Colony Dr Arain,Malir,Karachi,"W52Q+39R Siddiqueabad, Karachi",24.900238,67.188391,exact,Plus Code W52Q+39R,MODEL COLONY DR ARAIN
+RO-043,"Model Colony, Mehran Depot",Malir,Karachi,"Mehran Bus Depot V5WM+M95, Moinabad Rd, Model Colony Jahangirabad, Karachi, Karachi City, Sindh",24.896638,67.183484,exact,Plus Code V5WM+M95,MODEL COLONY MEHRAN DEPU
+RO-044,Khokhrapar Hospital,Malir,Karachi,"Sindh government Hospital W635+FX3 Khokhrapar, Karachi",24.903638,67.209922,exact,Plus Code W635+FX3,KHOKRAPAR HOSPITAL
+RO-045,Siddiq Goth,Shah Faisal Colony,Karachi,"Siddique Goth Hansabad Shah Faisal Colony, Shah Faisal Town, Karachi City, Sindh",24.881096,67.145214,area,"Tribune 2015, Shah Faisal Colony",SIDDIQ GOTH
+RO-046,Malir Cantt,Malir,Karachi,"W5WV+G4X Malir Cantonment, Karachi",24.946363,67.192859,exact,Plus Code W5WV+G4X,MALIR CANTT
+RO-047,Memon Goth,Malir,Karachi,"W6CX+36J Murad Memon Goth, Gadap Town, Karachi",24.920212,67.248016,exact,Plus Code W6CX+36J,MEMON GOTH
+RO-048,Bin Qasim,Landhi,Karachi,"R6C2+GPW Landhi Town, Karachi",24.821362,67.201828,exact,Plus Code R6C2+GPW,BIN QASIM
+RO-049,Hospital Chowrangi Landhi,Landhi,Karachi,"R6PG+R5R Landhi Karachi Muslim abad colony 22, Karachi, Pakistan",24.837112,67.225391,exact,Plus Code R6PG+R5R,HOSPITAL CHOWRANGI LANDHI
+RO-050,Korangi Qarimia,Korangi,Karachi,"R47W+6VF Korangi, Karachi",24.813063,67.147172,exact,Plus Code R47W+6VF,KORANGI QARIMIA
+RO-051,Landhi 36 B,Landhi,Karachi,"R5VF+2GM Landhi Town, Karachi",24.842587,67.173797,exact,Plus Code R5VF+2GM,LANDHI 36 B
+RO-052,Landhi 2 Num Masjid,Landhi,Karachi,"Sector C-1, Near Rizwan Sweets, Sector 37 D Landhi Town, Karachi, Karachi City, Sindh, Pakistan",,,missing,,LANDHI 2 NUM MASJID
+RO-053,Landhi Majeed Colony,Landhi,Karachi,"R6PH+2V7 Landhi Town, Karachi",24.835037,67.229672,exact,Plus Code R6PH+2V7,LANDHI MAJEED COLONY
+RO-054,Urdu Uni (Mc),Gulshan-e-Iqbal,Karachi,Fedral Urdu Uni Main Campus Gulshan E iqbal Karachi.,24.911115,67.089432,landmark,OpenStreetMap,URDU UNI (M-C)
+RO-055,Dalmia UC,Gulshan-e-Iqbal,Karachi,"Dalmia Union Council , Shanti nagar , karachi",24.903623,67.098796,area,OpenStreetMap,DALMIA UC
+RO-056,Dalmia School,Gulshan-e-Iqbal,Karachi,Dalmia Govt School Shanti Nagar,24.903623,67.098796,area,OpenStreetMap,DALMIA SCHOOL
+RO-057,Sharfabad,Jamshed Town,Karachi,Rangers Head Quarters Sharfabad,24.885326,67.066382,area,OpenStreetMap,SHARFABAD
+RO-058,Razzaqabad Police Training Centre,Bin Qasim,Karachi,"V77R+VRP, Police Training Centre, Razzakabad, Razzaqabad Bin Qasim Town, Karachi, Karachi City, Sindh",24.864712,67.292078,exact,Plus Code V77R+VRP,RAZZAKABAD PTC
+RO-059,Mehmoodabad,Jamshed Town,Karachi,Ranger head quarters Mehmoodabad,24.850778,67.073010,area,OpenStreetMap,MEHMOODABAD
+RO-060,Korangi Girls Polytechnic,Korangi,Karachi,"Government Polytechnic Institute (Girls), Zaman Town Road, Korangi #3, Karachi R5P2+678, Zaman Town Sector 35 A Korangi, Karachi, Karachi City, Sindh",24.835537,67.150703,exact,Plus Code R5P2+678,KORANGI GIRLS POLYTECNICAL
+RO-061,Korangi No 4,Korangi,Karachi,"Jama Masjid Ahmed Raza R5H5+6G3, Landhi Rd, Sector 35 E Landhi Town, Karachi, Karachi City, Sindh, Pakistan",24.828013,67.158797,exact,Plus Code R5H5+6G3,KORANGI NO 4
+RO-062,Bagh E Korangi,Korangi,Karachi,"Jamia Masjid Jamal-e-Mustafa Link Korangi Shah Faisal Rd, Bagh-e-Korangi Awami Colony Sector 10 Landhi Town, Karachi, Karachi City, Sindh",24.857739,67.152136,area,OpenStreetMap,BAGH E KORANGI
+RO-063,"Bilal Colony, Muhammadia Masjid",Korangi,Karachi,"Muhammadi Masjid V43Q+MMH, Unnamed Road, Sector 8 C Korangi Industrial Area, Karachi, Karachi City, Sindh, Pakistan",24.854187,67.139234,exact,Plus Code V43Q+MMH,KORANGI BILAL COLONY(MUHAMMADIA MASJID)
+RO-064,Landhi Town Office,Landhi,Karachi,Landhi town Office near chirag Hotel,,,missing,,LANDHI TOWN OFFICE
+RO-065,Old Age Homes Memon Goth,Malir,Karachi,saylani old age homes falak naz dreams memon murad goth,24.915387,67.237864,landmark,OpenStreetMap,OLD AGE HOMES MEMON GOTH
+RO-066,Valika Chowrangi,SITE,Karachi,"Rangers Office W274+GXM, Metroville Sindh Industrial Trading Estate, Karachi, Karachi City, Sindh, Pakistan",24.913838,67.007422,exact,Plus Code W274+GXM,VALEEKA CHORANGI
+RO-067,GCT College,SITE,Karachi,"VXXP+R96 Sindh Industrial Trading Estate, Karachi",24.899537,66.985891,exact,Plus Code VXXP+R96,G.C.T COLLAGE
+RO-068,Rasheedabad,Baldia,Karachi,"Rasheedia Mosque Rasheedabad Karachi, Karachi City, Sindh",24.904617,66.971842,area,OpenStreetMap,RASHEEDABAD
+RO-069,Mufti Abid Mubarak,Baldia,Karachi,Mufti Abid Mubarak Madarsa Balida,,,missing,,MUFTI ABID MUBARAK
+RO-070,Noor ul Quran Madarsa,Baldia,Karachi,"Noor ul Quran Madarsa , Sector 3 Baldia Town Karachi",,,missing,,NORUL QURAN
+RO-071,Baldia Police Training Centre,Baldia,Karachi,Baldia Police traning Centre,,,missing,,P-T-C
+RO-072,Muach Goth,Baldia,Karachi,"Government Boys Secondary School, Muach Goth WW9V+7CM, Moach Goth, Karachi, Karachi City, Sindh, Pakistan",24.918212,66.943547,exact,Plus Code WW9V+7CM,MUHAAJ GOTH
+RO-073,K-Electric IBC Baldia,Baldia,Karachi,KE IBC Baldia,,,missing,,I-B-C
+RO-074,Qaim Khani Colony,Baldia,Karachi,"Jamia Masjid Bahar E Madina WXX8+WX4, Unnamed Road, Qaim Khani Qaim Khani Colony, Karachi, Karachi City, Sindh, Pakistan",24.949763,66.967453,exact,Plus Code WXX8+WX4,QAIME KHANI
+RO-075,Orangi Bazar,Orangi,Karachi,"Pakistan Bazar Police Station XXJV+X9Q, Sector 16-D Sector 16 Gadap Town, Karachi, Karachi City, Sindh, Pakistan",24.982463,66.993484,exact,Plus Code XXJV+X9Q,ORANGI BAZAR
+RO-076,Qatar Hospital,Orangi,Karachi,"Qatar Hospital B W2V7+J48, Sector 7/B Sector 7 B Orangi Town, Karachi, Karachi City, Sindh 75800, Pakistan",24.944037,67.012828,exact,Plus Code W2V7+J48,QATTAR HOSPITAL
+RO-077,"Fruit Market, New Sabzi Mandi",Scheme 33,Karachi,Fruit Mandi New Sabzi mandi Highway,24.998380,67.157780,landmark,OpenStreetMap,FRUIT MARKET NEW SABZI MANDI
+RO-078,Kashmir Ground Korangi,Korangi,Karachi,kashmir ground gulzar colony korangi,24.855677,67.133947,area,OpenStreetMap,KASHMIR GROUND KORANGI
+RO-079,Surjani Masjid Hasnain,Surjani and Taiser,Karachi,"23G8+X6F, N-1269 Khwaja Shamsuudin Azeemi Rd Karachi 75850 Shahrah-e-Usman, Sector 7 B Surjani Town, Karachi, 75850, Pakistan",25.027438,67.065547,exact,Plus Code 23G8+X6F,SURJANI MASJID HASNAIN
+RO-080,Abdullah Shah Noorani Basti Korangi,Korangi,Karachi,Abdullah Shah Noorani Basti UC Office Korangi,,,missing,,ABDULLAH SHAH NOORANI BASTI KORANGI
+RO-081,Saylani Head Office,Jamshed Town,Karachi,,24.882703,67.067994,exact,Google Maps listing,HEAD OFFICE
+RO-082,DC Office Near Tehseel Chok,Chiniot,Chiniot,KALMA CHOWK CHINIOT,,,missing,,DC OFFICE NEAR TEHSEEL CHOK
+RO-083,Govt Girls Elementary School Ahmad Pura,Chiniot,Chiniot,SATELITE TOWN CHINIOT,,,missing,,GOVT GIRLS ELEMENTARY SCHOOL AHMAD PURA
+RO-084,Govt Girls High School Darbar Peer Shah Burhan,Chiniot,Chiniot,MOH.GARRAH CHINIOT,,,missing,,GOVT GIRLS HIGH SCHOOL DARBAR PEER SHAH BURHAN
+RO-085,Govt Girls High School Near Kachehry Road,Chiniot,Chiniot,MANDAR ROAD CHINIOT,,,missing,,GOVT GIRLS HIGH SCHOOL NEAR KACHEHRY ROAD
+RO-086,Govt Girls High School Madrissa Tul Binaat Near Dr Azeez Ali Road,Chiniot,Chiniot,MOH.POORAN PLOT CHINIOT,,,missing,,GOVT GIRLS HIGH SCHOOL MADRISSA TUL BINAAT NEAR DR AZEEZ ALI ROAD
+RO-087,Islaah Girls High School Near Tibba Loharaan,Chiniot,Chiniot,MANDAR ROAD CHINIOT,,,missing,,ISLAAH GIRLS HIGH SCHOOL NEAR TIBBA LOHARAAN
+RO-088,Govt Girls Elementary School Near Maskeen Pura Eid Gah Road,Chiniot,Chiniot,GOVT GIRLS ELEMENTARY SCHOOL NEAR MASKEEN PURA EID GAH ROAD,,,missing,,GOVT GIRLS ELEMENTARY SCHOOL NEAR MASKEEN PURA EID GAH ROAD
+RO-089,Govt Girls Digree College Near Ali Hospital Road,Chiniot,Chiniot,MOH.SHAH BURHAN CHINIOT,,,missing,,GOVT GIRLS DIGREE COLLEGE NEAR ALI HOSPITAL ROAD
+RO-090,Govt Boys High School Near Mandir Road,Chiniot,Chiniot,SABZ MANDI CHINIOT,,,missing,,GOVT BOYS HIGH SCHOOL NEAR MANDIR ROAD
+RO-091,Govt Girls High School Near Satalite Town Hockey Ground Road,Chiniot,Chiniot,EID GAH ROAD CHINIOT,,,missing,,GOVT GIRLS HIGH SCHOOL NEAR SATALITE TOWN HOCKEY GROUND ROAD
+RO-092,Govt Boys Islamia College Faisalabad Road Near Tehseel Chok,Chiniot,Chiniot,SLAARA ROAD AHMAD PURA CHINIOT,,,missing,,GOVT BOYS ISLAMIA COLLEGE FAISALABAD ROAD NEAR TEHSEEL CHOK
+RO-093,Jamia Masjid Nisar E Ilahi Near Faisalabad Road Tehseel Chok,Chiniot,Chiniot,FAISALABAD ROAD CHINIOT,,,missing,,JAMIA MASJID NISAR E ILAHI NEAR FAISALABAD ROAD TEHSEEL CHOK
+RO-094,Islamia Water Plant Near Janazgah Road,Chiniot,Chiniot,CHOWK QASABA CHINIOT,,,missing,,ISLAMIA WATER PLANT NEAR JANAZGAH ROAD
+RO-095,Islamia Hospital Near 9 Gazza Road Umer Hayyat Mehal,Chiniot,Chiniot,ISLAMIA HOSPITAL NEAR 9 GAZZA ROAD UMER HAYYAT MEHAL,,,missing,,ISLAMIA HOSPITAL NEAR 9 GAZZA ROAD UMER HAYYAT MEHAL
+RO-096,Govt Islaah Boys High School,Chiniot,Chiniot,JHANG ROAD CHINIOT,,,missing,,GOVT ISLAAH BOYS HIGH SCHOOL
+RO-097,12 Rasala,Faisalabad,Faisalabad,BACK SIDE AYUB RESEARCH,,,missing,,12 RASALA
+RO-098,204 Chak,Faisalabad,Faisalabad,GOVT MC HIGH SCHOOL 204 CHAK,,,missing,,204 CHAK
+RO-099,68 Chak JB Lillan Near Sadhar By Pass Jhang Road,Faisalabad,Faisalabad,STOP NO 5 NEAR PARK 224 FATEH DIN,,,missing,,68 CHAK JB LILLAN NEAR SADHAR BY PASS JHANG ROAD
+RO-100,55 JB Baba Bakalah,Faisalabad,Faisalabad,A V MODERN SCHOOL NEAR TECHNICAL COLLEGE D GROUND,,,missing,,55 JB BABA BAKALAH
+RO-101,7 Chak,Faisalabad,Faisalabad,ABDULLAH PUL CANAL ROAD,,,missing,,7 CHAK
+RO-102,75 GB Satiyana Road,Faisalabad,Faisalabad,MC PRIMARY SCHOOL 214 RB,,,missing,,75 GB SATIYANA ROAD
+RO-103,Achkera School,Faisalabad,Faisalabad,ALLIED HOSPITAL NEAR SERGICAL 1,,,missing,,ACHKERA SCHOOL
+RO-104,Allied Hospital,Faisalabad,Faisalabad,A BLOCK AMIN TOWN NEAR AHMAD MILK SHOP,31.451190,73.079160,landmark,OpenStreetMap,ALLIED HOSPITAL
+RO-105,Amnan Town Main Bazar Babu Ismail Dispencery,Faisalabad,Faisalabad,MAIN BAZAR NEAR GOVT PRIMARY SCHOOL JHANG ROAD,,,missing,,AMNAN TOWN MAIN BAZAR BABU ISMAIL DISPENCERY
+RO-106,Awan Wala Ghosia Masjid,Faisalabad,Faisalabad,AHMAD RAZA ROAD NEAR MUHAMMADI MASJID ST NO 2 TARIQ PURA,,,missing,,AWAN WALA GHOSIA MASJID
+RO-107,Awan Wala Gulzar E Madina Masjid,Faisalabad,Faisalabad,GOVT HOMECNOMICS DIGREE COLLEGE FOR WOMEN NEAR SAYLANI BRANCH,,,missing,,AWAN WALA GULZAR E MADINA MASJID
+RO-108,Ayub Colony,Faisalabad,Faisalabad,ISLAMIA MADRISA SCHOOL OPP BARA QABRISTAN NARWALA ROAD,,,missing,,AYUB COLONY
+RO-109,Baba Fareed Road,Faisalabad,Faisalabad,M C PRIMARY SCHOOL 219 KOOKYA WALA ROAD,,,missing,,BABA FAREED ROAD
+RO-110,Bakar Mandi,Faisalabad,Faisalabad,NEAR CENTRAL JAIL JARANWALA ROAD FAISALABAD,,,missing,,BAKAR MANDI
+RO-111,Bahu Wala,Faisalabad,Faisalabad,MAIN BAHU WALA ROAD,,,missing,,BAHU WALA
+RO-112,Bismillah Park Saman Abad Block 36,Faisalabad,Faisalabad,CENTRAL JAIL JARANWALA ROAD FAISALABAD,,,missing,,BISMILLAH PARK SAMAN ABAD BLOCK 36
+RO-113,Central Jail,Faisalabad,Faisalabad,CENTRAL JAIL JARANWALA ROAD FAISALABAD,,,missing,,CENTRAL JAIL
+RO-114,"Civil Hospital, Dhudhi Wala Qabristan In Janaz Gah Jaranwala Road",Faisalabad,Faisalabad,DHUDHI WALA QABRISTAN IN JANAZ GAH JARANWALA ROAD,,,missing,,CIVIL HOSPITAL
+RO-115,CTO Office,Faisalabad,Faisalabad,GOVT DIGREE COLLEGE ABDULAH PUL JARANWALA ROAD,,,missing,,CTO OFFICE
+RO-116,D C Office,Faisalabad,Faisalabad,GOVT DIGREE COLLEGE ABDULAH PUL JARANWALA ROAD,,,missing,,D C OFFICE
+RO-117,Danial Town,Faisalabad,Faisalabad,DOLPHINE HEADQUATERS G.M ABAD NEAR OLD SABZI MANDI G.M ABAD,,,missing,,DANIAL TOWN
+RO-118,Dhudhi Wala Janaz Gah,Faisalabad,Faisalabad,D TYPE POLICE STATION,,,missing,,DHUDHI WALA JANAZ GAH
+RO-119,Dolphine Headquaters,Faisalabad,Faisalabad,BRANCH GRAIN MARKET DAJKOT ROAD,,,missing,,DOLPHINE HEADQUATERS
+RO-120,Eid Gah,Faisalabad,Faisalabad,GULBERG THANA,,,missing,,EID GAH
+RO-121,Factory Area Police Station,Faisalabad,Faisalabad,SHAN SHEEHD CHOK NEAR HAJI ABAD QABRISTAN,,,missing,,FACTORY AREA  POLICE STATION
+RO-122,Gandha Singh,Faisalabad,Faisalabad,HASHMAT PARK SOCIETY PUBLIC SCHOOL NEAR AL BEHRAIN TELORS,,,missing,,GANDHA SINGH
+RO-123,Grain Market,Faisalabad,Faisalabad,MAIN GRAIN MARKET JHANG ROAD,,,missing,,GRAIN MARKET
+RO-124,Gulberg Police Station,Faisalabad,Faisalabad,POLICE STATION MADINA TOWN SUSAN ROAD,31.424180,73.061280,area,OpenStreetMap,GULBERG POLICE STATION
+RO-125,Iqbal Stadium,Faisalabad,Faisalabad,GOVT UNIVERSITY FOR WOMEN MADINA TOWN,31.433850,73.085790,landmark,OpenStreetMap,IQBAL STADIUM
+RO-126,Jalwi Market School,Faisalabad,Faisalabad,GOVT BOYS HIGH SCHOOL MALIK PUR 203 RB,,,missing,,JALWI MARKET SCHOOL
+RO-127,"Jhang Plants, Chak Num 159 Mandi Shah Jeona",Jhang,Jhang,GOVT PRIMARY SCHOOL 124 JB SCHOOL STOP NARWALA,,,missing,,"JHANG PLANTS , CHAK NUM 159 MANDI SHAH JEONA"
+RO-128,"Jhang Plants, Chak Num 161 Shmali Jhamra",Jhang,Jhang,MODEL BAZAR JHANG ROAD,,,missing,,"JHANG PLANTS , CHAK NUM 161 SHMALI JHAMRA"
+RO-129,"Jhang Plants, Chak Num 163 Shmali",Jhang,Jhang,ST NO 8/9 KHALID ABAD NIGEHBAN PURA,,,missing,,"JHANG PLANTS , CHAK NUM 163 SHMALI"
+RO-130,"Jhang Plants, Chak Num 164 Shmali",Jhang,Jhang,MUNIR ABAD MAIN BAZAR NO 1,,,missing,,"JHANG PLANTS , CHAK NUM 164  SHMALI"
+RO-131,"Jhang Plants, Chak Num 166 Shmali",Jhang,Jhang,MUSLIM TOWN NO 1 NEAR ABU YOUSAF ESTAT EGENCY,,,missing,,"JHANG PLANTS , CHAK NUM 166 SHMALI"
+RO-132,Jhang Road,Faisalabad,Faisalabad,"JHANG ROAD NEAR MOTOR MARKET FSD, 1122 OFFICE",,,missing,,JHANG ROAD
+RO-133,Kachi Abadi,Faisalabad,Faisalabad,202 RB MILLAT ROAD,,,missing,,KACHI ABADI
+RO-134,KB Weaving,Faisalabad,Faisalabad,PANJ PEER MOHALLA JHANG ROAD NEAR GOVT M C HIGHER SECONDARY SCHOOL,,,missing,,KB WEAVING
+RO-135,Khadija Mehmood Hospital,Faisalabad,Faisalabad,ST # 7 PARTAB NAGAR,,,missing,,KHADIJA MEHMOOD HOSPITAL
+RO-136,Kohinoor School,Faisalabad,Faisalabad,PASBAN TRAINING CENTER NEAR MACHLI FORM,,,missing,,KOHINOOR SCHOOL
+RO-137,Kotwali Police Station,Faisalabad,Faisalabad,POLICE CHOKI GULISTAN COLONY NEAR JAMIA MASJID MUHAMMAD ILYAS,31.421440,73.076580,landmark,OpenStreetMap,KOTWALI POLICE STATION
+RO-138,Lal Mill Chok,Faisalabad,Faisalabad,JAIL ROAD TARIQ MUJAHID POLICE LINES,,,missing,,LAL MILL CHOK
+RO-139,Lyaqat Town,Faisalabad,Faisalabad,QASIM PARK DOONGI GROUND NEAR UNION COUNCIL BLOCK C PEOPLES COLONY NO 2,,,missing,,LYAQAT TOWN
+RO-140,Madina Park Kaleem Shaheed Colony No. 1,Faisalabad,Faisalabad,PEERAN WALA CHOK NEAR ABBAS MILK SHOP MAIN BAZAR QUDRAT ABAD,,,missing,,MADINA PARK KALEEM SHAHEED COLONY NO. 1
+RO-141,Madina Town Police Station,Faisalabad,Faisalabad,FAISALABAD RAILWAY STATION,,,missing,,MADINA TOWN POLICE STATION
+RO-142,Madina Town School,Faisalabad,Faisalabad,NASHTA ROAD MOHALLA RASOOL NAGAR GANDA SEEM NALA,,,missing,,MADINA TOWN SCHOOL
+RO-143,Madina Town University Canteen,Faisalabad,Faisalabad,GCWU NEAR HOCKEY STADIUM,,,missing,,MADINA TOWN UNIVERSITY CANTEEN
+RO-144,Madina Town University Hostel,Faisalabad,Faisalabad,GCWU NEAR HOCKEY STADIUM,,,missing,,MADINA TOWN UNIVERSITY HOSTEL
+RO-145,Madina Town University Laboratory,Faisalabad,Faisalabad,GCWU NEAR HOCKEY STADIUM,,,missing,,MADINA TOWN UNIVERSITY LABORATORY
+RO-146,Madina Town University Masjid,Faisalabad,Faisalabad,GCWU NEAR HOCKEY STADIUM,,,missing,,MADINA TOWN UNIVERSITY MASJID
+RO-147,Madina Town University Parking,Faisalabad,Faisalabad,GCWU NEAR HOCKEY STADIUM,,,missing,,MADINA TOWN UNIVERSITY PARKING
+RO-148,Madina Town University WASA,Faisalabad,Faisalabad,GCWU NEAR HOCKEY STADIUM,,,missing,,MADINA TOWN UNIVERSITY WASA
+RO-149,Maki Masjid,Faisalabad,Faisalabad,KOILY WALI GROUND,,,missing,,MAKI MASJID
+RO-150,Malik Pur School,Faisalabad,Faisalabad,MC GIRLS HIGH SCHOOL NEAR MADNI CHOK,,,missing,,MALIK PUR SCHOOL
+RO-151,"Mamu Kanjan,Chak Num 491 City Mamu Kanjan",Mamu Kanjan,Mamu Kanjan,WELFARE CENTRE SATIYANA ROAD,30.835483,72.795247,area,Google Maps listing,"MAMU KANJAN ,CHAK NUM 491 CITY MAMU KANJAN"
+RO-152,"Mamu Kanjan,Tayyab Street City Mamu Kanjan",Mamu Kanjan,Mamu Kanjan,SAHFI CHOK SAYLANI HOUSE,30.835483,72.795247,area,Google Maps listing,"MAMU KANJAN ,TAYYAB STREET CITY MAMU KANJAN"
+RO-153,Mana Wala,Faisalabad,Faisalabad,NEAR KABOOTRA WALA CHOK,,,missing,,MANA WALA
+RO-154,Maqbool Road Dispencery,Faisalabad,Faisalabad,NEAR MAQBOOL ROAD,,,missing,,MAQBOOL ROAD DISPENCERY
+RO-155,Muhammadi Masjid Masood Abad,Faisalabad,Faisalabad,STAFF TRAINING COLLEGE D GROUND ROAD,,,missing,,MUHAMMADI MASJID MASOOD ABAD
+RO-156,Mukhtar Al Norani,Faisalabad,Faisalabad,TALIYA WALA ROAD NEAR UNION COUNCIL,,,missing,,MUKHTAR AL NORANI
+RO-157,Muslim Town,Faisalabad,Faisalabad,HAJWERY TOWN NEAR UNION COUNCIL,31.462090,73.087800,area,OpenStreetMap,MUSLIM TOWN
+RO-158,Nasir Town,Faisalabad,Faisalabad,NASIR TOWN SATAYANA ROAD,,,missing,,NASIR TOWN
+RO-159,Nigehban Pura Phathak,Faisalabad,Faisalabad,NIGEHBAN PURA PHATHAK,,,missing,,NIGEHBAN PURA PHATHAK
+RO-160,Nishat Abad,Faisalabad,Faisalabad,NISHAT ABAD MAIN ROAD,31.465044,73.113076,exact,Google Maps listing,NISHAT ABAD
+RO-161,Nusrat Fathe Ali Khan Hospital 224 RB,Faisalabad,Faisalabad,NUSRAT FATHE ALI KHAN HOSPITAL 224 RB,,,missing,,NUSRAT FATHE ALI KHAN HOSPITAL 224 RB
+RO-162,Okara Army Cant Plant,Okara,Okara,OKARA ARMY CANT PLANT,30.742590,73.353150,area,OpenStreetMap,OKARA ARMY CANT PLANT
+RO-163,Okarha Army Cant 2Nd Plant,Okara,Okara,OKARA ARMY CANT 2ND PLANT,30.742590,73.353150,area,OpenStreetMap,OKARHA ARMY CANT 2ND PLANT
+RO-164,Panj Peer Mohalla,Faisalabad,Faisalabad,PANJ PEER MOHALLA,,,missing,,PANJ PEER MOHALLA
+RO-165,Pasban Training Center,Faisalabad,Faisalabad,PASBAN TRAINING CENTER,,,missing,,PASBAN TRAINING CENTER
+RO-166,Police Lines,Faisalabad,Faisalabad,POLICE LINES JAIL ROAD,,,missing,,POLICE LINES
+RO-167,Police Station Batala Colony,Faisalabad,Faisalabad,POLICE STATION BATALA COLONY,31.394200,73.096660,landmark,OpenStreetMap,POLICE STATION BATALA COLONY
+RO-168,Police Station Peoples Colony,Faisalabad,Faisalabad,POLICE STATION PEOPLES COLONY,31.408540,73.108260,area,OpenStreetMap,POLICE STATION PEOPLES COLONY
+RO-169,Qasim Park,Faisalabad,Faisalabad,QASIM PARK SAMNABAD,31.387320,73.067600,area,OpenStreetMap,QASIM PARK
+RO-170,Rail Bazar Police Station,Faisalabad,Faisalabad,RAIL BAZAR POLICE STATION,,,missing,,RAIL BAZAR POLICE STATION
+RO-171,Railway Station,Faisalabad,Faisalabad,RAILWAY STATION,31.417280,73.096650,landmark,OpenStreetMap,RAILWAY STATION
+RO-172,Saman Abad School,Faisalabad,Faisalabad,SAMAN ABAD SCHOOL,31.387320,73.067600,area,OpenStreetMap,SAMAN ABAD SCHOOL
+RO-173,Saman Abad WASA Tanki Park,Faisalabad,Faisalabad,SAMAN ABAD WASA TANKI PARK,31.387320,73.067600,area,OpenStreetMap,SAMAN ABAD WASA TANKI PARK
+RO-174,Samnabad School Qauter Plant,Faisalabad,Faisalabad,SAMNABAD SCHOOL QAUTER PLANT,31.387320,73.067600,area,OpenStreetMap,SAMNABAD SCHOOL QAUTER PLANT
+RO-175,"Samundari Plants, Arrona Wala Chak Num 396 GB",Samundri,Samundri,"SAMUNDARI PLANTS , ARRONA WALA CHAK NUM 396 GB",,,missing,,"SAMUNDARI PLANTS , ARRONA WALA  CHAK NUM 396 GB"
+RO-176,"Samundari Plants, Chak Num 449 Near Kanjwani Road",Samundri,Samundri,"SAMUNDARI PLANTS , CHAK NUM 449 NEAR KANJWANI ROAD",,,missing,,"SAMUNDARI PLANTS , CHAK NUM 449 NEAR KANJWANI ROAD"
+RO-177,"Samundari Plants, Near Kanjwani Sugar Mill Chak 544 GB Danabad",Samundri,Samundri,"SAMUNDARI PLANTS, NEAR KANJWANI SUGAR MILL CHAK 544 GB DANABAD",,,missing,,"SAMUNDARI PLANTS, NEAR KANJWANI SUGAR MILL CHAK 544 GB DANABAD"
+RO-178,"Samundari Plants, THQ Hospital Samundari City",Samundri,Samundri,"SAMUNDARI PLANTS, THQ HOSPITAL SAMUNDARI CITY",31.065140,72.958840,area,OpenStreetMap,"SAMUNDARI PLANTS, THQ HOSPITAL SAMUNDARI CITY"
+RO-179,Sangla Hill Shahkot Road 42 Marrar,Sangla Hill,Sangla Hill,SANGLA HILL SHAHKOT ROAD 42 MARRAR,,,missing,,SANGLA HILL SHAHKOT ROAD 42 MARRAR
+RO-180,Saylani House,Faisalabad,Faisalabad,SAYLANI HOUSE LALMIL CHOWK,,,missing,,SAYLANI HOUSE
+RO-181,Staff Training College,Faisalabad,Faisalabad,STAFF TRAINING COLLEGE,,,missing,,STAFF TRAINING COLLEGE
+RO-182,Saylani Office Susan Road,Faisalabad,Faisalabad,SAYLANI OFFICE SUSAN ROAD,,,missing,,SAYLANI OFFICE SUSAN ROAD
+RO-183,Tandliawala THQ Hospital,Tandlianwala,Tandlianwala,TANDLIAWALA THQ HOSPITAL,31.033780,73.130400,landmark,OpenStreetMap,TANDLIAWALA THQ HOSPITAL
+RO-184,"Tandliawala, Raza Abad Near Rice Sheler",Tandlianwala,Tandlianwala,"TANDLIAWALA, RAZA ABAD NEAR RICE SHELER",,,missing,,"TANDLIAWALA, RAZA ABAD NEAR RICE SHELER"
+RO-185,Tandlinwala 410 GB,Tandlianwala,Tandlianwala,TANDLINWALA 410 GB,,,missing,,TANDLINWALA 410 GB
+RO-186,Umer Park,Faisalabad,Faisalabad,UMER PARK HAJVERY TOWN,,,missing,,UMER PARK
+RO-187,Mohni Road Near Data darbar bilal gunj lahore,Lahore,Lahore,Mohni Road Near Data darbar bilal gunj lahore,31.581541,74.302742,area,OpenStreetMap,RO PLANT
+RO-188,Zahoor Ilahi Road Near Wasa Headquarter Gulberg 3 Lahore,Lahore,Lahore,Zahoor Ilahi Road Near Wasa Headquarter Gulberg 3 Lahore,31.522393,74.343571,area,OpenStreetMap,RO PLANT
+RO-189,Quaid-e-Azam University Ultra Filtration Plant,Islamabad,Islamabad,"QAU RESIDENTIAL COLONY, NEAR BARI IMAM , ISLAMABAD",33.743740,73.158580,landmark,OpenStreetMap,Quaid-e-Azam University Ultra  Filtration Plant
+RO-190,Aiwan-e-Sadder Colony Ultra Filtration Plant,Islamabad,Islamabad,AIWAN E SADDAR COLONY Islamabad,,,missing,,Aiwan-e-Sadder Colony Ultra Filtration Plant
+RO-191,Parliament House R O Plant,Islamabad,Islamabad,PARLIAMENT HOUSE Islamabad,33.730120,73.096960,landmark,OpenStreetMap,Parliament House R O Plant
+RO-192,Minster Enclave Ultra Filtration Plant,Islamabad,Islamabad,MINISTER ENCLAVE Islamabad,,,missing,,Minster Enclave Ultra Filtration Plant
+RO-193,F-6/1 Filtration Plant,Islamabad,Islamabad,"F-6 / 1 , NEAR PETROL PUMP , BLUE AREA ISLAMABAD",33.724864,73.073622,area,OpenStreetMap,F-6/1 Filtration Plant
+RO-194,F-6 Markaz Ultra Filtration Plant,Islamabad,Islamabad,"School Rd, F-6 Markaz F 6 Markaz F-6, Islamabad, Islamabad Capital Territory 44000, Pakistan",33.729630,73.076370,landmark,OpenStreetMap,F-6 Markaz Ultra Filtration Plant
+RO-195,F-6/4 Ultra Filtration Plant,Islamabad,Islamabad,"F 6/4 F-6, Islamabad, Islamabad Capital Territory",33.728641,73.082677,area,OpenStreetMap,F-6/4 Ultra Filtration Plant
+RO-196,F-6/2 Ultra Filtration Plant,Islamabad,Islamabad,"2 School Rd, F-6/3 F 6/3 F-6, Islamabad, Islamabad Capital Territory, Pakistan",33.730644,73.068522,area,OpenStreetMap,F-6/2 Ultra  Filtration Plant
+RO-197,F-7/4 Ultra Filtration Plant,Islamabad,Islamabad,"F 7/4 F-7, Islamabad, Islamabad Capital Territory",33.722491,73.063650,exact,Google Maps listing,F-7/4  Ultra Filtration Plant
+RO-198,Said Pur Village Ultra Filtration Plant,Islamabad,Islamabad,"Saidpur, Islamabad, Islamabad Capital Territory, Pakistan",33.742496,73.069259,area,"Saylani file, Saidpur village",Said Pur Village Ultra Filtration Plant
+RO-199,F-8/1 Ultra Filtration Plant,Islamabad,Islamabad,"F 8/1 F-8, Islamabad, Islamabad Capital Territory",33.708028,73.035494,area,OpenStreetMap,F-8/1 Ultra  Filtration Plant
+RO-200,F-10 Markaz Ultra Filtration Plant,Islamabad,Islamabad,"NEAR FATIMA JINNAH PARK, ISLAMABAD",33.695897,73.012471,area,OpenStreetMap,F-10 Markaz Ultra Filtration Plant
+RO-201,F-10/1 Ultra Filtration Plant,Islamabad,Islamabad,"NEAR AMMAR BIN YASIR MASJID, ISLAMABAD",33.685741,73.002691,area,OpenStreetMap,F-10/1 Ultra Filtration Plant
+RO-202,F-11/1 Ultra Filtration Plant,Islamabad,Islamabad,"F 11/1 F-11, Islamabad, Islamabad Capital Territory",33.676594,72.986500,exact,Google Maps listing,F-11/1 Ultra Filtration Plant
+RO-203,G-6 Aabpara Market Ultra Filtration Plant,Islamabad,Islamabad,"MAIN ABPARA MARKET , ISLAMABD",33.710215,73.088404,area,OpenStreetMap,G-6 Aabpara Market Ultra Filtration Plant
+RO-204,G-6 1/2 Street 40 Filtration Plant,Islamabad,Islamabad,"SERVICE ROAD G-6/1-2, ISLAMABAD",33.709971,73.079055,exact,Google Maps listing,G-6 1/2 Street 40  Filtration Plant
+RO-205,G-7/4 Filtration Plant,Islamabad,Islamabad,"G-7/4 , ISLAMABAD",33.704997,73.076012,area,OpenStreetMap,G-7/4 Filtration Plant
+RO-206,G-7/1 I&T Center Ultra Filtration Plant,Islamabad,Islamabad,"G-7/1 G 7/1 G-7, Islamabad, Islamabad Capital Territory, Pakistan",33.699810,73.067884,area,OpenStreetMap,G-7/1 I&T Center Ultra Filtration Plant
+RO-207,G-8 Filtration Plant,Islamabad,Islamabad,"M2RX+77W, 527 Chaman Rd, G-8/1 G 8/1 G-8, Islamabad, Islamabad Capital Territory",33.690738,73.048203,exact,Plus Code M2RX+77W,G-8 Filtration Plant
+RO-208,G-8/1 Ultra Filtration Plant,Islamabad,Islamabad,"G-8/1 , ISLAMABAD",33.691821,73.049221,area,OpenStreetMap,G-8/1 Ultra Filtration Plant
+RO-209,G-8/2 Ultra Filtration Plant,Islamabad,Islamabad,"G-8/2 , ISLAMABAD",33.697396,73.043501,area,OpenStreetMap,G-8/2 Ultra Filtration Plant
+RO-210,G-9/2 Ultra Filtration Plant,Islamabad,Islamabad,JAHANGIR MARKET Islamabad,33.689922,73.027394,area,OpenStreetMap,G-9/2 Ultra Filtration Plant
+RO-211,G-9/3 Ultra Filtration Plant,Islamabad,Islamabad,CDA COLONY Islamabad,33.694360,73.041495,exact,Google Maps listing,G-9/3 Ultra  Filtration Plant
+RO-212,G-9/4 Ultra Filtration Plant,Islamabad,Islamabad,"G 9/4 G-9, Islamabad, Islamabad Capital Territory",33.686270,73.042499,exact,Google Maps listing,G-9/4 Ultra Filtration Plant
+RO-213,G-10 Markz Ultra Filtration Plant,Islamabad,Islamabad,"NEAR RESCUE 1122 , ISLAMABAD",33.675060,73.016001,area,OpenStreetMap,G-10 Markz Ultra Filtration Plant
+RO-214,G-11/3 Ultra Filtration Plant,Islamabad,Islamabad,"IBN E SINA ROAD, ISLAMABAD",33.673814,72.999892,area,OpenStreetMap,G-11/3 Ultra Filtration Plant
+RO-215,H-11 Police Line Ultra Filtration Plant,Islamabad,Islamabad,"H3PC+GPP, Police Lines, Rawalpindi, Punjab 46000, Pakistan",,,missing,,H-11 Police Line Ultra  Filtration Plant
+RO-216,I-11 (PHA) Ultra Filtration Plant,Islamabad,Islamabad,PHA Islamabad,33.640672,73.020690,area,OpenStreetMap,I-11 (PHA) Ultra  Filtration Plant
+RO-217,I-10/1 Sabzi Mandi Ultra Filtration Plant,Islamabad,Islamabad,MANDI MORR Islamabad,33.642467,73.037262,area,OpenStreetMap,I-10/1 Sabzi Mandi  Ultra Filtration Plant
+RO-218,I-10/2 Street 1 Ultra Filtration Plant,Islamabad,Islamabad,I-10/2 Islamabad,33.652123,73.030801,exact,Google Maps listing,I-10/2 Street 1  Ultra Filtration Plant
+RO-219,I-9/1 Mangel Bazzar Filtration Plant,Islamabad,Islamabad,"I-9/1 I 9/1 I-9, Islamabad, Islamabad Capital Territory",33.651559,73.054663,area,OpenStreetMap,I-9/1 Mangel Bazzar Filtration Plant
+RO-220,I-9/4 Choudri Market Ultra Filtration Plant,Islamabad,Islamabad,CHAUDHARY MARKET Islamabad,33.656235,73.063118,area,OpenStreetMap,I-9/4 Choudri Market Ultra   Filtration Plant
+RO-221,I-9/4 Street 45 Ultra Filtration Plant,Islamabad,Islamabad,STREET NO 35 Islamabad,33.656235,73.063118,area,OpenStreetMap,I-9/4 Street 45 Ultra Filtration Plant
+RO-222,I-8/1 Ultra Filtration Plant,Islamabad,Islamabad,"I 8/1 I-8, Islamabad, Islamabad Capital Territory",33.660823,73.073157,area,OpenStreetMap,I-8/1 Ultra Filtration Plant
+RO-223,I-8/3 Sangam Market Ultra Filtration Plant,Islamabad,Islamabad,"Street 65, I-8/3 I 8/3 I-8, Islamabad, Islamabad Capital Territory",33.672353,73.075491,area,OpenStreetMap,I-8/3 Sangam Market Ultra  Filtration Plant
+RO-224,I-8/2 Filtration Plant,Islamabad,Islamabad,"NEAR JAHAZ CHOWK , SERVICE ROAD , I-8/2, ISLAMABAD",33.667866,73.066213,area,OpenStreetMap,I-8/2 Filtration Plant
+RO-225,FIA Building Filtration Plant,Islamabad,Islamabad,"1 Muhammad Tufail Niazi Rd, G-9/4 G 9/4 G-9, Islamabad, Islamabad Capital Territory 44000, Pakistan",33.683150,73.041570,landmark,OpenStreetMap,FIA Building Filtration Plant
+RO-226,Pak Secretariat Filtration Plant,Islamabad,Islamabad,"Prime Minister's Secretariat, Constitution Ave, Red Zone, Islamabad, Islamabad Capital Territory, Pakistan",33.729550,73.093540,landmark,OpenStreetMap,Pak Secretariat Filtration Plant
+RO-227,Bari Imam Ultra Filtration Plant,Islamabad,Islamabad,"Nurpur Shahan, Islamabad, Islamabad Capital Territory",33.743403,73.109381,area,OpenStreetMap,Bari Imam Ultra Filtration Plant
+RO-228,Jigyout Village Ultra Filtration Plant,Islamabad,Islamabad,"Jagiot, Islamabad, Islamabad Capital Territory",33.676075,73.218018,exact,Google Maps listing,Jigyout Village Ultra Filtration Plant
+RO-229,G-10/1 Filtration Plant,Islamabad,Islamabad,"M2G8+GFH Islamabad, Pakistan",33.676313,73.016234,exact,Plus Code M2G8+GFH,G-10/1 Filtration Plant
+RO-230,G-11 Markz Filtration Plant,Islamabad,Islamabad,"MX9X+3JW Islamabad, Pakistan",33.667738,72.999078,exact,Plus Code MX9X+3JW,G-11 Markz Filtration Plant
+RO-231,RDA Muree Road Ultra Filtration Plant,Rawalpindi,Rawalpindi,"J347+2VH Liaqat Bagh, Murree Rd, Liaquat Bagh, Rawalpindi, Punjab 46000, Pakistan",33.605062,73.064734,exact,Plus Code J347+2VH,RDA Muree Road Ultra  Filtration Plant
+RO-232,Qari Khusi M Park Chandni Chok Ultra Filtraion Plant,Rawalpindi,Rawalpindi,"J3JC+25W Asghar Mall Scheme,Rawalpind.Punjab",33.630112,73.070453,exact,Plus Code J3JC+25W,Qari Khusi M Park Chandni Chok  Ultra Filtraion Plant
+RO-233,Education Office Muree Road Filtration Plant,Rawalpindi,Rawalpindi,"J358+R73, Murree Rd, Aria Mohalla Marir, Rawalpindi, Punjab 46000",33.609512,73.065672,exact,Plus Code J358+R73,Education Office Muree Road Filtration Plant
+RO-234,College Road Filtration Plant,Rawalpindi,Rawalpindi,"J366+JQ5, College Rd, Lunda Bazar, Raja Bazar, Naya Mohalla, Rawalpindi, Punjab 46000",33.611512,73.061984,exact,Plus Code J366+JQ5,College Road Filtration Plant
+RO-235,Division Public School Shmsabad Ultra Filtration Plant,Rawalpindi,Rawalpindi,"J3XM+X86, Farooq-e-Azam Rd, Shamsabad, Rawalpindi, Punjab",33.649912,73.083266,exact,Plus Code J3XM+X86,Division Public School Shmsabad Ultra Filtration Plant
+RO-236,Jatli Village Gojar Khan RO Plant,Rawalpindi,Rawalpindi,"Devi Road, Gorsian, Rawalpindi, Punjab",33.203664,73.105501,area,OpenStreetMap,Jatli Village Gojar Khan RO Plant
+RO-237,Chk 4Tda Khosab RO Plant,Khushab,Khushab,"6X28+966 کامرہ پل, Pakistan",32.200912,71.965516,exact,Plus Code,CHK 4TDA Khosab RO PLANT
+RO-238,154City Nishat road loha market UC -28,Multan,Multan,Chowk shaheedan loha market area Multan,30.187000,71.468360,area,OpenStreetMap,154City Nishat road loha market UC -28
+RO-239,GCT College Qasimpoor raod UC-51,Multan,Multan,Bahawalpur raod Qasimpur colony area Multan,,,missing,,GCT College Qasimpoor raod UC-51
+RO-240,TB Hospital Road 14 #,Multan,Multan,14 No Chungi,,,missing,,TB HOSPITAL ROAD 14 #
+RO-241,Ehsaas Saylani Langarkhana Multan Road Lodhran,Lodhran,Lodhran,EHSAAS SAYLANI LANGARKHANA MULTAN ROAD LODHRAN,,,missing,,RO PLANT
+RO-242,Saylani Sarkar Dargah RO Plant,Bahawalpur,Bahawalpur,DARGAH SAYLANI SARKAR KHANQAH SHARIF BAHAWALPUR,29.313010,71.545220,area,OpenStreetMap,SAYLANI SARKAR DARGAH RO PLANT
+RO-243,Rahim Ayr Khan RO Plant,Rahim Yar Khan,Rahim Yar Khan,THE ISLAMIA UNIVERSITY BAHAWALPUR SUB CAMPUS RAHIM YAR KHAN,,,missing,,RAHIM AYR KHAN RO PLANT
+RO-244,Cholistan RO Plant,Bahawalpur,Bahawalpur,MVT HOSPITAL CHANNAN PIR CHOLISTAN Bahawalpur,,,missing,,CHOLISTAN RO PLANT
+RO-245,NAST Student Simple Filtration,Bahawalpur,Bahawalpur,,,,missing,,NAST STUDENT SIMPLE FILTRATION
+RO-246,NAST Student Simple Filtration 2,Bahawalpur,Bahawalpur,,,,missing,,NAST STUDENT SIMPLE FILTRATION
+RO-247,NAST Student Simple Filtration 3,Bahawalpur,Bahawalpur,,,,missing,,NAST STUDENT SIMPLE FILTRATION
+RO-248,"Jamrud, Khyber Gate",Jamrud,Jamrud,KHYBER GATE JAMROD PESHAWAR,34.002010,71.380830,area,OpenStreetMap,JAMROD RO PLANT
+RO-249,Laki Marwat RO Plant 01,Lakki Marwat,Lakki Marwat,AZAD KHAIL,,,missing,,LAKI MARWAT RO PLANT 01
+RO-250,Laki Marwat RO Plant 02,Lakki Marwat,Lakki Marwat,SHADI KHAIL,,,missing,,LAKI MARWAT RO PLANT 02
+RO-251,Bacha Khan Medical Complex RO Plant,Swabi,Swabi,BACHA KHAN MEDICAL COMPLEX SWABI KHYBER PAKHTUNKHWA,34.080215,72.456910,exact,Google Maps listing,BACHA KHAN MEDICAL COMPLEX RO PLANT
+RO-252,Rangers Head Q Bilawal Hostil/ Civil RO,Hyderabad,Hyderabad,CIVIL HOSPITAL,25.400260,68.367670,landmark,OpenStreetMap,RANGERS HEAD Q BILAWAL HOSTIL/ CIVIL RO
+RO-253,LTF 10,Hyderabad,Hyderabad,COMPREHNSIVE BOYS SCHOOL,25.355895,68.352584,exact,Google Maps listing,LTF 10
+RO-254,Hyderabad CIA Center,Hyderabad,Hyderabad,CIA CENTER,,,missing,,HYDERABAD CIA CENTER
+RO-255,Jamshoro Tool Plaza US Plant,Jamshoro,Jamshoro,"QAID-E-AZAM SCHOOL NEAR,TOOL PLAZA",25.429717,68.281729,area,OpenStreetMap,JAMSHORO TOOL PLAZA US PLANT
+RO-256,Matli,Matli,Matli,HOPITAL,25.037424,68.654130,area,OpenStreetMap,MATLI
+RO-257,Matli Taluka Hospital Dialysis,Matli,Matli,MATLI TALUKA HOSPITAL (DAILASIS),25.037424,68.654130,area,OpenStreetMap,MATLI TALUKA HOSPITAL DIALYSIS
+RO-258,Samaro,Samaro,Samaro,SAMARO CITY PRESS CLUB,25.283741,69.395675,area,OpenStreetMap,SAMARO
+RO-259,Tando Jam Borad Chandio,Tando Jam,Tando Jam,TANDO JAM MAIN GOT,25.424527,68.529616,area,OpenStreetMap,TANDO JAM BORAD CHANDIO
+RO-260,Tando Muree OG DC,Tando Mari,Tando Mari,TANDO MUREE,,,missing,,TANDO MUREE O.G DC
+RO-261,Khairpur,Khairpur,Khairpur,MIRAS COLONY,,,missing,,KHAIRPUR
+RO-262,Mirpurkhas School,Mirpurkhas,Mirpurkhas,LINK SCHOOL MIRPUR,,,missing,,Mirpurkhas School
+RO-263,Mirpurkhas Maternity Home2,Mirpurkhas,Mirpurkhas,HOSPITAL,,,missing,,Mirpurkhas Maternity Home2
+RO-264,Tando Allahyar (Baseer Foundation),Tando Allahyar,Tando Allahyar,TANDO ALLAHYAR MAIN ROAD,25.461991,68.719826,area,OpenStreetMap,TANDO ALLAHYAR (BASEER FOUNDATION)
+RO-265,Rajanpur Khuwaja Qamruzaman (B.Foundation),Rajanpur,Rajanpur,RAJANPUR KHUWAJA QAMRUZAMAN,,,missing,,RAJANPUR KHUWAJA QAMRUZAMAN (B.FOUNDATION)
+RO-266,Tando Adam Urban,Tando Adam,Tando Adam,TANDO ADAM CITY,25.760750,68.662186,area,OpenStreetMap,TANDO ADAM URBAN
+RO-267,Tando Adam Rural,Tando Adam,Tando Adam,TANDO ADAM VILLAGE,,,missing,,TANDO ADAM  RURAL
+RO-268,Tando Allahyar (Roteri Location),Tando Allahyar,Tando Allahyar,TANDO ALLAHYAR ROTERI LOCATION,,,missing,,TANDO ALLAHYAR (ROTERI LOCATION)
+RO-269,Noshero Feroz (Roteri Location),Naushahro Feroze,Naushahro Feroze,TANDO ALLAHYAR ROTERI LOCATION,,,missing,,NOSHERO FEROZ (ROTERI LOCATION)
+RO-270,Adam Paw,Hyderabad,Hyderabad,VILLAGE,,,missing,,ADAM PAW
+RO-271,Tando Muhammad Khan,Tando Muhammad Khan,Tando Muhammad Khan,HAYAT MASJID,25.122623,68.529911,area,OpenStreetMap,TANDO MUHAMMAD KHAN
+RO-272,Thar Chachro,Tharparkar,Tharparkar,CHACHRO,25.116143,70.251757,area,OpenStreetMap,THAR CHACHRO
+RO-273,"Tando Mari (OGDCL), Goth Jumma Khoso",Tando Mari,Tando Mari,GOTH JUMMA KHOSO,,,missing,,TANDO MARI (OGDCL)
+RO-274,"Tando Mari (OGDCL), Goth Hakeem Khoso",Tando Mari,Tando Mari,GOTH HAKEEM KHOSO,,,missing,,TANDO MARI (OGDCL)
+RO-275,"Tando Mari (OGDCL), Women Center",Tando Mari,Tando Mari,WOMEN CENTER,,,missing,,TANDO MARI (OGDCL)
+RO-276,Musakhtiyan (OGDCL),Hyderabad,Hyderabad,GOTH KUNNER,,,missing,,MUSAKHTIYAN (OGDCL)
+RO-277,"Sanghar (OGDCL), Goth Siyalabad",Sanghar,Sanghar,GOTH SIYALABAD,,,missing,,SANGHAR (OGDCL)
+RO-278,"Sanghar (OGDCL), Goth Yaqoon Chakrani",Sanghar,Sanghar,GOTH YAQOON CHAKRANI,,,missing,,SANGHAR (OGDCL)
+RO-279,"Sanghar (OGDCL), Goth Sain Bux Rind",Sanghar,Sanghar,GOTH SAIN BUX RIND,,,missing,,SANGHAR (OGDCL)
+RO-280,"Sanghar (OGDCL), Goth Aliabad",Sanghar,Sanghar,GOTH ALIABAD,,,missing,,SANGHAR (OGDCL)
+RO-281,"Sanghar (OGDCL), Goth Jam Nawaz",Sanghar,Sanghar,GOTH JAM NAWAZ,,,missing,,SANGHAR (OGDCL)
+RO-282,"Sanghar (OGDCL), Goth Piral",Sanghar,Sanghar,GOTH PIRAL,,,missing,,SANGHAR (OGDCL)
+RO-283,"Khairpur (OGDCL), Sino Shaikh",Khairpur,Khairpur,SINO SHAIKH,,,missing,,KHAIRPUR (OGDCL)
+RO-284,"Khairpur (OGDCL), Kolab Jail",Khairpur,Khairpur,KOLAB JAIL,,,missing,,KHAIRPUR (OGDCL)
+RO-285,"Tmk (OGDCL), Khuda Baksh Mangal",Tando Muhammad Khan,Tando Muhammad Khan,KHUDA BAKSH MANGAL,,,missing,,T.M.K (OGDCL)
+RO-286,"Tmk (OGDCL), Tharo Buzdar",Tando Muhammad Khan,Tando Muhammad Khan,THARO BUZDAR,,,missing,,T.M.K (OGDCL)
+RO-287,"Tmk (OGDCL), Machari",Tando Muhammad Khan,Tando Muhammad Khan,MACHARI,,,missing,,T.M.K (OGDCL)
+RO-288,Tando Muhammad Khan Civil Hospital,Tando Muhammad Khan,Tando Muhammad Khan,Tando Muhammad Khan Civil Hospital,25.122620,68.529910,area,OpenStreetMap,T.M.K
+RO-289,Opposite Nicvd Hospital,Tando Muhammad Khan,Tando Muhammad Khan,"Tando Muhammad Khan, Opposite NICVD Hospital",25.122620,68.529910,area,OpenStreetMap,T.M.K
+RO-290,Shah Jahan Mosque,Thatta,Thatta,OPPOSITE SHAHJAHAN MASJID,24.746940,67.927890,landmark,OpenStreetMap,SHAHJAHAN RO PLANT
+RO-291,Civil Hospital RO Plant,Thatta,Thatta,THATTA CIVIL HOSPITAL MAKLI,24.747280,67.892330,area,OpenStreetMap,CIVIL HOSPITAL RO PLANT
+RO-292,Moro Highway,Moro,Moro,MORO,26.663620,68.002440,area,OpenStreetMap,Moro Highway
+RO-293,Near Commissioner Office Inscumb Road,Quetta,Quetta,NEAR COMMISSIONER OFFICE INSCUMB ROAD,,,missing,,RO PLANT
+RO-294,Lakhra,Lasbela,Lasbela,LAKRA Govt School,25.865000,66.451670,area,OpenStreetMap,Lakhra
+RO-295,Gwadar Port Authority,Gwadar,Gwadar,Gawader port Authority,25.106370,62.340400,landmark,OpenStreetMap,Gawader
+RO-296,Khuzdar Madrasa,Khuzdar,Khuzdar,Markaz e islami Jamia Sinan Bin Salma,,,missing,,Khuzdar Madrasa
+RO-297,Khuzdar DC office,Khuzdar,Khuzdar,Khudzar Dc office,27.800010,66.616650,area,OpenStreetMap,Khuzdar DC office
+RO-298,Jafferabd,Jaffarabad,Jaffarabad,Jafferabad DC Office,,,missing,,Jafferabd
+RO-299,Hub Chowki,Hub,Hub,Rangers Control Centre Hub,,,missing,,hub choki
+RO-300,Hub Civic Centre,Hub,Hub,Hub Civic Centre,25.025540,66.884030,area,OpenStreetMap,hub cvic centre
+RO-301,Inskham Quetta,Quetta,Quetta,Quetta Institutie of Medical Sciences,,,missing,,Inskham Quetta
+RO-302,Jhal Magsi,Jhal Magsi,Jhal Magsi,JHAL MAGSI NEW OGDCL FIELD,,,missing,,Jhal Magsi
+RO-303,Pream Nagar RO Plant,Tharparkar,Tharparkar,,,,missing,,PREAM NAGAR RO PLANT

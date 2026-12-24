@@ -37,5 +37,5 @@ if (await (onlyTayaba ? hasTayaba() : hasSampleData())) {
 const picture = (name: string) => readFileSync(new URL(`../../web/public/images/${name}.jpg`, import.meta.url));
 const options = { local: isLocal, pictures: { before: picture("tap-leaking"), after: picture("tap-fixed") } };
 await (onlyTayaba ? addTayaba(password, options) : addSampleData(password, options));
-console.log(onlyTayaba ? "Tayaba (demo) ban gaya: /o/tayaba/p/TW-001" : "Sample data dal gaya: /o/saylani/p/PA-001, /o/tankers/p/KHI-014 aur /o/tayaba/p/TW-001");
+console.log(onlyTayaba ? "Tayaba ban gaya: /o/tayaba/p/TW-001" : "Sample data dal gaya: /o/saylani/p/PA-001, /o/tankers/p/KHI-014 aur /o/tayaba/p/TW-001");
 await disconnectDb();

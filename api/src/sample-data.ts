@@ -83,10 +83,10 @@ const TANKERS: Sample = {
   asks: [["malir", "Colony gate 2, Malir", "Under 100", "No water since Monday", 5]],
 };
 
-// Tayaba Organisation (tayaba.org) ka test. Un ki ijazat abhi nahi li, is liye naam ke sath "demo" aur nakli kaam sirf Sample Point par.
+// Tayaba Organisation (tayaba.org) ka test. Un ki ijazat abhi nahi li. Nakli kaam sirf Sample Point par.
 // Areas woh zile hain jahan un ki apni report ya website kaam batati hai: data/tayaba-areas.csv. Un ki facilities: npm run import-plants -- tayaba
 const TAYABA: Sample = {
-  name: "Tayaba (demo)", slug: "tayaba", domains: [], kind: "water_point", brandColor: "#3F7D20",
+  name: "Tayaba", slug: "tayaba", domains: [], kind: "water_point", brandColor: "#3F7D20",
   offer: { name: "water facility", short: "facility", choices: ["Solar water point", "H2O Wheels", "Not sure"] },
   areas: [
     ["bahawalnagar", "Bahawalnagar"], ["bahawalpur", "Bahawalpur"], ["dadu", "Dadu"], ["ghotki", "Ghotki"], ["jacobabad", "Jacobabad"],

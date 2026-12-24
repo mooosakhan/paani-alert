@@ -8,7 +8,7 @@ Secrets kabhi git, chat ya screenshot mein nahi.
 2. **Network Access** mein AWS server ka IP dalo. Sample data dalte waqt apna IP bhi.
 3. URI mein database ka naam zaroor ho: `mongodb+srv://USER:PASSWORD@.../paani_alert`
 
-**Data pehle se hai (25 December 2026):** `paani_alert` mein Saylani, Sample Tankers aur Tayaba (demo) dal chuke hain, dobara seed ki zaroorat nahi.
+**Data pehle se hai (25 December 2026):** `paani_alert` mein Saylani, Sample Tankers aur Tayaba dal chuke hain, dobara seed ki zaroorat nahi.
 
 Naye khali database ke liye: `api/.env.live` mein `MONGODB_URI=...` aur `SEED_PASSWORD=...` (kam az kam 12 huroof), phir `npm run seed:live`, `npm run import-plants:live` aur `npm run import-plants:live -- tayaba`. `--reset` live database par jaan boojh kar nahi chalta.
 
@@ -51,7 +51,7 @@ Super admin (`/platform`) ka account sirf haath se banta hai: `npm run create-ow
 - `https://saylani.musakhan.tech/p/PA-001`: neela, Saylani
 - `https://<project>.vercel.app/o/tankers/p/KHI-014`: jamni, Sample Tankers
 - `https://saylani.musakhan.tech/o/tankers/p/KHI-014`: page na mile
-- `https://<project>.vercel.app/find?to=ask`: "Tayaba (demo)" yahan sab ko dikhega. Un ki ijazat na ho to live se pehle organization ko rok do
+- `https://<project>.vercel.app/find?to=ask`: "Tayaba" yahan sab ko dikhega. Un ki ijazat na ho to live se pehle organization ko rok do
 - Asli phone se photo wali report, WiFi aur mobile data dono par
 
 QR plates sirf is check ke baad chhapein.

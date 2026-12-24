@@ -18,7 +18,7 @@ Poora UI canvas jaisa hai (DM Sans, gol buttons, kaala active, clay tasveerein).
 ## Stack
 Next.js (`web/`), Node.js + Express (`api/`), MongoDB, Expo (`mobile/`), shared code (`packages/shared`).
 Supabase chhor diya gaya hai aur us ka code hat chuka hai. Purana code git ke pehle commit mein hai.
-Chalana: `npm run seed`, phir `npm run dev:api` aur `npm run dev:web` (app: `npm run dev:mobile`). Address `saylani.localhost:3000/p/PA-001` aur `localhost:3000/o/tankers/p/KHI-014`. Deploy: `DEPLOY.md`. Tests: `npm test`, types: `npm run typecheck`. Sample data dobara: `npm run seed -- --reset`. Saylani ke asli plants: `npm run import-plants` (`data/saylani-plants.csv`). Tayaba (demo): `npm run seed -- --tayaba`, phir `npm run import-plants -- tayaba` (`data/tayaba-facilities.csv`).
+Chalana: `npm run seed`, phir `npm run dev:api` aur `npm run dev:web` (app: `npm run dev:mobile`). Address `saylani.localhost:3000/p/PA-001` aur `localhost:3000/o/tankers/p/KHI-014`. Deploy: `DEPLOY.md`. Tests: `npm test`, types: `npm run typecheck`. Sample data dobara: `npm run seed -- --reset`. Saylani ke asli plants: `npm run import-plants` (`data/saylani-plants.csv`). Tayaba: `npm run seed -- --tayaba`, phir `npm run import-plants -- tayaba` (`data/tayaba-facilities.csv`).
 `npm install` hamesha root se, `web/` ke andar se nahi.
 
 ## Jo faislay ho chuke hain
@@ -52,5 +52,5 @@ Pehle char demo se pehle zaroori the. Baqi screens jaisa hi style rakho.
 - Gemini fail ho ya der kare to bhi report haath se bheji ja sake.
 - UI ka kaam 390px width par screenshot le kar check karo.
 - QR mein live link ho, `localhost` nahi.
-- **Tayaba ki ijazat abhi nahi li.** Jab tak na mile naam "Tayaba (demo)" rahe, aur asli logon ko us par darkhwast bhejne ko na kaha jaye.
+- **Tayaba ki ijazat abhi nahi li.** Naam har jagah sirf "Tayaba" (user ka faisla, 25 December 2026), "demo" nahi. Ijazat milne tak asli logon ko us par darkhwast bhejne ko na kaha jaye.
 - Nakli reports sirf "Sample Point" par, Saylani ke asli plants par kabhi nahi.

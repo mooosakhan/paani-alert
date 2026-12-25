@@ -24,10 +24,10 @@ build_api() {
   rsync -az --delete -e "$SSH" --exclude node_modules --exclude .next --exclude '.env*' --exclude .git --exclude .expo --exclude .claude \
     --exclude /plates --exclude /ride --exclude /screens --exclude /web/public \
     --exclude /deploy/web-build --exclude /deploy/api.env --exclude /deploy/web.env ./ "$HOST:paani/"
-  $SSH "$HOST" "cd paani/deploy && sudo SITE_DOMAIN=$DOMAIN docker compose build -q api"
+  $SSH "$HOST" "cd paani/deploy && echo SITE_DOMAIN=$DOMAIN > .env && sudo docker compose build -q api"
 }
 
 build_api & api=$!
 build_web & web=$!
 wait $api; wait $web
-$SSH "$HOST" "cd paani/deploy && test -s api.env && test -s web.env && sudo SITE_DOMAIN=$DOMAIN docker compose up -d --build && sudo docker image prune -f >/dev/null && sudo docker compose ps" 2>&1 | sed 's/^/[server] /'
+$SSH "$HOST" "cd paani/deploy && test -s api.env && test -s web.env && sudo docker compose up -d --build && sudo docker image prune -f >/dev/null && sudo docker compose ps" 2>&1 | sed 's/^/[server] /'

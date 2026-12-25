@@ -3,6 +3,19 @@
 Web Vercel par, API AWS par, database MongoDB Atlas par. Teeno **Mumbai** mein rakho (`ap-south-1`, Vercel `bom1`), taake har scan tez ho.
 Secrets kabhi git, chat ya screenshot mein nahi.
 
+## Poora project aik AWS server par (25 December 2026 se yahi chal raha hai)
+Web, API aur Caddy (HTTPS) teeno EC2 `13.51.72.57` par, Docker mein. Region Stockholm (`eu-north-1`), t3.micro, 2 GB swap. Bahar se sirf Caddy khula hai.
+
+1. AWS Security Group, inbound: 80 aur 443 sab ke liye (`0.0.0.0/0`), 22 sirf apne IP ke liye.
+2. Atlas, Network Access: `13.51.72.57/32`.
+3. Naya code bhejna (web isi computer par build hoti hai, commit hona zaroori nahi):
+   `deploy/aws.sh ubuntu@13.51.72.57 ~/Downloads/paani.pem pani.moosakhan.tech`
+4. Secrets server par `paani/deploy/api.env` aur `web.env` mein. `PROXY_SECRET` dono mein aik hi. Badalne ke baad wahin `sudo docker compose up -d --force-recreate`.
+5. Logs: server par `paani/deploy` mein `sudo docker compose logs api` (ya `web`, `caddy`).
+
+- **Plates chhapne se pehle** Elastic IP lagao: us ke baghair server stop/start hone par IP badal jata hai, aur DNS ka A record aur Atlas dono badalne parte hain. Domain badalna ho to: DNS ka A record, `api.env` mein `WEB_URL`, app ka `LIVE_URL`, phir qadam 3 naye domain ke sath.
+- Neeche hissa 2 aur 3 purana tareeqa hai (web Vercel par, sirf API AWS par). Us ke liye `deploy/compose.yml` aur `deploy/Caddyfile` ka purana version git ke commit `6353821` mein hai.
+
 ## 1. MongoDB Atlas
 1. Cluster Mumbai mein. Database user banao jis ke paas sirf `readWrite` ho.
 2. **Network Access** mein AWS server ka IP dalo. Sample data dalte waqt apna IP bhi.
@@ -57,7 +70,7 @@ Super admin (`/platform`) ka account sirf haath se banta hai: `npm run create-ow
 QR plates sirf is check ke baad banayen aur chhapein: `node web/scripts/plates.mjs https://<project>.vercel.app`
 
 ## 5. Mobile app
-1. `mobile/.env.local` mein `EXPO_PUBLIC_WEB_URL=https://<project>.vercel.app`. Yeh address app ke andar chhapta hai, is mein koi secret nahi.
+1. APK khud live address par chalti hai (`LIVE_URL`, `mobile/lib/config.ts`). Expo Go mein bhi live chahiye to `mobile/.env.local` mein `EXPO_PUBLIC_WEB_URL=https://pani.moosakhan.tech`; khali ho to is computer wali web.
 2. Apne phone par dekhna: `npm run dev:mobile`, phone aur computer aik hi WiFi par, phir Expo Go se QR scan. `npm run dev:web` aur `npm run dev:api` bhi chal rahe hon.
 3. Android APK: `mobile/` mein `npx eas-cli init`, phir `npx eas-cli build -p android --profile preview`. Expo account chahiye.
 4. Naye kaam ki khabar (push) ke liye `eas init` aur Android par Firebase (FCM) key lazmi hai. Us ke baghair app chalti hai, bas khabar nahi aati.

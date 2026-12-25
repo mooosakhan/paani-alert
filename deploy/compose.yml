@@ -31,7 +31,7 @@ services:
     depends_on: [web]
     ports: ["80:80", "443:443"]
     environment:
-      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN do, maslan 13-51-72-57.sslip.io}
+      SITE_DOMAIN: ${SITE_DOMAIN:?SITE_DOMAIN do, maslan pani.moosakhan.tech}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy:/data

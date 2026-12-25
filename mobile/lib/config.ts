@@ -7,4 +7,6 @@ function devUrl() {
   const host = Constants.expoConfig?.hostUri?.split(":")[0];
   return `http://${host ?? "localhost"}:3000`;
 }
-export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL || devUrl()).replace(/\/$/, "");
+// Live website aur API (AWS). Domain badle to yahan bhi badlo, phir naya APK banao.
+const LIVE_URL = "https://pani.moosakhan.tech";
+export const WEB_URL = (process.env.EXPO_PUBLIC_WEB_URL || (__DEV__ ? devUrl() : LIVE_URL)).replace(/\/$/, "");
